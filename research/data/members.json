@@ -682,5 +682,27 @@
     "works_count": null,
     "cited_by_count": null,
     "h_index": null
+  },
+  {
+    "id": "athula-ekanayake",
+    "name": "Athula Ekanayake",
+    "openalex_id": "A5044023383",
+    "title": "Professor",
+    "department": "Business Management",
+    "email": "",
+    "orcid": null,
+    "last_synced": "2026-11-29T06:52:13.792Z",
+    "works_count": 47,
+    "cited_by_count": 679,
+    "h_index": 11,
+    "journal_conference_count": 34,
+    "jc_cited_by_count": 610,
+    "journal_count": 26,
+    "conference_count": 8,
+    "book_count": 1,
+    "chapter_count": 7,
+    "preprint_count": 0,
+    "dissertation_count": 3,
+    "total_citations": 679
   }
 ]
