@@ -704,5 +704,18 @@
     "preprint_count": 0,
     "dissertation_count": 3,
     "total_citations": 679
+  },
+  {
+    "id": "lelani-kandegamage",
+    "name": "Lelani Kandegamage",
+    "openalex_id": null,
+    "title": "Assistant Lecturer",
+    "department": "Business Management",
+    "email": "",
+    "orcid": null,
+    "last_synced": null,
+    "works_count": null,
+    "cited_by_count": null,
+    "h_index": null
   }
 ]
