@@ -656,5 +656,18 @@
     "preprint_count": 0,
     "total_citations": 0,
     "dissertation_count": 0
+  },
+  {
+    "id": "nilusha-ariyasena",
+    "name": "Nilusha Ariyasena",
+    "openalex_id": null,
+    "title": "Senior Lecturer",
+    "department": "Business Management",
+    "email": "",
+    "orcid": null,
+    "last_synced": null,
+    "works_count": null,
+    "cited_by_count": null,
+    "h_index": null
   }
 ]
