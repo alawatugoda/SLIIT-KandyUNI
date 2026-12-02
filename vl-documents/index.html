@@ -18,6 +18,7 @@
 --field:light-dark(#faf9f7,#1a1816);--ok:light-dark(#2f6b3a,#7fc28c);--auto:light-dark(#eef5ee,#1d2a1f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,14px);display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
 header{grid-column:1/-1}
@@ -82,6 +83,9 @@ aside{position:sticky;top:20px}
 #dlAll{width:100%;margin-top:14px}
 .panel p.note{font-size:13px;opacity:.75;margin:12px 0 0}
 .back{display:inline-flex;align-items:center;min-height:44px;margin-bottom:6px;color:var(--brick);font-weight:500;text-decoration:none}.back:hover{text-decoration:underline}
+.keybox{border:1px solid var(--rule);border-radius:6px;padding:16px;margin-bottom:14px;background:var(--field)}
+.keyrow{display:flex;gap:8px;flex-wrap:wrap}.keyrow input{flex:1 1 240px}
+.keyset{font-size:14px;color:var(--mute);margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.keyset button{min-height:36px;padding:4px 12px;font-size:14px}
 .tabs{grid-column:1/-1;display:flex;gap:6px;border-bottom:2px solid var(--ink);margin-top:-8px}
 .tabs button{border:0;border-radius:6px 6px 0 0;background:transparent;font-weight:500;padding:10px 18px}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
@@ -99,7 +103,7 @@ aside{position:sticky;top:20px}
 <body>
 <div class="wrap">
 <header>
-  <a class="back" id="portalLink" href="/" hidden>← Portal</a>
+  <a class="back" id="portalLink" href="/" hidden>← Back to KandyUNI portal</a>
   <h1>Visiting Lecturer documents, from one form</h1>
   <p class="lede">Lecturer documents: fill in the details once to create the Information form and the VL applications (one per module). Senate approval: upload VL applications to create the Senate approval form. All documents keep their original format.</p>
 </header>
@@ -112,7 +116,16 @@ aside{position:sticky;top:20px}
 <main id="form">
 <section id="cv">
   <h2><b>0</b>Start from a CV</h2>
-  <p class="hint">Claude reads the CV and fills sections 1 to 3. Filled fields turn green; fields the CV did not have get a red border for you to complete.</p>
+  <p class="hint" id="cvHint">Claude reads the CV and fills sections 1 to 3. Filled fields turn green; fields the CV did not have get a red border for you to complete.</p>
+  <div class="keybox" id="keyBox" hidden>
+    <p class="hint" style="margin:0 0 10px"><b>Claude API key needed.</b> Paste an Anthropic API key once. It is kept only in this browser and sent only to api.anthropic.com. Do not use this on a shared computer unless you untick "Remember".</p>
+    <div class="keyrow">
+      <input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-..." aria-label="Anthropic API key">
+      <button class="primary" id="keySave">Save key</button>
+    </div>
+    <label class="check"><input type="checkbox" id="keyRemember" checked>Remember on this computer</label>
+  </div>
+  <div class="keyset" id="keySet" hidden>Claude API key saved in this browser. <button id="keyRemove">Remove key</button></div>
   <div class="drop" id="drop">
     <p>Drop a CV here, or choose a file.<br><small>PDF, Word (.docx), text, or a photo/scan (JPG, PNG)</small></p>
     <button class="primary" id="cvPick">Choose CV</button>
@@ -517,15 +530,261 @@ const VLEngine = (() => {
 })();
 
 
+/* Reads CV text and VL application text without AI, using patterns. Shared by the page and the Node tests. */
+const CVParse = (() => {
+  const MON = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12};
+  const MONRE = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+  const DATE = `(?:${MONRE}\\.?,?\\s*)?(?:(?:0?[1-9]|1[0-2])[\\/.-])?(?:19|20)\\d{2}`;
+  const RANGE = new RegExp(`(${DATE})\\s*(?:-|–|—|to|until|till)\\s*(${DATE}|present|current|now|to\\s*date|date|ongoing|todate)`, 'i');
+  const YEAR = /\b(19[5-9]\d|20\d{2})\b/g;
+  const DEG = /\b(Ph\.?\s?D|D\.?Phil|Doctor(?:ate)? of|M\.?\s?Phil|M\.?\s?Sc|MSc|M\.?Eng|MEng|MBA|M\.?B\.?A|M\.?Ed|M\.?A\.?(?=\s|$|,|\()|M\.?Tech|MIT|Master(?:'s)?(?: of| in| degree)?|B\.?\s?Sc|BSc|B\.?Eng|BEng|B\.?Tech|BBA|B\.?Com|BIT|B\.?Ed|B\.?A\.?(?=\s|$|,|\()|LL\.?B|LL\.?M|MBBS|Bachelor(?:'s)?(?: of| in| degree)?|(?:Post\s?graduate |Higher National |Higher |Advanced )?Diploma|HND|PGD|PG Dip)\b/i;
+  const INST = /\b(Universit(?:y|é)|Institute|College|SLIIT|NSBM|IIT|NIBM|ICBT|APIIT|Campus|School|Academy|Polytechnic|Faculty|CIMA|ACCA|PMI|BCS|IESL|ICASL|CA Sri Lanka|Microsoft|Cisco|Oracle|Amazon|AWS|Google|ISACA|ISC2|EC-Council|Scrum\.org|Axelos|Pearson|Edexcel|Open University|OUSL)\b/i;
+  const PROF = /\b(Certified|Certification|Certificate|Chartered|CIMA|ACCA|PMP|PRINCE2|CISSP|CISA|CISM|CEH|CCNA|CCNP|OCP|OCA|AWS Certified|Azure|ITIL|ISTQB|Scrum Master|CSM|PSM|MBCS|MIESL|AMIE|CEng|Member(?:ship)? of|Associate Member|Fellow of)\b/i;
+  const ROLE = /\b(Engineer|Manager|Lead|Lecturer|Developer|Consultant|Analyst|Architect|Director|Officer|Head|Intern|Trainee|Assistant|Associate|Professor|Instructor|Specialist|Administrator|Designer|Executive|Coordinator|Scientist|Researcher|Tutor|Teacher|Founder|Owner|Programmer|Supervisor|Accountant|Auditor|Advisor|Adviser|President|Chairman|CEO|CTO|CIO|COO|Partner|Representative|Technician|Fellow|Demonstrator|Dean)\b/i;
+  const TEACH = /\b(Lecturer|Instructor|Tutor|Teacher|Professor|Teaching Assistant|Demonstrator|Visiting Faculty|Dean|Academic)\b/i;
+  const ORGW = /\b(Ltd|Limited|PLC|Pvt|Inc|LLC|Corp|Company|Group|Bank|Holdings|Technologies|Technology|Solutions|Systems|Software|Labs|Consulting|Digital|International|Internationals|Services|Partners|Associates|Universit(?:y|ies)|Institute|College|Campus|School|Academy|Ministry|Department|Authority|Board|Council|Hospital|Foundation)\b/i;
+  const SECTIONS = [
+    ['edu', /^(education(al)?( background| qualifications?| details)?|academic (qualifications?|background|profile|record)|qualifications?|degrees?)$/i],
+    ['prof', /^(professional (qualifications?|certifications?|memberships?)|certifications?|certificates?|licen[cs]es?( (and|&) certifications?)?|memberships?|professional memberships?)$/i],
+    ['exp', /^((work|working|professional|employment|industry|industrial|career|relevant)( experience| history)?|experience|employment|career (history|summary)|positions? held|work history)$/i],
+    ['teach', /^(teaching( and research)?( experience)?|academic (experience|positions?|appointments?)|lecturing( experience)?)$/i],
+    ['pub', /^((selected )?publications?|research( (and|&) publications?| work| experience| interests?)?|journal (papers|articles)|conference (papers|proceedings))$/i],
+    ['award', /^(awards?( (and|&) (honou?rs|achievements|recognitions?))?|honou?rs( (and|&) awards)?|achievements?|distinctions?|scholarships?( (and|&) awards)?|prizes?)$/i],
+    ['train', /^(trainings?( (and|&) (workshops|courses|certifications))?|courses?( completed)?|workshops?( (and|&) seminars)?|short courses|professional development|continuing education|other qualifications?)$/i],
+    ['other', /^(skills?|technical skills|key skills|languages?|references?|referees|personal (details|information|profile|data)|profile|summary|career objective|objective|about me|interests|hobbies|extra[- ]curricular( activities)?|declaration|contact( details| information)?|projects?)$/i],
+  ];
+
+  const clean = s => String(s || '').replace(/[ \t]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const strip = s => clean(s).replace(/^[•▪●◦·\-–—*>•▪●\s]+/, '').replace(/[|,;:\-–—\s]+$/, '').trim();
+
+  function headingOf(line) {
+    const t = clean(line).replace(/[:：]$/, '').replace(/^[\d.)\s]+/, '').trim();
+    if (!t || t.length > 50 || t.split(' ').length > 6) return null;
+    for (const [k, re] of SECTIONS) if (re.test(t)) return k;
+    return null;
+  }
+
+  function toMonths(s, endOfYear) {
+    s = clean(s).toLowerCase();
+    if (/present|current|now|date|ongoing/.test(s)) { const d = new Date(); return d.getFullYear() * 12 + d.getMonth() + 1; }
+    const y = (/(19|20)\d{2}/.exec(s) || [])[0]; if (!y) return null;
+    let m = null;
+    const mm = new RegExp(MONRE, 'i').exec(s); if (mm) m = MON[mm[0].slice(0, 4).replace(/[^a-z]/g, '')] || MON[mm[0].slice(0, 3)];
+    const nm = /(?:^|\s)(0?[1-9]|1[0-2])[\/.-](19|20)\d{2}/.exec(s); if (!m && nm) m = +nm[1];
+    return +y * 12 + (m || (endOfYear ? 12 : 1));
+  }
+  const yrs = n => n <= 0 ? '' : n === 1 ? '1 Year' : n + ' Years';
+  function monthsToYears(mo) { const y = Math.round(mo / 12); return y < 1 ? (mo > 0 ? 'Less than 1 Year' : '') : yrs(y); }
+
+  function splitParts(t) {
+    return t.split(/\s+[|–—]\s+|\s+-\s+|\s*\|\s*|,\s+(?=[A-Z])|\s+at\s+|\s+@\s+/).map(strip).filter(Boolean);
+  }
+
+  function lastYear(s) { const m = String(s).match(YEAR); return m ? m[m.length - 1] : ''; }
+
+  function parseCV(text) {
+    const raw = String(text || '').replace(/\r/g, '').split('\n');
+    const lines = raw.map(clean).filter(Boolean);
+    const all = lines.join('\n');
+    const out = { title: '', full_name: '', email: '', mobile: '', official_phone: '', postal_address: '', nic: '', designation: '', organization: '',
+      acad: [], prof: [], teach: [], ind: [], teaching_years: '', industry_years: '', other_quals: '', distinctions: '', research: '' };
+
+    // ----- sections
+    const sec = []; let cur = 'top';
+    for (const l of lines) { const h = headingOf(l); if (h) { cur = h; sec.push({ l, s: 'head' }); } else sec.push({ l, s: cur }); }
+    const inSec = k => sec.filter(x => x.s === k).map(x => x.l);
+
+    // ----- contact
+    const em = /[\w.+-]+@[\w-]+(\.[\w-]+)+/.exec(all); if (em) out.email = em[0];
+    const PH = /(?:\+?94|0)[\s-]?\(?\d{2}\)?[\s-]?\d{3}[\s-]?\d{4}\b|\+\d{1,3}[\s-]?\d{2,4}[\s-]?\d{3,4}[\s-]?\d{3,4}/g;
+    for (const l of lines) {
+      const ps = l.match(PH); if (!ps) continue;
+      for (const p of ps) {
+        const ph = p.replace(/\s+/g, ' ').trim();
+        const digits = ph.replace(/\D/g, '');
+        const isMobile = /^(94)?0?7\d{8}$/.test(digits);
+        if (/office|official|work|land|tel(?!.*mob)|fax/i.test(l) && !/mob|cell/i.test(l) && !out.official_phone && !/fax/i.test(l)) out.official_phone = ph;
+        else if ((/mob|cell|phone|tel|contact/i.test(l) || isMobile) && !out.mobile) out.mobile = ph;
+        else if (!out.mobile && isMobile) out.mobile = ph;
+      }
+    }
+    const nicL = lines.find(l => /\bNIC\b|National Identity/i.test(l));
+    const nic = nicL && /\b(\d{9}[VvXx]|\d{12})\b/.exec(nicL) || /\b(\d{9}[VvXx])\b/.exec(all);
+    if (nic) out.nic = nic[1].toUpperCase();
+    const addrL = lines.findIndex(l => /^(postal |permanent |home |residential |mailing )?address\s*[:\-]/i.test(l));
+    if (addrL >= 0) {
+      let a = lines[addrL].replace(/^[^:\-]*[:\-]\s*/, '');
+      if (!a && lines[addrL + 1]) a = lines[addrL + 1];
+      if (a && a.length < 60 && lines[addrL + 1] && a !== lines[addrL + 1] && /^[\w\s.,/-]+$/.test(lines[addrL + 1]) && !headingOf(lines[addrL + 1]) && !/@|\d{9}/.test(lines[addrL + 1]) && /,\s*$/.test(a)) a += ' ' + lines[addrL + 1];
+      out.postal_address = strip(a);
+    }
+
+    // ----- name and title
+    const TITLE = /^(Prof(?:essor)?|Dr|Mr|Mrs|Ms|Miss|Eng|Rev)\.?\s+/i;
+    const nameLabel = lines.find(l => /^(full )?name\s*[:\-]/i.test(l));
+    let nm = nameLabel ? nameLabel.replace(/^[^:\-]*[:\-]\s*/, '') : '';
+    if (!nm) {
+      nm = lines.slice(0, 8).find(l => {
+        const t = l.replace(TITLE, '');
+        return !/curriculum|vitae|resume|\bcv\b|@|\d|address|phone|mobile|email|profile|page/i.test(l) && /^[A-Za-z][A-Za-z.'\- ]+$/.test(t) && t.split(' ').length >= 2 && t.split(' ').length <= 6 && !headingOf(l);
+      }) || '';
+    }
+    const tm = TITLE.exec(nm);
+    if (tm) { const t = tm[1].toLowerCase(); out.title = t.startsWith('prof') ? 'Prof' : t === 'dr' ? 'Dr' : t === 'mrs' ? 'Mrs' : t === 'mr' ? 'Mr' : (t === 'ms' || t === 'miss') ? 'Ms' : ''; nm = nm.slice(tm[0].length); }
+    if (nm && nm === nm.toUpperCase()) nm = nm.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase());
+    out.full_name = strip(nm);
+
+    // ----- academic qualifications
+    const eduLines = inSec('edu');
+    const pool = eduLines.length ? eduLines : lines;
+    const seen = new Set();
+    pool.forEach((l, i) => {
+      if (!DEG.test(l) || PROF.test(l) && !DEG.test(l.replace(PROF, ''))) return;
+      if (RANGE.test(l) && ROLE.test(l) && !eduLines.length) return;
+      if (/\b(lecturer|teaching|taught|modules?|course work|coursework)\b/i.test(l) && !eduLines.length) return;
+      let t = l.replace(RANGE, ' ').replace(/\((?:19|20)\d{2}\)/g, ' ');
+      const parts = splitParts(t);
+      let name = parts.find(p => DEG.test(p)) || strip(t);
+      let inst = parts.find(p => p !== name && INST.test(p)) || '';
+      const mInst = !inst && /\b(?:from|at|,)\s+((?:the\s+)?(?:[A-Z][\w.&'-]*\s*)*(?:Universit(?:y|é)|Institute|College|Campus|School|Academy)(?:\s+of(?:\s+[A-Z][\w.&'-]*)+)?)/.exec(name);
+      if (mInst) { inst = strip(mInst[1]); name = strip(name.slice(0, mInst.index)); }
+      if (!inst) { const nx = pool[i + 1] || ''; if (INST.test(nx) && !DEG.test(nx)) inst = strip(nx.replace(RANGE, ' ').replace(YEAR, ' ')); }
+      if (!inst) { const pv = pool[i - 1] || ''; if (INST.test(pv) && !DEG.test(pv) && !headingOf(pv)) inst = strip(pv.replace(RANGE, ' ').replace(YEAR, ' ')); }
+      name = strip(name.replace(YEAR, ' ').replace(/\(\s*\)/g, ''));
+      let year = lastYear(l.replace(RANGE, m => m.split(/-|–|—|to/i).pop())) || lastYear(pool[i + 1] || '');
+      if (/expected|reading|pursuing|ongoing|present/i.test(l)) year = '';
+      if (name.length > 90 || name.length < 2) return;
+      const key = name.toLowerCase().replace(/[^a-z]/g, '');
+      if (seen.has(key)) return; seen.add(key);
+      out.acad.push({ name, institute: inst.replace(/^(the)\s+/i, 'The '), year });
+    });
+    out.acad.sort((a, b) => (a.year || '9999').localeCompare(b.year || '9999'));
+
+    // ----- professional qualifications
+    const profPool = inSec('prof').length ? inSec('prof') : lines.filter(l => PROF.test(l) && !DEG.test(l) && !RANGE.test(l));
+    for (const l of profPool) {
+      if (!PROF.test(l) && !inSec('prof').length) continue;
+      if (headingOf(l)) continue;
+      const parts = splitParts(l.replace(/\((?:19|20)\d{2}\)/g, ' '));
+      const name = strip((parts[0] || '').replace(YEAR, ' '));
+      if (!name || name.length > 100) continue;
+      let name2 = name;
+      for (const p of parts.slice(1)) if (/\b(Developer|Professional|Associate|Expert|Practitioner|Foundation|Level|Edition|Specialist|Administrator|Architect)\b/.test(p) && !INST.test(p)) name2 += ', ' + p;
+      const inst = parts.slice(1).find(p => (INST.test(p) || ORGW.test(p)) && !name2.includes(p)) || parts.slice(1).find(p => /[A-Za-z]{3}/.test(p.replace(YEAR, '')) && !name2.includes(p)) || '';
+      out.prof.push({ name: strip(name2.replace(YEAR, ' ')), institute: strip(inst.replace(YEAR, ' ')), year: lastYear(l) });
+    }
+
+    // ----- jobs (experience + teaching sections, or any date range with a role)
+    const jobSecs = sec.map((x, i) => ({ ...x, i })).filter(x => x.s === 'exp' || x.s === 'teach');
+    const jobPool = jobSecs.length ? jobSecs : sec.map((x, i) => ({ ...x, i })).filter(x => x.s !== 'edu' && x.s !== 'head');
+    const used = new Set(), jobs = [];
+    for (const x of jobPool) {
+      const m = RANGE.exec(x.l); if (!m) continue;
+      const start = toMonths(m[1]), end = toMonths(m[2], true);
+      if (!start || !end || end < start) continue;
+      let rest = strip(x.l.replace(m[0], ' ').replace(/\(\s*\)/g, ' '));
+      let parts = splitParts(rest);
+      const near = [];
+      for (let k = x.i - 1; k >= 0 && near.length < 2; k--) {
+        const y = sec[k]; if (y.s === 'head' || used.has(k) || RANGE.test(y.l)) break;
+        if (y.l.length < 90) near.unshift({ k, l: strip(y.l) });
+      }
+      if (parts.length < 2 && near.length) {
+        if (parts.length === 1) parts = [...near.slice(-1).map(n => n.l), ...parts];
+        else parts = near.map(n => n.l);
+        near.forEach(n => used.add(n.k));
+      }
+      let des = '', org = '';
+      const r = parts.findIndex(p => ROLE.test(p));
+      if (r >= 0) { des = parts[r]; org = parts.find((p, j) => j !== r && !ROLE.test(p)) || parts.find((p, j) => j !== r) || ''; }
+      else if (parts.length) { org = parts.find(p => ORGW.test(p)) || parts[0]; des = parts.find(p => p !== org) || ''; }
+      des = strip(des.replace(/^as\s+/i, '')); org = strip(org);
+      if (!des && !org) continue;
+      used.add(x.i);
+      const teaching = x.s === 'teach' || TEACH.test(des);
+      jobs.push({ des, org, start, end, teaching, current: /present|current|now|date|ongoing/i.test(m[2]) });
+    }
+    jobs.sort((a, b) => a.start - b.start);
+    const union = list => { let tot = 0, ce = -1; for (const j of [...list].sort((a, b) => a.start - b.start)) { const s = Math.max(j.start, ce + 1); if (j.end >= s) { tot += j.end - s + 1; ce = Math.max(ce, j.end); } } return tot; };
+    const tJobs = jobs.filter(j => j.teaching), iJobs = jobs.filter(j => !j.teaching);
+    out.teach = tJobs.map(j => ({ institute: j.org, course: '', subject: '', years: monthsToYears(j.end - j.start + 1).toLowerCase().replace('less than 1 year', 'less than 1 year'), feedback: '' }));
+    out.ind = iJobs.map(j => ({ designation: j.des, organization: j.org, duration: monthsToYears(j.end - j.start + 1) }));
+    if (tJobs.length) out.teaching_years = monthsToYears(union(tJobs));
+    if (iJobs.length) out.industry_years = monthsToYears(union(iJobs));
+    const curJob = jobs.filter(j => j.current).sort((a, b) => b.start - a.start)[0] || jobs.slice().sort((a, b) => b.end - a.end)[0];
+    const desL = lines.find(l => /^(current )?(designation|position)\s*[:\-]/i.test(l));
+    const orgL = lines.find(l => /^(current )?(organi[sz]ation|employer|company)\s*[:\-]/i.test(l));
+    out.designation = desL ? strip(desL.replace(/^[^:\-]*[:\-]/, '')) : curJob ? curJob.des : '';
+    out.organization = orgL ? strip(orgL.replace(/^[^:\-]*[:\-]/, '')) : curJob ? curJob.org : '';
+
+    // ----- awards, trainings, research
+    const listOf = (k, max) => inSec(k).map(strip).filter(t => t && t.length > 3).slice(0, max);
+    out.distinctions = listOf('award', 6).map(t => t.slice(0, 120)).join('; ');
+    out.other_quals = listOf('train', 8).map(t => t.slice(0, 90)).join('; ');
+    const pubs = inSec('pub').filter(l => YEAR.test(l) || /["“”]/.test(l) || /journal|conference|proceedings|symposium/i.test(l));
+    YEAR.lastIndex = 0;
+    if (pubs.length) {
+      const j = pubs.filter(l => /journal|transactions|letters\b|review\b/i.test(l)).length;
+      const c = pubs.filter(l => /conference|proceedings|symposium|workshop|congress/i.test(l)).length;
+      out.research = (j || c) ? [j && `${j} journal paper${j > 1 ? 's' : ''}`, c && `${c} conference paper${c > 1 ? 's' : ''}`].filter(Boolean).join(', ') : `${pubs.length} publication${pubs.length > 1 ? 's' : ''}`;
+    }
+    return out;
+  }
+
+  /* A VL application as plain text (from a PDF): same labels as the Word form. */
+  function parseVLText(text) {
+    const lines = String(text || '').replace(/\r/g, '').split('\n').map(clean).filter(Boolean);
+    const all = lines.join('\n');
+    const after = re => { const l = lines.find(x => re.test(x)); return l ? clean(l.replace(re, '')) : ''; };
+    const out = {};
+    let name = after(/^i\.\s*Name\s*:/i);
+    const tm = /^(Prof(essor)?|Dr|Mr|Mrs|Ms|Miss|Rev)\.?\s+/i.exec(name);
+    out.person = tm ? tm[1].replace(/^professor$/i, 'Prof') + '. ' + name.slice(tm[0].length) : name;
+    out.acad = after(/^ii\.\s*Qualification\/?s?\s*in brief\s*:/i).split(/\s*,\s*(?![^()]*\))/).filter(Boolean).join('\n');
+    out.position = after(/^iii\.\s*Current Position\s*:/i);
+    const ri = lines.findIndex(x => /^vii\.\s*Reason/i.test(x));
+    if (ri >= 0) {
+      const r = []; for (let k = ri + 1; k < lines.length && !/^(Module Leader|2\.\s)/i.test(lines[k]); k++) r.push(lines[k]);
+      out.justification = r.join(' ');
+    }
+    const dm = /Head of Department of (.+?) to Dean/i.exec(all.replace(/\n/g, ' ')); if (dm) out.department = clean(dm[1]);
+    const lab = (re, stopRe) => {
+      const i = lines.findIndex(x => re.test(x)); if (i < 0) return '';
+      let v = clean(lines[i].replace(re, '').replace(/^[*:\s]+/, ''));
+      let j = i;
+      if (!v && lines[i + 1] && !(stopRe && stopRe.test(lines[i + 1]))) { v = lines[i + 1]; j = i + 1; }
+      while (lines[j + 1] && /^[a-z(]/.test(lines[j + 1]) && !(stopRe && stopRe.test(lines[j + 1]))) { v += ' ' + lines[j + 1]; j++; }
+      return v;
+    };
+    const LABELS = /Campus|Service Requirement|Type of Service|Number of hours|Total number|Rate per hour|Module Title|Name of the Programme|Date\/Duration|Type of the Appointment/i;
+    out.code_name = lab(/^Module Title\s*&\s*Course No\.?/i, LABELS);
+    const th = lab(/^\*?\s*Total number of hours/i, LABELS); out.total_hours = (/[\d.]+/.exec(th) || [''])[0];
+    const rt = lab(/^Rate per hour/i, LABELS); out.rate = ((/[\d,.]+/.exec(rt) || [''])[0]).replace(/,/g, '').replace(/\.00$/, '');
+    out.programme = lab(/^Name of the Programme/i, LABELS);
+    const ap = lab(/^Type of the Appointment/i, LABELS); out.appointed_as = /visiting/i.test(ap) ? 'Visiting' : ap;
+    return out;
+  }
+
+  return { parseCV, parseVLText };
+})();
+
+
 </script>
 <script>
 /* ===== Settings: change PORTAL_URL to your KandyUNI portal address ===== */
-const PORTAL_URL = '/';
+const PORTAL_URL = '../index.html';
+/* Claude model used to read CVs and PDF VL applications on the portal.
+   'claude-sonnet-5-5' (better) or 'claude-haiku-5-5' (cheaper). */
+const CLAUDE_MODEL = 'claude-sonnet-5-5';
+/* Anthropic API key for reading CVs and PDF VL applications on the portal.
+   Paste the key between the quotes, e.g. 'sk-ant-api03-...'.
+   Leave it empty to ask each user for their own key instead. */
+const CLAUDE_API_KEY = '';
 </script>
 <script>
 {
 const $ = s => document.querySelector(s);
-if (/^https?:$/.test(location.protocol) && !/claudeusercontent|claude\.ai/.test(location.hostname) && PORTAL_URL) {
+if (/^(https?|file):$/.test(location.protocol) && !/claudeusercontent|claude\.ai/.test(location.hostname) && PORTAL_URL) {
   $('#portalLink').href = PORTAL_URL; $('#portalLink').hidden = false;
 }
 const TPL = JSON.parse($('#tpl').textContent);
@@ -718,15 +977,94 @@ async function download(which) {
 
 /* ---------- CV import ---------- */
 let cvCtl = null, undoState = null, sampleFn = null;
-cap('sample').then(f => {
-  sampleFn = f;
-  if (!f) {
-    $('#cv').hidden = true;
-    $('#sFile').accept = '.docx';
-    $('#sDrop small').textContent = 'Word (.docx), several at once';
-    $('#sHint').textContent = 'Add one or more VL application Word files. Each becomes a row of the Senate form: name, qualifications, position, module, hours, rate and the reason (as the justification).';
-  }
+/* ---------- Claude: claude.ai capability, or the API with the viewer's own key ---------- */
+const KEYNAME = 'vl-docgen-apikey';
+function getKey() {
+  if (CLAUDE_API_KEY) return CLAUDE_API_KEY;
+  try { return localStorage.getItem(KEYNAME) || sessionStorage.getItem(KEYNAME) || ''; } catch (e) { return ''; }
+}
+function aiReady() { return !!sampleFn || !!getKey(); }
+function updateAIUI() {
+  const ai = aiReady();
+  $('#keyBox').hidden = true;
+  $('#keySet').hidden = true;
+  $('#drop').hidden = false;
+  $('#cvFile').accept = ai ? '.pdf,.docx,.txt,.jpg,.jpeg,.png,.webp' : '.pdf,.docx,.txt';
+  $('#drop small').textContent = ai ? 'PDF, Word (.docx), text, or a photo/scan (JPG, PNG)' : 'PDF or Word (.docx) with selectable text';
+  $('#cvHint').textContent = ai
+    ? 'Claude reads the CV and fills sections 1 to 3. Filled fields turn green; fields the CV did not have get a red border for you to complete.'
+    : 'The CV is read on this page by looking for familiar patterns (email, phone, degrees, dates, section headings). CV layouts differ, so check every green field and fill the red ones.';
+  $('#sFile').accept = '.docx,.pdf';
+  $('#sDrop small').textContent = 'Word (.docx) or PDF, several at once';
+}
+cap('sample').then(f => { sampleFn = f; updateAIUI(); });
+$('#keySave').addEventListener('click', () => {
+  const k = $('#apiKey').value.trim();
+  if (!/^sk-ant-/.test(k)) { cvMsg('That does not look like an Anthropic API key (it starts with sk-ant-).', true); return; }
+  try {
+    localStorage.removeItem(KEYNAME); sessionStorage.removeItem(KEYNAME);
+    ($('#keyRemember').checked ? localStorage : sessionStorage).setItem(KEYNAME, k);
+  } catch (e) { cvMsg('This browser would not store the key.', true); return; }
+  $('#apiKey').value = ''; cvMsg('Key saved. You can now add a CV.'); updateAIUI();
 });
+$('#keyRemove').addEventListener('click', () => {
+  try { localStorage.removeItem(KEYNAME); sessionStorage.removeItem(KEYNAME); } catch (e) {}
+  cvMsg('Key removed from this browser.'); updateAIUI();
+});
+
+const fileB64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
+function parseJSONReply(t) {
+  const tryp = x => { try { return JSON.parse(x); } catch (e) { return undefined; } };
+  let v = tryp(t.trim()); if (v !== undefined) return v;
+  const m = /```(?:json)?\s*([\s\S]*?)```/.exec(t); if (m && (v = tryp(m[1])) !== undefined) return v;
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if (a >= 0 && b > a && (v = tryp(t.slice(a, b + 1))) !== undefined) return v;
+  throw {code: 'invalid_json'};
+}
+/* Read a file with Claude and return the JSON it answers. buildPrompt(text) gets '' when the file itself is attached. */
+async function aiExtract(file, buildPrompt, signal) {
+  if (sampleFn) {
+    const {text, images} = await readCV(file);
+    if (!text.trim() && !images.length) throw new Error('No text was found in this file.');
+    const opts = {signal}; if (images.length) opts.images = images;
+    return sampleFn.json(buildPrompt(text), opts);
+  }
+  const key = getKey();
+  if (!key) throw {code: 'no_key'};
+  const name = file.name.toLowerCase(), content = [];
+  let prompt;
+  if (name.endsWith('.pdf')) { content.push({type: 'document', source: {type: 'base64', media_type: 'application/pdf', data: await fileB64(file)}}); prompt = buildPrompt(''); }
+  else if (/\.(jpe?g|png|webp|gif)$/.test(name)) {
+    const mt = file.type || (name.endsWith('.png') ? 'image/png' : name.endsWith('.webp') ? 'image/webp' : 'image/jpeg');
+    content.push({type: 'image', source: {type: 'base64', media_type: mt, data: await fileB64(file)}}); prompt = buildPrompt('');
+  } else {
+    const {text} = await readCV(file);
+    if (!text.trim()) throw new Error('No text was found in this file.');
+    prompt = buildPrompt(text);
+  }
+  content.push({type: 'text', text: prompt});
+  let res;
+  try {
+    res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', signal,
+      headers: {'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2026-10-21', 'anthropic-dangerous-direct-browser-access': 'true'},
+      body: JSON.stringify({model: CLAUDE_MODEL, max_tokens: 8000, messages: [{role: 'user', content}]}),
+    });
+  } catch (e) {
+    if (e && e.name === 'AbortError') throw {code: 'cancelled'};
+    throw new Error('Could not reach api.anthropic.com. Check the internet connection, or ask the portal administrator to allow it.');
+  }
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const msg = body && body.error && body.error.message || res.statusText;
+    if (res.status === 401) throw new Error('The API key was not accepted. Remove it and add a valid key.');
+    if (res.status === 429) throw {code: 'rate_limited'};
+    if (res.status === 529) throw new Error('Claude is busy right now. Try again in a minute.');
+    throw new Error('Claude API error ' + res.status + ': ' + msg);
+  }
+  const text = (body.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+  return parseJSONReply(text);
+}
 
 function cvMsg(t, bad) { const m = $('#cvMsg'); m.textContent = t; m.className = 'cvmsg' + (bad ? ' bad' : ''); }
 function clearMarks() { document.querySelectorAll('.need,.auto').forEach(el => el.classList.remove('need', 'auto')); }
@@ -774,7 +1112,7 @@ async function readCV(file) {
     // scanned PDF: send page pictures instead
     const lim = await sampleFn?.limits?.().catch(() => null);
     const max = Math.min(pdf.numPages, lim?.images?.maxCount || 0, 5);
-    if (!max) throw new Error('This PDF has no readable text (it looks scanned). Try a Word or text version of the CV.');
+    if (!max) throw new Error('This PDF has no readable text (it looks scanned). Use a PDF or Word file with selectable text.');
     const images = [];
     for (let i = 1; i <= max; i++) {
       const page = await pdf.getPage(i), vp = page.getViewport({scale: 1.6});
@@ -795,7 +1133,7 @@ const SHAPE = {title:'', full_name:'', email:'', mobile:'', official_phone:'', p
 function cvPrompt(text) {
   const today = new Date().toISOString().slice(0, 10);
   return `You are filling a university's visiting-lecturer application from a person's CV. Today is ${today}.
-Read the CV ${text ? 'text below' : 'in the attached page images'} and reply with only one JSON object of exactly this shape:
+Read the CV ${text ? 'text below' : 'in the attached file'} and reply with only one JSON object of exactly this shape:
 ${JSON.stringify(SHAPE)}
 
 Rules:
@@ -815,20 +1153,23 @@ Rules:
 ${text ? '\nCV text:\n"""\n' + text.slice(0, 60000) + '\n"""' : ''}`;
 }
 
+async function readCVLocal(file) {
+  const name = file.name.toLowerCase();
+  if (/\.(jpe?g|png|webp|gif)$/.test(name)) throw new Error('A photo of a CV cannot be read on this page. Use the PDF or Word version of the CV.');
+  const {text} = await readCV(file);
+  if (text.replace(/\s/g, '').length < 40) throw new Error('No text was found in this file. Use a PDF or Word file with selectable text.');
+  return CVParse.parseCV(text);
+}
 async function importCV(file) {
-  if (!sampleFn) { cvMsg('Reading a CV needs Claude, which is not available in this view.', true); return; }
+  const ai = aiReady();
   cvCtl = new AbortController();
   $('#cvStop').hidden = false; $('#cvPick').disabled = true;
   try {
-    cvMsg('Reading ' + file.name + '…');
-    const {text, images} = await readCV(file);
-    if (!text.trim() && !images.length) throw new Error('No text was found in this file.');
-    cvMsg('Claude is reading the CV. This usually takes under a minute…');
-    const opts = {signal: cvCtl.signal};
-    if (images.length) opts.images = images;
-    const r = await sampleFn.json(cvPrompt(text), opts);
+    cvMsg(ai ? 'Claude is reading ' + file.name + '. This usually takes under a minute…' : 'Reading ' + file.name + '…');
+    const r = ai ? await aiExtract(file, cvPrompt, cvCtl.signal) : await readCVLocal(file);
     if (!r || typeof r !== 'object') throw new Error('The answer was not in the expected form.');
     undoState = clone(state);
+    for (const k of LECTURER_KEYS) state[k] = k === 'acad' || k === 'teach' || k === 'ind' ? [{}] : k === 'prof' ? [] : '';
     const filled = [];
     for (const k of LECTURER_KEYS) {
       const v = r[k];
@@ -850,13 +1191,14 @@ async function importCV(file) {
     gaps.forEach(([k]) => document.querySelector(`[data-k="${k}"]`)?.classList.add('need'));
     document.querySelectorAll('[data-l="acad"][data-c="year"]').forEach(x => !x.value && x.classList.add('need'));
     cvMsg(`Filled ${filled.length} items from ${file.name}.` + (gaps.length ? `\nNot in the CV, please fill by hand: ${gaps.map(g => g[1]).join(', ')}` : '') +
-      '\nCheck the green fields, then complete sections 4 and 5 for the modules.');
+      (ai ? '\nCheck the green fields' : '\nRead without AI, so check every green field against the CV, and add anything it missed') + ', then complete sections 4 and 5 for the modules.');
     $('#cvUndo').hidden = false;
     (document.querySelector('.need') || $('#full_name')).focus({preventScroll: true});
   } catch (err) {
     const c = err && err.code;
     cvMsg(c === 'cancelled' ? 'Stopped.' : c === 'not_granted' ? 'Claude was not allowed for this page, so the CV could not be read. You can still fill the form by hand.'
       : c === 'rate_limited' ? 'Too many requests right now. Wait a little and try again.'
+      : c === 'no_key' ? 'Add a Claude API key above first.'
       : c === 'invalid_json' ? 'Claude\'s answer could not be read. Please try the file again.'
       : (err && err.message) || 'The CV could not be read.', c !== 'cancelled');
   } finally {
@@ -964,13 +1306,14 @@ async function readVLFile(f) {
     return VLEngine.parseVL(await x.async('string'), DOMParser);
   }
   if (name.endsWith('.pdf')) {
-    if (!sampleFn) throw new Error('reading a PDF needs Claude, which is not available here; use the Word file');
-    const {text, images} = await readCV(f);
-    const prompt = `This is a university "Application to engage a person in service as a visiting academic" (VL application). Reply with only one JSON object of exactly this shape:
+    let local = null;
+    try { const {text} = await readCV(f); if (text.trim()) local = CVParse.parseVLText(text); } catch (e) { if (!aiReady()) throw e; }
+    if (local && (local.person || local.code_name)) return local;
+    if (!aiReady()) throw new Error('no VL application details were found in this PDF');
+    const prompt = text => `This is a university "Application to engage a person in service as a visiting academic" (VL application). Reply with only one JSON object of exactly this shape:
 ${JSON.stringify(VL_SHAPE)}
 person: the name with its title, e.g. "Ms. Jane Silva". acad: the "Qualification/s in brief", one qualification per line (use \\n). position: "Current Position". code_name: "Module Title & Course No", code first. total_hours: "Total number of hours", digits only. rate: "Rate per hour", digits only. programme: "Name of the Programme". department: the department named in "Comments of the Head of Department of ...". appointed_as: "Visiting" when the appointment type is a visiting one. justification: the "Reason for requiring visiting Lecturer Service". Use "" for anything not in the document.` + (text ? '\n\nDocument text:\n"""\n' + text.slice(0, 40000) + '\n"""' : '');
-    const opts = images.length ? {images} : {};
-    const r = await sampleFn.json(prompt, opts);
+    const r = await aiExtract(f, prompt);
     return Object.fromEntries(Object.keys(VL_SHAPE).map(k => [k, String((r && r[k]) ?? '').trim()]));
   }
   throw new Error('use a .docx or .pdf file');
@@ -993,7 +1336,7 @@ async function addVLFiles(files) {
       sSave(); sRender();
     } catch (err) {
       li.className = 'bad';
-      li.textContent = `${f.name} · could not be read: ${(err && (err.code === 'not_granted' ? 'Claude was not allowed for this page' : err.message)) || 'unknown error'}`;
+      li.textContent = `${f.name} · could not be read: ${(err && (err.code === 'not_granted' ? 'Claude was not allowed for this page' : err.code === 'no_key' ? 'add a Claude API key first' : err.code === 'rate_limited' ? 'too many requests, try again shortly' : err.code === 'invalid_json' ? "Claude's answer could not be read" : err.message)) || 'unknown error'}`;
     }
   }
 }
