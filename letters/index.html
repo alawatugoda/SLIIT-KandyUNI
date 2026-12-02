@@ -196,14 +196,12 @@ let S=Object.assign({},DEF,store.get("kuLetter.settings.v1",{}));
 const TPL={
  blank:"<p><br></p>",
  rec:`<p>To Whom It May Concern,</p>
-<p><b><u>Letter of Recommendation: [Student name]</u></b></p>
-<p style="text-align:justify">It is my pleasure to recommend [Student name], who completed the [degree programme] at SLIIT Kandy Uni in [year]. I have known [him/her] for [period] as [his/her] lecturer for [module names] and as the supervisor of [his/her] final-year research project.</p>
-<p style="text-align:justify">[Student name] stood out for [his/her] analytical ability and steady work habits. [He/She] obtained [grade or GPA] and [describe a project, result or responsibility that shows the student's strengths].</p>
-<p style="text-align:justify">I am confident that [he/she] will do well in [programme or position], and I recommend [him/her] without reservation. Please contact me at [email address] if you need any further information.</p>
-<p>Yours faithfully,</p>
+<p><b><u>Title of the letter </u></b></p>
+<p style="text-align:justify">Write the body of the letter here....</p>
+
 <p><br></p>
 <p><br></p>
-<p>Dr. Janaka Alawatugoda<br>[Designation]<br>SLIIT Kandy Uni</p>`
+<p>Name <br>[Designation]<br>SLIIT Kandy Uni</p>`
 };
 // only the letter on screen is kept, so a reload or closed tab does not lose the text
 let L1=store.get("kuLetter.current.v1",null);
