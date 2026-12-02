@@ -424,6 +424,17 @@ function updatePreview(){
     <div class="doc-para">Please find attached the minutes of the ${prevNo} meeting held on ${prevDate}.</div>
     <div class="doc-para">Yours faithfully,<br><br>${signedName?'<b>'+esc(signedName)+'</b><br>':''}${esc(signedTitle)}</div>`;
 
+  // Matters Arising table (same content as the Matters PDF)
+  let matPrevRows='';
+  mattersItems.forEach(it=>{
+    matPrevRows+=`<tr><td><b>${esc(it.code)}</b></td><td colspan="2"><b>${esc(it.text)}</b></td></tr>`;
+    (it.subItems||[]).forEach((s,j)=>{matPrevRows+=`<tr><td style="color:#888;">${esc(it.code)}.${j+1}</td><td>${esc(s.text)}</td><td>${s.resp?'<b>'+esc(s.resp)+'</b>':''}</td></tr>`;});
+  });
+  const matTable=matPrevRows?`
+    <div class="doc-sec">Matters Arising</div>
+    <table><thead><tr><th style="width:40px">No</th><th>Item Description</th><th style="width:70px">Responsibility</th></tr></thead>
+    <tbody>${matPrevRows}</tbody></table>`:'';
+
   // Agenda numbered list
   const agList=agendaItems.length>0?`
     <div class="doc-sec">Agenda</div>
@@ -450,8 +461,8 @@ function updatePreview(){
     <tbody>${minRows}</tbody></table>`:'';
 
   document.getElementById('doc-preview').innerHTML=`<div class="doc">
-    <b style="font-size:9px;color:var(--navy);">📄 Matters (Cover Letter)</b>
-    ${coverBlock}
+    <b style="font-size:9px;color:var(--navy);">📄 Matters (Cover Letter + Matters Arising)</b>
+    ${coverBlock}${matTable}
     <br>
     <b style="font-size:9px;color:var(--navy);">📋 Agenda (Cover + Agenda List)</b>
     ${coverBlock}${agList}
