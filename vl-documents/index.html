@@ -208,7 +208,7 @@ aside{position:sticky;top:20px}
   <div class="grid">
     <div><label for="coordinator_name">Module leader / coordinator</label><input id="coordinator_name" data-k="coordinator_name"></div>
     <div><label for="hod_name">Head of Department</label><input id="hod_name" data-k="hod_name"></div>
-    <div><label for="dean_name">Dean</label><input id="dean_name" data-k="dean_name"></div>
+    <div><label for="dean_name">Dean/COO/CAO</label><input id="dean_name" data-k="dean_name"></div>
   </div>
 </section>
 </main>
@@ -251,8 +251,8 @@ aside{position:sticky;top:20px}
     <div><label for="s-faculty">Faculty</label><input id="s-faculty" data-s="faculty"></div>
     <div><label for="s-department">Department (after "Department of")</label><input id="s-department" data-s="department"></div>
     <div class="wide"><label for="s-programme">Program</label><input id="s-programme" data-s="programme"></div>
-    <div><label for="s-study_year">Year of study</label><input id="s-study_year" data-s="study_year" placeholder="03"></div>
-    <div><label for="s-semester">Semester</label><input id="s-semester" data-s="semester" placeholder="1"></div>
+    <div><label for="s-study_year">Year of study</label><input id="s-study_year" data-s="study_year" placeholder=""></div>
+    <div><label for="s-semester">Semester</label><input id="s-semester" data-s="semester" placeholder=""></div>
   </div>
 </section>
 
@@ -268,7 +268,7 @@ aside{position:sticky;top:20px}
   <p class="hint">Optional. Leave empty to keep blank lines for handwriting.</p>
   <div class="grid">
     <div><label for="s-hod_name">Head of Department</label><input id="s-hod_name" data-s="hod_name"></div>
-    <div><label for="s-dean_name">Dean</label><input id="s-dean_name" data-s="dean_name"></div>
+    <div><label for="s-dean_name">Dean/COO/CAO</label><input id="s-dean_name" data-s="dean_name"></div>
     <div><label for="s-budget_name">Budget approval by</label><input id="s-budget_name" data-s="budget_name"></div>
   </div>
 </section>
@@ -511,7 +511,7 @@ const VLEngine = (() => {
     out.position = after(/^iii\.\s*Current Position\s*:/i);
     const ri = paras.findIndex(x => /^vii\.\s*Reason/i.test(x));
     if (ri >= 0) out.justification = paras.slice(ri + 1).find(Boolean) || '';
-    const dm = paras.map(x => /Head of Department of (.+?) to Dean/i.exec(x)).find(Boolean);
+    const dm = paras.map(x => /Head of Department of (.+?) to Dean/COO/CAO/i.exec(x)).find(Boolean);
     if (dm) out.department = clean(dm[1]);
     for (const tr of doc.getElementsByTagNameNS(W, 'tr')) {
       const cells = Array.from(tr.getElementsByTagNameNS(W, 'tc')).map(c => clean(txt(c))).filter(Boolean);
@@ -747,7 +747,7 @@ const CVParse = (() => {
       const r = []; for (let k = ri + 1; k < lines.length && !/^(Module Leader|2\.\s)/i.test(lines[k]); k++) r.push(lines[k]);
       out.justification = r.join(' ');
     }
-    const dm = /Head of Department of (.+?) to Dean/i.exec(all.replace(/\n/g, ' ')); if (dm) out.department = clean(dm[1]);
+    const dm = /Head of Department of (.+?) to Dean/COO/CAO/i.exec(all.replace(/\n/g, ' ')); if (dm) out.department = clean(dm[1]);
     const lab = (re, stopRe) => {
       const i = lines.findIndex(x => re.test(x)); if (i < 0) return '';
       let v = clean(lines[i].replace(re, '').replace(/^[*:\s]+/, ''));
