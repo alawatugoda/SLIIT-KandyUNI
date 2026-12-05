@@ -56,6 +56,30 @@ function researchTier(m, works) {
   };
 }
 
+// ── Profile totals (hybrid) ───────────────────────────────────────
+// Google Scholar totals (written monthly by the GitHub Action, or a
+// manually entered h-index) win; OpenAlex values are the fallback.
+// The publication list itself always comes from OpenAlex.
+function profileTotals(m, oaCitations) {
+  const gsCites = m.google_scholar_citations != null;
+  const gsH = m.google_scholar_h_index != null && m.google_scholar_h_index !== '';
+  return {
+    citations: gsCites ? Number(m.google_scholar_citations)
+      : (oaCitations ?? m.total_citations ?? m.cited_by_count ?? 0),
+    citationsSource: gsCites ? 'Google Scholar' : 'OpenAlex',
+    h: gsH ? Number(m.google_scholar_h_index) : (m.h_index ?? null),
+    hSource: gsH ? 'Google Scholar' : 'OpenAlex',
+    i10: m.google_scholar_i10_index ?? null,
+    updated: m.google_scholar_updated || null,
+  };
+}
+
+// Short "source" label for a set of totals
+function totalsSourceLabel(t) {
+  if (t.citationsSource === t.hSource) return t.citationsSource;
+  return `citations: ${t.citationsSource} · h-index: ${t.hSource}`;
+}
+
 function tierBadge(t) {
   const next = t.nextName ? ` · ${t.nextName} needs h-index ${t.nextMin}` : '';
   return `<span class="tier-badge tier-t${t.idx}" title="UGC Circular 05/2018 (i) — h-index ${t.h} (${t.source})${next}">${t.name}</span>`;

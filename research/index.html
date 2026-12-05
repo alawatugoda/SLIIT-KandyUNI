@@ -67,6 +67,7 @@ a{color:inherit;text-decoration:none;}
 .member-stats-row{display:flex;gap:12px;}
 .stat{font-size:.8rem;color:var(--fg-muted);}
 .stat strong{color:var(--fg);font-weight:600;}
+.stat-source{font-size:.7rem;color:var(--fg-muted);margin-top:-2px;}
 .member-footer{margin-top:4px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
 .view-btn{font-size:.8rem;color:var(--accent);font-weight:600;}
 .sync-badge{font-size:.72rem;color:var(--fg-muted);}
@@ -141,7 +142,7 @@ a{color:inherit;text-decoration:none;}
         <option value="4">Tier 4*</option>
       </select>
     </div>
-    <div class="tier-legend">Research tier per UGC Circular 05/2018 (i), from the h-index and discipline. Computing / IT: Tier 2 ≥ 2, Tier 3 ≥ 5, Tier 4 ≥ 9, Tier 4* ≥ 14 · Management: Tier 2 ≥ 1, Tier 3 ≥ 4, Tier 4 ≥ 7, Tier 4* ≥ 11. Uses the OpenAlex h-index unless a Google Scholar h-index is entered — indicative only; the official tier is set by the Senate's Research Management Committee.</div>
+    <div class="tier-legend">Research tier per UGC Circular 05/2018 (i), from the h-index and discipline. Computing / IT: Tier 2 ≥ 2, Tier 3 ≥ 5, Tier 4 ≥ 9, Tier 4* ≥ 14 · Management: Tier 2 ≥ 1, Tier 3 ≥ 4, Tier 4 ≥ 7, Tier 4* ≥ 11. Citations and h-index come from Google Scholar where available (updated monthly), otherwise OpenAlex; publication counts come from OpenAlex. Indicative only; the official tier is set by the Senate's Research Management Committee.</div>
     <div class="grid" id="memberGrid"></div>
   </div>
 
@@ -180,7 +181,7 @@ async function loadTiers() {
 function tierHtml(m) {
   if (!(m.id in tiers)) return `<span class="tier-loading"><span class="spinner-inline"></span> Research tier…</span>`;
   const t = tiers[m.id];
-  return t ? `${tierBadge(t)} <span class="tier-loading">h-index ${t.h}</span>` : '';
+  return t ? tierBadge(t) : '';
 }
 
 // ── Init ──────────────────────────────────────────────────────────
@@ -214,12 +215,13 @@ function updateStatsBar(list) {
   list = list || members;
   const bar = document.getElementById('statsBar');
   const totalPubs  = list.reduce((s,m) => s + (m.journal_conference_count ?? m.works_count ?? 0), 0);
-  const totalCites = list.reduce((s,m) => s + (m.total_citations ?? m.cited_by_count ?? 0), 0);
+  const totalCites = list.reduce((s,m) => s + profileTotals(m).citations, 0);
+  const gsCount = list.filter(m => m.google_scholar_citations != null).length;
   const dept = document.getElementById('deptFilter').value;
   const label = dept ? esc(dept) : 'All Departments';
   bar.innerHTML = `<span><strong>${list.length}</strong> staff members</span>
     <span><strong>${totalPubs.toLocaleString()}</strong> journal &amp; conference papers</span>
-    <span><strong>${totalCites.toLocaleString()}</strong> total citations</span>
+    <span title="${gsCount} of ${list.length} from Google Scholar, the rest from OpenAlex"><strong>${totalCites.toLocaleString()}</strong> total citations${gsCount ? ` <span style="font-size:.75rem">(Google Scholar for ${gsCount}/${list.length})</span>` : ''}</span>
     ${dept ? `<span style="color:var(--accent);font-weight:600">· ${label}</span>` : ''}`;
 }
 
@@ -268,7 +270,7 @@ function memberCard(m) {
 
 function memberStats(m) {
   if (!m.openalex_id) return `<div class="stat" style="color:var(--fg-muted);font-size:.8rem">No publications data</div>`;
-  const totalCites = m.total_citations ?? m.cited_by_count ?? 0;
+  const tot = profileTotals(m);
   // Build per-type breakdown
   const pills = [];
   if (m.journal_count)    pills.push(`<span class="type-pill journal">${m.journal_count} Journal${m.journal_count>1?'s':''}</span>`);
@@ -282,9 +284,11 @@ function memberStats(m) {
     <div class="member-tier" id="tier-${m.id}">${tierHtml(m)}</div>
     <div class="stat-breakdown">${breakdown}</div>
     <div class="member-stats-row">
-      <div class="stat"><strong>${totalCites.toLocaleString()}</strong> citations</div>
-      ${m.h_index != null ? `<div class="stat"><strong>${m.h_index}</strong> h-index</div>` : ''}
-    </div>`;
+      <div class="stat"><strong>${tot.citations.toLocaleString()}</strong> citations</div>
+      ${tot.h != null ? `<div class="stat"><strong>${tot.h}</strong> h-index</div>` : ''}
+      ${tot.i10 != null ? `<div class="stat"><strong>${tot.i10}</strong> i10</div>` : ''}
+    </div>
+    <div class="stat-source">${esc(totalsSourceLabel(tot))}</div>`;
 }
 
 function renderGrid(list) {

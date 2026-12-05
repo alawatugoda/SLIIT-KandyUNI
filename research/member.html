@@ -292,13 +292,20 @@ async function loadPublications() {
 
 // ── Stats ──────────────────────────────────────────────────────────
 function updateProfileStats() {
-  const totalCites = member.total_citations ?? allWorks.reduce((s,w) => s+(w.cited_by_count||0), 0);
+  // Citations / h-index / i10: Google Scholar when synced, else OpenAlex
+  const oaCites = member.total_citations ?? allWorks.reduce((s,w) => s+(w.cited_by_count||0), 0);
+  const tot = profileTotals(member, oaCites);
+  const h = tot.h ?? hIndexFromWorks(allWorks);
   document.getElementById('statPubs').textContent = jcWorks.length;
-  document.getElementById('statCites').textContent = totalCites.toLocaleString();
-  const sorted = jcWorks.map(w=>w.cited_by_count||0).sort((a,b)=>b-a);
-  let h = 0;
-  for(let i=0;i<sorted.length;i++){if(sorted[i]>=i+1)h=i+1;else break;}
+  document.getElementById('statCites').textContent = tot.citations.toLocaleString();
   document.getElementById('statH').textContent = h;
+  const i10El = document.getElementById('statI10Wrap');
+  if (tot.i10 != null) { document.getElementById('statI10').textContent = tot.i10; i10El.style.display = ''; }
+  else i10El.style.display = 'none';
+  const asOf = tot.updated && tot.citationsSource === 'Google Scholar'
+    ? `, updated ${new Date(tot.updated).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : '';
+  document.getElementById('statSource').textContent =
+    `Citations & h-index: ${totalsSourceLabel(tot)}${asOf} · Paper list & per-paper citations: OpenAlex`;
 
   // Per-type breakdown
   const jCount  = allWorks.filter(w => classifyWork(w) === 'journal').length;
@@ -332,7 +339,7 @@ function renderResearchTier() {
     : 'Highest tier reached.';
   box.innerHTML = `<div class="rt-box">
     <div class="rt-head">Research tier (UGC Circular 05/2018) ${tierBadge(t)}</div>
-    <div class="rt-sub">h-index <strong>${t.h}</strong> (${t.source}) · ${esc(t.fieldLabel)} · ${next}</div>
+    <div class="rt-sub">h-index <strong>${t.h}</strong> (${t.source}${t.source === 'Google Scholar' && member.google_scholar_updated ? ', as of ' + new Date(member.google_scholar_updated).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}) ·${esc(t.fieldLabel)} · ${next}</div>
     <div class="rt-steps">${steps}</div>
     <div class="rt-note">${t.source === 'Google Scholar' ? '' : 'The circular uses the Google Scholar h-index; this uses the OpenAlex h-index, which is often lower, so the tier may be underestimated. '}The official tier is decided by the Research Management Committee appointed by the Senate.</div>
   </div>`;
@@ -587,12 +594,15 @@ function renderProfile() {
           <div class="pstat"><div class="pstat-val" id="statPubs">—</div><div class="pstat-lbl">Journal &amp; Conference Papers</div></div>
           <div class="pstat"><div class="pstat-val" id="statCites">—</div><div class="pstat-lbl">Citations</div></div>
           <div class="pstat"><div class="pstat-val" id="statH">—</div><div class="pstat-lbl">h-index</div></div>
+          <div class="pstat" id="statI10Wrap" style="display:none"><div class="pstat-val" id="statI10">—</div><div class="pstat-lbl">i10-index</div></div>
         </div>
+        <div class="pstat-lbl" id="statSource" style="margin-top:6px"></div>
         <div class="stat-breakdown-row" id="statBreakdown"></div>
         <div id="tierBox"></div>
         <div class="ext-links">
           ${member.openalex_id ? `<a class="ext-link" href="https://openalex.org/authors/${member.openalex_id}" target="_blank">↗ OpenAlex</a>` : ''}
           ${member.orcid ? `<a class="ext-link" href="${esc(member.orcid)}" target="_blank">↗ ORCID</a>` : ''}
+          ${member.scholar_id ? `<a class="ext-link" href="https://scholar.google.com/citations?user=${encodeURIComponent(member.scholar_id)}" target="_blank" rel="noopener">↗ Google Scholar</a>` : ''}
         </div>
       </div>
     </div>`;

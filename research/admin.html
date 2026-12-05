@@ -80,6 +80,14 @@ input::placeholder{color:var(--fg-muted);}
 .modal code{background:var(--tag-bg);padding:1px 6px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.82rem;}
 .modal-footer{display:flex;gap:8px;justify-content:flex-end;}
 
+.tier-badge{font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:20px;white-space:nowrap;display:inline-block;}
+.tier-t0{background:var(--tag-bg);color:var(--fg-muted);border:1px solid var(--border);}
+.tier-t1{background:#d1fae5;color:#065f46;}.tier-t2{background:#dbeafe;color:#1e40af;}
+.tier-t3{background:#ede9fe;color:#6d28d9;}.tier-t4{background:#fef3c7;color:#92400e;}
+@media(prefers-color-scheme:dark){.tier-t1{background:#064e3b;color:#6ee7b7;}.tier-t2{background:#1e3a5f;color:#93c5fd;}.tier-t3{background:#3b1f6e;color:#c4b5fd;}.tier-t4{background:#451a03;color:#fcd34d;}}
+.h-cell{font-size:.78rem;line-height:1.5;white-space:nowrap;}
+.h-cell .gs{font-weight:700;}
+.h-cell .stale{color:var(--danger);}
 @media(max-width:600px){.form-row{grid-template-columns:1fr;}.token-bar{flex-direction:column;align-items:flex-start;}}
 
 </style>
@@ -173,6 +181,18 @@ input::placeholder{color:var(--fg-muted);}
         <input type="text" id="fOrcid" placeholder="0000-0000-0000-0000">
       </div>
     </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Google Scholar profile (optional)</label>
+        <input type="text" id="fGsId" placeholder="Profile URL or ID, e.g. LSsXyncAAAAJ">
+        <div class="hint">scholar.google.com/citations?user=<strong>XXXX</strong> — the part after user=</div>
+      </div>
+      <div class="form-group">
+        <label>Google Scholar h-index (optional)</label>
+        <input type="text" inputmode="numeric" id="fGsH" placeholder="e.g. 9">
+        <div class="hint">Used for the research tier (UGC Circular 05/2018). Blank = OpenAlex h-index.</div>
+      </div>
+    </div>
     <div class="form-actions">
       <button class="btn btn-ghost" onclick="clearForm()">Clear</button>
       <button class="btn btn-primary" onclick="addMember()" id="addBtn">Add Member</button>
@@ -193,6 +213,7 @@ input::placeholder{color:var(--fg-muted);}
         <th>Department</th>
         <th>OpenAlex ID</th>
         <th>Papers</th>
+        <th>h-index / Tier</th>
         <th>Last Synced</th>
         <th>Actions</th>
       </tr>
@@ -227,8 +248,41 @@ input::placeholder{color:var(--fg-muted);}
   </div>
 </div>
 
+<!-- Google Scholar modal -->
+<div class="modal-overlay" id="scholarModal" style="display:none" onclick="if(event.target.id==='scholarModal')closeScholarModal()">
+  <div class="modal">
+    <h3 id="sTitle">Google Scholar</h3>
+    <p>Profile ID එක දැම්මොත් citations, h-index, i10-index මාසෙකට සැරයක් GitHub Action එකෙන් automatically update වෙනවා (manual h-index එක ඒකෙන් overwrite වෙනවා). Profile ID නැති අයට විතරක් h-index එක manually දාන්න — profile page එකේ "Cited by" box එකේ <strong>h-index → All</strong>.</p>
+    <div class="form-group">
+      <label>Google Scholar profile</label>
+      <input type="text" id="sGsId" placeholder="Profile URL or ID">
+      <div class="hint" id="sGsLink"></div>
+    </div>
+    <div class="form-group">
+      <label>Google Scholar h-index</label>
+      <input type="text" inputmode="numeric" id="sGsH" placeholder="Blank = use OpenAlex h-index">
+    </div>
+    <div class="form-group">
+      <label>Discipline group (Circular 05/2018 Table 1)</label>
+      <select id="sField">
+        <option value="">Auto (from department)</option>
+        <option value="applied">Engineering, IT &amp; Computing, Applied Sciences…</option>
+        <option value="arts">Management, Law, Arts, Humanities &amp; Social Sciences, Mathematics…</option>
+        <option value="pure">Pure Sciences (except Mathematics)</option>
+        <option value="medical">Medical, Dental &amp; Indigenous Medicine</option>
+      </select>
+    </div>
+    <div class="hint" id="sPreview"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeScholarModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveScholar()" id="sSaveBtn">Save</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" style="display:none"></div>
 
+<script src="research-tier.js"></script>
 <script>
 const PASS_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
 const OA_API_KEY = 'w0kxNmNub5piF2PcfVwHpd';
@@ -348,7 +402,7 @@ async function loadMembers() {
 function renderTable() {
   const tbody = document.getElementById('membersTbody');
   if (!members.length) {
-    tbody.innerHTML = '<tr class="empty-row"><td colspan="6">No staff members yet.</td></tr>'; return;
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="7">No staff members yet.</td></tr>'; return;
   }
   tbody.innerHTML = members.map((m,i) => `
     <tr>
@@ -356,9 +410,11 @@ function renderTable() {
       <td>${esc(m.department||'—')}</td>
       <td style="font-family:monospace;font-size:.78rem">${esc(m.openalex_id||'—')}</td>
       <td>${m.journal_conference_count != null ? m.journal_conference_count + ' (J+C)' : m.works_count != null ? m.works_count + ' (all)' : '—'}</td>
+      <td>${hCell(m)}</td>
       <td><span class="sync-status ${m.last_synced?'sync-ok':''}">${m.last_synced ? new Date(m.last_synced).toLocaleString('en-US',{timeZone:'Asia/Colombo',month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}) : 'Never'}</span></td>
       <td><div class="actions-cell">
         ${m.openalex_id ? `<button class="btn btn-ghost btn-sm" onclick="syncOne(${i})">Sync</button>` : ''}
+        <button class="btn btn-ghost btn-sm" onclick="showScholarModal(${i})">Scholar</button>
         <a class="btn btn-ghost btn-sm" href="member.html?id=${m.id}" target="_blank">View</a>
         <button class="btn btn-danger btn-sm" onclick="removeMember(${i})">Remove</button>
       </div></td>
@@ -366,7 +422,7 @@ function renderTable() {
 }
 
 function clearForm() {
-  ['fName','fOaId','fEmail','fOrcid'].forEach(id => document.getElementById(id).value = '');
+  ['fName','fOaId','fEmail','fOrcid','fGsId','fGsH'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('fTitle').value = '';
   document.getElementById('fDept').value = '';
 }
@@ -401,12 +457,17 @@ async function fetchOaStats(oaId) {
 
 function classifyWork(w) {
   const t = (w.type || '').toLowerCase();
-  if (t === 'journal-article' || t === 'article') return 'journal';
-  if (t === 'proceedings-article' || t === 'conference-paper') return 'conference';
+  const tc = (w.type_crossref || '').toLowerCase();
+  const src = (w.primary_location?.source?.type || '').toLowerCase();
+  // Articles and review papers → journal or conference, decided by the venue type
+  if (['article', 'review', 'journal-article', 'proceedings-article', 'conference-paper'].includes(t)) {
+    if (src === 'conference' || tc === 'proceedings-article' ||
+        t === 'proceedings-article' || t === 'conference-paper') return 'conference';
+    return 'journal';
+  }
   if (t === 'book') return 'book';
   if (t === 'book-chapter') return 'chapter';
   if (t === 'preprint') return 'preprint';
-  if (t === 'dissertation') return 'dissertation';
   if (t === 'dissertation') return 'dissertation';
   return 'other';
 }
@@ -418,7 +479,7 @@ async function fetchJCStats(oaId) {
     let page = 1;
     while (true) {
       const r = await fetch(
-        `https://api.openalex.org/works?filter=author.id:${oaId}&select=type,cited_by_count&per-page=200&page=${page}`
+        `https://api.openalex.org/works?filter=author.id:${oaId}&select=type,type_crossref,primary_location,cited_by_count&per-page=200&page=${page}`
       );
       if (!r.ok) break;
       const d = await r.json();
@@ -453,6 +514,7 @@ async function addMember() {
   const name = document.getElementById('fName').value.trim();
   const oaId = document.getElementById('fOaId').value.trim().replace(/.*\/authors\//,'').replace(/\?.*/,'');
   if (!name) { toast('Name required.','error'); return; }
+  if (!validHIndex(document.getElementById('fGsH').value)) { toast('Google Scholar h-index must be a whole number.','error'); return; }
 
   const btn = document.getElementById('addBtn');
   btn.disabled = true; btn.innerHTML = '<span class="spinner-sm"></span> Adding…';
@@ -465,6 +527,7 @@ async function addMember() {
     department: document.getElementById('fDept').value,
     email: document.getElementById('fEmail').value.trim(),
     orcid: document.getElementById('fOrcid').value.trim() || null,
+    ...scholarFields(document.getElementById('fGsId').value, document.getElementById('fGsH').value),
     last_synced: null, works_count: null, cited_by_count: null, h_index: null
   };
 
@@ -522,6 +585,92 @@ async function removeMember(idx) {
   const saved = await saveToGitHub(json, `remove member: ${name}`);
   renderTable();
   toast(saved ? `${name} removed & saved! ✅` : `Removed but GitHub save failed.`, saved?'success':'error');
+}
+
+// ── Google Scholar (manual) ───────────────────────────────────────
+// Accepts a full profile URL or a bare ID; returns the ID or null
+function parseScholarId(v) {
+  v = String(v || '').trim();
+  if (!v) return null;
+  const m = v.match(/[?&]user=([A-Za-z0-9_-]+)/);
+  return m ? m[1] : v.replace(/[^A-Za-z0-9_-]/g, '') || null;
+}
+function validHIndex(v) { v = String(v || '').trim(); return v === '' || /^\d{1,3}$/.test(v); }
+
+// Fields stored in members.json for one member
+function scholarFields(idInput, hInput) {
+  const h = String(hInput || '').trim();
+  return {
+    scholar_id: parseScholarId(idInput),
+    google_scholar_h_index: h === '' ? null : parseInt(h, 10),
+    google_scholar_updated: h === '' ? null : new Date().toISOString(),
+  };
+}
+
+function hCell(m) {
+  const t = researchTier(m);
+  const gs = m.google_scholar_h_index != null
+    ? `<span class="gs">GS ${m.google_scholar_h_index}</span>` : `<span style="color:var(--fg-muted)">GS —</span>`;
+  const oa = m.h_index != null ? ` · OA ${m.h_index}` : '';
+  const cites = m.google_scholar_citations != null
+    ? `<br><span class="sync-status">GS ${Number(m.google_scholar_citations).toLocaleString()} citations${m.google_scholar_i10_index != null ? ` · i10 ${m.google_scholar_i10_index}` : ''}</span>` : '';
+  let age = '';
+  if (m.google_scholar_updated) {
+    const days = Math.floor((Date.now() - new Date(m.google_scholar_updated)) / 86400000);
+    age = `<br><span class="${days > 180 ? 'stale' : 'sync-status'}">GS updated ${days}d ago</span>`;
+  }
+  const auto = m.scholar_id ? '' : `<br><span class="sync-status">no Scholar ID — not auto-synced</span>`;
+  return `<div class="h-cell">${gs}${oa} ${t ? tierBadge(t) : ''}${cites}${age}${auto}</div>`;
+}
+
+let scholarIdx = null;
+function showScholarModal(i) {
+  scholarIdx = i;
+  const m = members[i];
+  document.getElementById('sTitle').textContent = `Google Scholar — ${m.name}`;
+  document.getElementById('sGsId').value = m.scholar_id || '';
+  document.getElementById('sGsH').value = m.google_scholar_h_index ?? '';
+  document.getElementById('sField').value = m.research_field || '';
+  updateScholarPreview();
+  document.getElementById('scholarModal').style.display = 'flex';
+}
+function closeScholarModal() { document.getElementById('scholarModal').style.display = 'none'; scholarIdx = null; }
+
+function updateScholarPreview() {
+  if (scholarIdx == null) return;
+  const id = parseScholarId(document.getElementById('sGsId').value);
+  document.getElementById('sGsLink').innerHTML = id
+    ? `<a href="https://scholar.google.com/citations?user=${encodeURIComponent(id)}" target="_blank" rel="noopener">Open profile ↗</a> — copy the h-index (All) from there`
+    : 'Paste the profile URL to get a link to check the h-index.';
+  const hv = document.getElementById('sGsH').value.trim();
+  const preview = { ...members[scholarIdx], research_field: document.getElementById('sField').value || undefined,
+    google_scholar_h_index: validHIndex(hv) && hv !== '' ? parseInt(hv, 10) : null };
+  const t = researchTier(preview);
+  document.getElementById('sPreview').innerHTML = t
+    ? `Tier with these values: ${tierBadge(t)} (h-index ${t.h}, ${t.source})` : '';
+}
+['input','change'].forEach(ev => document.addEventListener(ev, e => {
+  if (['sGsId','sGsH','sField'].includes(e.target.id)) updateScholarPreview();
+}));
+
+async function saveScholar() {
+  const i = scholarIdx; if (i == null) return;
+  const hv = document.getElementById('sGsH').value;
+  if (!validHIndex(hv)) { toast('h-index must be a whole number.','error'); return; }
+  const m = members[i];
+  const fields = scholarFields(document.getElementById('sGsId').value, hv);
+  // keep the old "updated" date if the h-index did not change
+  if (fields.google_scholar_h_index === m.google_scholar_h_index) fields.google_scholar_updated = m.google_scholar_updated || fields.google_scholar_updated;
+  Object.assign(m, fields);
+  const field = document.getElementById('sField').value;
+  if (field) m.research_field = field; else delete m.research_field;
+
+  const btn = document.getElementById('sSaveBtn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner-sm"></span> Saving…';
+  const saved = await saveToGitHub(JSON.stringify(members, null, 2), `google scholar: ${m.name}`);
+  btn.disabled = false; btn.textContent = 'Save';
+  closeScholarModal(); renderTable();
+  toast(saved ? `${m.name} — Google Scholar saved! ✅` : `Updated locally (GitHub save failed — download JSON).`, saved ? 'success' : 'error');
 }
 
 function downloadJson() {
