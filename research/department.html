@@ -204,24 +204,31 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const API_KEY = 'w0kxNmNub5piF2PcfVwHpd';
 const CACHE_TTL = 24 * 60 * 60 * 1000;
+const CACHE_PREFIX = 'oa2_'; // same cache as member.html (data includes type_crossref)
 
 function cacheGet(key) {
   try {
-    const raw = localStorage.getItem('oa_' + key);
+    const raw = localStorage.getItem(CACHE_PREFIX + key);
     if (!raw) return null;
     const { ts, data } = JSON.parse(raw);
-    if (Date.now() - ts > CACHE_TTL) { localStorage.removeItem('oa_' + key); return null; }
+    if (Date.now() - ts > CACHE_TTL) { localStorage.removeItem(CACHE_PREFIX + key); return null; }
     return data;
   } catch { return null; }
 }
 function cacheSet(key, data) {
-  try { localStorage.setItem('oa_' + key, JSON.stringify({ ts: Date.now(), data })); } catch {}
+  try { localStorage.setItem(CACHE_PREFIX + key, JSON.stringify({ ts: Date.now(), data })); } catch {}
 }
 
 function classifyWork(w) {
   const t = (w.type || '').toLowerCase();
-  if (t === 'journal-article' || t === 'article') return 'journal';
-  if (t === 'proceedings-article' || t === 'conference-paper') return 'conference';
+  const tc = (w.type_crossref || '').toLowerCase();
+  const src = (w.primary_location?.source?.type || '').toLowerCase();
+  // Articles and review papers → journal or conference, decided by the venue type
+  if (['article', 'review', 'journal-article', 'proceedings-article', 'conference-paper'].includes(t)) {
+    if (src === 'conference' || tc === 'proceedings-article' ||
+        t === 'proceedings-article' || t === 'conference-paper') return 'conference';
+    return 'journal';
+  }
   if (t === 'book') return 'book';
   if (t === 'book-chapter') return 'chapter';
   if (t === 'preprint') return 'preprint';
@@ -259,7 +266,7 @@ async function fetchWithRetry(url) {
 async function fetchMemberWorks(oaId) {
   const cached = cacheGet(oaId);
   if (cached) return cached;
-  const base = `https://api.openalex.org/works?filter=author.id:${oaId}&per-page=50&select=id,display_name,publication_year,type,primary_location,cited_by_count,doi,authorships,biblio,open_access&api_key=${API_KEY}`;
+  const base = `https://api.openalex.org/works?filter=author.id:${oaId}&per-page=50&select=id,display_name,publication_year,type,type_crossref,primary_location,cited_by_count,doi,authorships,biblio,open_access&api_key=${API_KEY}`;
   let page = 1, results = [];
   await sleep(200);
   while (true) {
