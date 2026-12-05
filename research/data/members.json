@@ -743,5 +743,27 @@
     "works_count": null,
     "cited_by_count": null,
     "h_index": null
+  },
+  {
+    "id": "maheshi-jayasinghe",
+    "name": "Maheshi Jayasinghe",
+    "openalex_id": "A5165095072",
+    "title": "Instructor",
+    "department": "Computing",
+    "email": "",
+    "orcid": null,
+    "last_synced": "2026-12-05T17:30:16.672Z",
+    "works_count": 1,
+    "cited_by_count": 1,
+    "h_index": 1,
+    "journal_conference_count": 1,
+    "jc_cited_by_count": 1,
+    "journal_count": 0,
+    "conference_count": 1,
+    "book_count": 0,
+    "chapter_count": 0,
+    "preprint_count": 0,
+    "dissertation_count": 0,
+    "total_citations": 1
   }
 ]
