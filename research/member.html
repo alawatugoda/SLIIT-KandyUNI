@@ -121,6 +121,23 @@ a{color:var(--accent);text-decoration:none;}a:hover{text-decoration:underline;}
 
 .spinner{width:18px;height:18px;border:2px solid var(--accent);border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;margin:40px auto;display:block;}
 @keyframes spin{to{transform:rotate(360deg);}}
+/* Research tier — UGC Circular 05/2018 (i) */
+.tier-badge{font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:20px;white-space:nowrap;display:inline-block;}
+.tier-t0{background:var(--tag-bg);color:var(--fg-muted);}
+.tier-t1{background:#d1fae5;color:#065f46;}
+.tier-t2{background:#dbeafe;color:#1e40af;}
+.tier-t3{background:#ede9fe;color:#6d28d9;}
+.tier-t4{background:#fef3c7;color:#92400e;}
+@media(prefers-color-scheme:dark){.tier-t1{background:#064e3b;color:#6ee7b7;}.tier-t2{background:#1e3a5f;color:#93c5fd;}.tier-t3{background:#3b1f6e;color:#c4b5fd;}.tier-t4{background:#451a03;color:#fcd34d;}}
+.rt-box{margin-top:14px;border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:var(--bg);}
+.rt-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.85rem;font-weight:600;}
+.rt-sub{font-size:.8rem;color:var(--fg-muted);margin-top:6px;}
+.rt-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:10px;}
+.rt-step{text-align:center;font-size:.72rem;padding:6px 2px;border-radius:6px;background:var(--surface);border:1px solid var(--border);color:var(--fg-muted);}
+.rt-step strong{display:block;font-size:.78rem;color:var(--fg);}
+.rt-step.reached{background:var(--accent-soft);border-color:var(--accent);}
+.rt-step.current{outline:2px solid var(--accent);}
+.rt-note{font-size:.72rem;color:var(--fg-muted);margin-top:8px;line-height:1.45;}
 .error-msg{color:#dc2626;text-align:center;padding:32px;font-size:.9rem;}
 @media(prefers-color-scheme:dark){.error-msg{color:#f87171;}}
 @media(max-width:600px){.profile{flex-direction:column;}.controls{flex-direction:column;align-items:stretch;}.export-group{margin-left:0;}}
@@ -187,6 +204,8 @@ a{color:var(--accent);text-decoration:none;}a:hover{text-decoration:underline;}
   </div>
 </div>
 
+<script src="circular916.js"></script>
+<script src="research-tier.js"></script>
 <script>
 const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
@@ -199,23 +218,6 @@ let currentTab = 'list';
 let currentExportFormat = 'bibtex';
 let currentExportContent = '';
 
-// OpenAlex type → category
-function classifyWork(w) {
-  const t = (w.type || '').toLowerCase();
-  const tc = (w.type_crossref || '').toLowerCase();
-  const src = (w.primary_location?.source?.type || '').toLowerCase();
-  // Articles and review papers → journal or conference, decided by the venue type
-  if (['article', 'review', 'journal-article', 'proceedings-article', 'conference-paper'].includes(t)) {
-    if (src === 'conference' || tc === 'proceedings-article' ||
-        t === 'proceedings-article' || t === 'conference-paper') return 'conference';
-    return 'journal';
-  }
-  if (t === 'book') return 'book';
-  if (t === 'book-chapter') return 'chapter';
-  if (t === 'preprint') return 'preprint';
-  if (t === 'dissertation') return 'dissertation';
-  return 'other';
-}
 
 let filterYear = null; // set from ?year= param
 
@@ -287,66 +289,6 @@ async function loadPublications() {
   }
 }
 
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-
-// localStorage cache — expires after 24 hours
-const CACHE_TTL = 24 * 60 * 60 * 1000;
-const CACHE_PREFIX = 'oa2_'; // bumped so old cache (without type_crossref) is not reused
-function cacheGet(key) {
-  try {
-    const raw = localStorage.getItem(CACHE_PREFIX + key);
-    if (!raw) return null;
-    const { ts, data } = JSON.parse(raw);
-    if (Date.now() - ts > CACHE_TTL) { localStorage.removeItem(CACHE_PREFIX + key); return null; }
-    return data;
-  } catch { return null; }
-}
-function cacheSet(key, data) {
-  try { localStorage.setItem(CACHE_PREFIX + key, JSON.stringify({ ts: Date.now(), data })); } catch {}
-}
-
-async function fetchWithRetry(url) {
-  const delays = [3000, 8000, 15000, 30000]; // progressive back-off
-  for (let i = 0; i <= delays.length; i++) {
-    if (i > 0) await sleep(delays[i-1]);
-    try {
-      const r = await fetch(url, {
-        headers: { 'User-Agent': 'SLIIT-KandyUni-Research/1.0 (mailto:alawatugoda@eng.pdn.ac.lk)' }
-      });
-      if (r.status === 429) {
-        // Check Retry-After header
-        const retryAfter = r.headers.get('Retry-After');
-        if (retryAfter) await sleep(parseInt(retryAfter) * 1000);
-        continue;
-      }
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      return r.json();
-    } catch (e) {
-      if (i === delays.length) throw e;
-    }
-  }
-  throw new Error('429');
-}
-
-async function fetchAllWorks(oaId) {
-  // Return cached data if available
-  const cached = cacheGet(oaId);
-  if (cached) return cached;
-
-  const baseUrl = `https://api.openalex.org/works?filter=author.id:${oaId}&per-page=50&select=id,display_name,publication_year,type,type_crossref,primary_location,cited_by_count,doi,authorships,biblio,open_access&api_key=w0kxNmNub5piF2PcfVwHpd`;
-  let page = 1, results = [];
-  await sleep(200); // small initial delay
-  while(true) {
-    const data = await fetchWithRetry(`${baseUrl}&page=${page}`);
-    results = results.concat(data.results || []);
-    if (results.length >= (data.meta?.count||0) || !(data.results?.length)) break;
-    page++;
-    if (page > 20) break;
-    await sleep(200); // delay between pages
-  }
-  cacheSet(oaId, results); // cache for next visit
-  return results;
-}
 
 // ── Stats ──────────────────────────────────────────────────────────
 function updateProfileStats() {
@@ -374,6 +316,26 @@ function updateProfileStats() {
   if (dCount)  parts.push(`<span class="type-pill dissertation">${dCount} Thesis${dCount>1?'/Dissertations':''}</span>`);
   const bd = document.getElementById('statBreakdown');
   if (bd) bd.innerHTML = parts.join('');
+  renderResearchTier();
+}
+
+// ── Research tier — UGC Circular 05/2018 (i) ──────────────────────
+function renderResearchTier() {
+  const box = document.getElementById('tierBox');
+  if (!box) return;
+  const t = researchTier(member, allWorks);
+  if (!t) { box.innerHTML = ''; return; }
+  const steps = TIER_NAMES.map((n, i) =>
+    `<div class="rt-step${i <= t.idx ? ' reached' : ''}${i === t.idx ? ' current' : ''}"><strong>${n}</strong>h ≥ ${t.mins[i]}</div>`).join('');
+  const next = t.nextName
+    ? `${t.nextName} needs h-index ${t.nextMin} (${t.nextMin - t.h} more).`
+    : 'Highest tier reached.';
+  box.innerHTML = `<div class="rt-box">
+    <div class="rt-head">Research tier (UGC Circular 05/2018) ${tierBadge(t)}</div>
+    <div class="rt-sub">h-index <strong>${t.h}</strong> (${t.source}) · ${esc(t.fieldLabel)} · ${next}</div>
+    <div class="rt-steps">${steps}</div>
+    <div class="rt-note">${t.source === 'Google Scholar' ? '' : 'The circular uses the Google Scholar h-index; this uses the OpenAlex h-index, which is often lower, so the tier may be underestimated. '}The official tier is decided by the Research Management Committee appointed by the Senate.</div>
+  </div>`;
 }
 
 // ── Filters ────────────────────────────────────────────────────────
@@ -627,6 +589,7 @@ function renderProfile() {
           <div class="pstat"><div class="pstat-val" id="statH">—</div><div class="pstat-lbl">h-index</div></div>
         </div>
         <div class="stat-breakdown-row" id="statBreakdown"></div>
+        <div id="tierBox"></div>
         <div class="ext-links">
           ${member.openalex_id ? `<a class="ext-link" href="https://openalex.org/authors/${member.openalex_id}" target="_blank">↗ OpenAlex</a>` : ''}
           ${member.orcid ? `<a class="ext-link" href="${esc(member.orcid)}" target="_blank">↗ ORCID</a>` : ''}

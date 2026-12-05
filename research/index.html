@@ -77,6 +77,17 @@ a{color:inherit;text-decoration:none;}
 .group-count{background:var(--tag-bg);border-radius:10px;padding:1px 8px;font-size:.75rem;font-weight:600;color:var(--fg-muted);margin-left:6px;text-transform:none;letter-spacing:0;}
 
 
+/* Research tier — UGC Circular 05/2018 (i) */
+.tier-badge{font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:20px;white-space:nowrap;display:inline-block;}
+.tier-t0{background:var(--tag-bg);color:var(--fg-muted);border:1px solid var(--border);}
+.tier-t1{background:#d1fae5;color:#065f46;}
+.tier-t2{background:#dbeafe;color:#1e40af;}
+.tier-t3{background:#ede9fe;color:#6d28d9;}
+.tier-t4{background:#fef3c7;color:#92400e;}
+@media(prefers-color-scheme:dark){.tier-t1{background:#064e3b;color:#6ee7b7;}.tier-t2{background:#1e3a5f;color:#93c5fd;}.tier-t3{background:#3b1f6e;color:#c4b5fd;}.tier-t4{background:#451a03;color:#fcd34d;}}
+.tier-loading{font-size:.74rem;color:var(--fg-muted);}
+.tier-legend{font-size:.74rem;color:var(--fg-muted);margin:-8px 0 14px;}
+
 .spinner-inline{display:inline-block;width:14px;height:14px;border:2px solid var(--accent);border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;}
 @keyframes spin{to{transform:rotate(360deg);}}
 
@@ -121,16 +132,56 @@ a{color:inherit;text-decoration:none;}
       <select class="filter-select" id="deptFilter" onchange="filterMembers()" style="min-width:220px;font-size:.9rem;padding:10px 16px;">
         <option value="">All Departments</option>
       </select>
+      <select class="filter-select" id="tierFilter" onchange="filterMembers()" style="font-size:.9rem;padding:10px 16px;">
+        <option value="">All Tiers</option>
+        <option value="0">Tier 1</option>
+        <option value="1">Tier 2</option>
+        <option value="2">Tier 3</option>
+        <option value="3">Tier 4</option>
+        <option value="4">Tier 4*</option>
+      </select>
     </div>
+    <div class="tier-legend">Research tier per UGC Circular 05/2018 (i), from the h-index and discipline. Computing / IT: Tier 2 ≥ 2, Tier 3 ≥ 5, Tier 4 ≥ 9, Tier 4* ≥ 14 · Management: Tier 2 ≥ 1, Tier 3 ≥ 4, Tier 4 ≥ 7, Tier 4* ≥ 11. Uses the OpenAlex h-index unless a Google Scholar h-index is entered — indicative only; the official tier is set by the Senate's Research Management Committee.</div>
     <div class="grid" id="memberGrid"></div>
   </div>
 
 </div>
 
+<script src="circular916.js"></script>
+<script src="research-tier.js"></script>
 <script>
 const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
 let members = [];
+const tiers = {}; // member.id → researchTier() result (null = unavailable)
+
+// Tier straight from members.json (h_index / google_scholar_h_index).
+// Only members with no h-index there need their works fetched from OpenAlex.
+async function loadTiers() {
+  const missing = [];
+  members.forEach(m => {
+    const t = researchTier(m);
+    if (t) tiers[m.id] = t;
+    else if (m.openalex_id) missing.push(m);
+    else tiers[m.id] = null;
+  });
+  filterMembers();
+  for (const m of missing) {
+    const fromCache = !!cacheGet(m.openalex_id);
+    try { tiers[m.id] = researchTier(m, await fetchAllWorks(m.openalex_id)); }
+    catch (e) { tiers[m.id] = null; }
+    const el = document.getElementById('tier-' + m.id);
+    if (el) el.innerHTML = tierHtml(m);
+    if (!fromCache) await sleep(300); // be gentle with the OpenAlex API
+  }
+  if (missing.length && document.getElementById('tierFilter').value) filterMembers();
+}
+
+function tierHtml(m) {
+  if (!(m.id in tiers)) return `<span class="tier-loading"><span class="spinner-inline"></span> Research tier…</span>`;
+  const t = tiers[m.id];
+  return t ? `${tierBadge(t)} <span class="tier-loading">h-index ${t.h}</span>` : '';
+}
 
 // ── Init ──────────────────────────────────────────────────────────
 async function loadMembers() { // async kept for fetch
@@ -147,7 +198,7 @@ async function loadMembers() { // async kept for fetch
   renderDeptFilter();
   filterMembers();
   updateStatsBar();
-
+  loadTiers();
 }
 
 function renderDeptFilter() {
@@ -175,7 +226,10 @@ function updateStatsBar(list) {
 // ── Staff tab ─────────────────────────────────────────────────────
 function filterMembers() {
   const dept = document.getElementById('deptFilter').value;
-  const filtered = members.filter(m => !dept || m.department === dept);
+  const tierSel = document.getElementById('tierFilter').value;
+  const filtered = members.filter(m =>
+    (!dept || m.department === dept) &&
+    (tierSel === '' || (tiers[m.id] && String(tiers[m.id].idx) === tierSel)));
   renderGrid(filtered);
   updateStatsBar(filtered);
 }
@@ -225,6 +279,7 @@ function memberStats(m) {
   if (m.dissertation_count) pills.push(`<span class="type-pill dissertation">${m.dissertation_count} Thesis${m.dissertation_count>1?'/Dissertations':''}</span>`);
   const breakdown = pills.length ? pills.join('') : `<span style="color:var(--fg-muted);font-size:.78rem">${m.works_count ?? 0} papers</span>`;
   return `
+    <div class="member-tier" id="tier-${m.id}">${tierHtml(m)}</div>
     <div class="stat-breakdown">${breakdown}</div>
     <div class="member-stats-row">
       <div class="stat"><strong>${totalCites.toLocaleString()}</strong> citations</div>
