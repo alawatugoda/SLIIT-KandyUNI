@@ -6,7 +6,8 @@ For every member with an openalex_id it updates:
   - per-type counts: journal_count, conference_count, book_count,
                      chapter_count, preprint_count, dissertation_count,
                      journal_conference_count, jc_cited_by_count, total_citations
-  - research_areas (top subfields) and research_topics (top topics) of their papers
+  - research_areas (top subfields) and research_topics (top topics) of their papers;
+    research_areas_manual (set in the admin page) replaces the automatic areas
   - last_synced
 It also writes research/data/collaborations.json: which staff write together,
 and the outside institutions and countries their co-authors come from.
@@ -240,7 +241,11 @@ for m in members:
         m['cited_by_count'] = d.get('cited_by_count', 0)
         m['h_index']        = (d.get('summary_stats') or {}).get('h_index')
         m.update(type_counts(works))
-        m.update(research_profile(works))
+        prof = research_profile(works)
+        m['research_areas_auto'] = prof['research_areas']        # what OpenAlex suggests
+        m['research_topics'] = prof['research_topics']
+        # areas set by hand in the admin page win over the automatic ones
+        m['research_areas'] = m.get('research_areas_manual') or prof['research_areas']
         m['last_synced']    = datetime.now(timezone.utc).isoformat()
         updated += 1
         print(f"Synced {m['name']}: {m['works_count']} works, "
