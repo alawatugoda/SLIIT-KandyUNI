@@ -175,10 +175,20 @@
     "google_scholar_i10_index": 1,
     "research_field": "applied",
     "research_areas": [
-      "Computer Vision and Pattern Recognition"
+      "Computer Vision and Pattern Recognition",
+      "AI",
+      "Machine Learning"
     ],
     "research_topics": [
       "Handwritten Text Recognition Techniques"
+    ],
+    "research_areas_manual": [
+      "Computer Vision and Pattern Recognition",
+      "AI",
+      "Machine Learning"
+    ],
+    "research_areas_auto": [
+      "Computer Vision and Pattern Recognition"
     ]
   },
   {
