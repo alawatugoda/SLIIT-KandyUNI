@@ -2,8 +2,13 @@ name: Sync OpenAlex Publications
 
 on:
   schedule:
-      - cron: '30 20 * * *'
+      - cron: '30 20 * * *'   # every day, 20:30 UTC (02:00 Sri Lanka time)
   workflow_dispatch:
+
+# Same group as the Google Scholar sync: if both start together, one waits
+concurrency:
+  group: members-json
+  cancel-in-progress: false
 
 jobs:
   sync:
@@ -22,4 +27,6 @@ jobs:
           git config user.email "actions@github.com"
           git add research/data/members.json research/data/sync_meta.json
           git diff --staged --quiet || git commit -m "Auto-sync OpenAlex data [$(date -u +%Y-%m-%d)]"
+          # pick up anything the admin page or the Google Scholar sync saved meanwhile
+          git pull --rebase
           git push
