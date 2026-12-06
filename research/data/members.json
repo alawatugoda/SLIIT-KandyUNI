@@ -1384,7 +1384,16 @@
     "scholar_id": null,
     "google_scholar_h_index": null,
     "google_scholar_updated": null,
-    "research_field": "arts"
+    "research_field": "arts",
+    "research_areas_manual": [
+      "Business Intelligence",
+      "Analytics"
+    ],
+    "research_areas": [
+      "Business Intelligence",
+      "Analytics"
+    ],
+    "research_areas_auto": []
   },
   {
     "id": "suresh-dissanayaka",
