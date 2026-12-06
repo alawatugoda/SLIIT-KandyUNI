@@ -893,10 +893,18 @@
     "google_scholar_updated": null,
     "research_field": "applied",
     "research_areas": [
-      "Plant Science"
+      "Computer Science Applications",
+      "Machine Learning"
     ],
     "research_topics": [
       "Smart Agriculture and AI"
+    ],
+    "research_areas_manual": [
+      "Computer Science Applications",
+      "Machine Learning"
+    ],
+    "research_areas_auto": [
+      "Plant Science"
     ]
   },
   {
