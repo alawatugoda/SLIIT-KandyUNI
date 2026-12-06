@@ -12,6 +12,9 @@ The per-type counts use the same classification as the web pages
 admin page's "Sync All" is no longer needed for them.
 
 Google Scholar fields are not touched (see scripts/sync_google_scholar.py).
+
+Env ONLY_ID=<member id> syncs just that member (used when the admin page
+adds a member or changes an OpenAlex ID); sync_meta.json is then left alone.
 """
 import json
 import os
@@ -26,6 +29,7 @@ meta_path    = 'research/data/sync_meta.json'
 API = os.environ.get('OPENALEX_URL', 'https://api.openalex.org')
 API_KEY = os.environ.get('OPENALEX_API_KEY', '')  # optional
 HEADERS = {'User-Agent': 'SLIIT-KandyUNI-sync/1.0'}
+ONLY_ID = os.environ.get('ONLY_ID', '').strip()
 TYPES = ['journal', 'conference', 'book', 'chapter', 'preprint', 'dissertation', 'other']
 
 
@@ -101,7 +105,7 @@ with open(members_path) as f:
 
 updated, failed = 0, 0
 for m in members:
-    if not m.get('openalex_id'):
+    if not m.get('openalex_id') or (ONLY_ID and m.get('id') != ONLY_ID):
         continue
     try:
         d = get(f"/authors/{m['openalex_id']}")
@@ -120,6 +124,10 @@ for m in members:
 
 with open(members_path, 'w') as f:
     json.dump(members, f, indent=2)
+
+if ONLY_ID:
+    print(f'Single-member sync ({ONLY_ID}): {updated} updated, {failed} failed')
+    raise SystemExit(1 if failed else 0)
 
 meta = {
     'last_sync': datetime.now(timezone.utc).isoformat(),
