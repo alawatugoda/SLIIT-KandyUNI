@@ -628,11 +628,19 @@
     "google_scholar_citations": 9,
     "google_scholar_i10_index": 0,
     "research_areas": [
-      "Computer Vision and Pattern Recognition"
+      "Computer Vision and Pattern Recognition",
+      "Computer Science Applications"
     ],
     "research_topics": [
       "Advanced Neural Network Applications",
       "AI in Service Interactions"
+    ],
+    "research_areas_manual": [
+      "Computer Vision and Pattern Recognition",
+      "Computer Science Applications"
+    ],
+    "research_areas_auto": [
+      "Computer Vision and Pattern Recognition"
     ]
   },
   {
