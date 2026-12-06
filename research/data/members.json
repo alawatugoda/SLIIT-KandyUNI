@@ -346,12 +346,14 @@
     "research_areas_manual": [
       "Machine Learning",
       "AI",
-      "Software Engineering"
+      "Software Engineering",
+      "Computer Science Applications"
     ],
     "research_areas": [
       "Machine Learning",
       "AI",
-      "Software Engineering"
+      "Software Engineering",
+      "Computer Science Applications"
     ],
     "research_areas_auto": []
   },
