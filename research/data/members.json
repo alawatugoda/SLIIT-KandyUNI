@@ -265,11 +265,21 @@
     "google_scholar_i10_index": 0,
     "research_field": "applied",
     "research_areas": [
-      "Control and Systems Engineering"
+      "Control and Systems Engineering",
+      "Network Security",
+      "Cybersecurity"
     ],
     "research_topics": [
       "Traffic control and management",
       "User Authentication and Security Systems"
+    ],
+    "research_areas_manual": [
+      "Control and Systems Engineering",
+      "Network Security",
+      "Cybersecurity"
+    ],
+    "research_areas_auto": [
+      "Control and Systems Engineering"
     ]
   },
   {
