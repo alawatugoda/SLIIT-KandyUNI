@@ -72,15 +72,27 @@
     "google_scholar_i10_index": 21,
     "research_areas": [
       "Computer Networks and Communications",
-      "Hardware and Architecture",
-      "Water Science and Technology",
-      "Information Systems"
+      "Information Systems",
+      "Information Security",
+      "Cryptography"
     ],
     "research_topics": [
       "Cryptographic Implementations and Security",
       "Cryptography and Data Security",
       "Advanced Authentication Protocols Security",
       "Blockchain Technology Applications and Security"
+    ],
+    "research_areas_manual": [
+      "Computer Networks and Communications",
+      "Information Systems",
+      "Information Security",
+      "Cryptography"
+    ],
+    "research_areas_auto": [
+      "Computer Networks and Communications",
+      "Hardware and Architecture",
+      "Water Science and Technology",
+      "Information Systems"
     ]
   },
   {
