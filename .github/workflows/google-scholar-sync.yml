@@ -44,13 +44,13 @@ jobs:
       - name: Commit changes
         run: |
           # status (not diff) so the new scholar_citations.json file is noticed too
-          if [ -z "$(git status --porcelain -- research/data/members.json research/data/scholar_citations.json)" ]; then
+          if [ -z "$(git status --porcelain -- research/data/members.json research/data/scholar_citations.json research/data/scholar_meta.json)" ]; then
             echo "No changes."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898296+github-actions[bot]@users.noreply.github.com"
-          git add research/data/members.json research/data/scholar_citations.json
+          git add research/data/members.json research/data/scholar_citations.json research/data/scholar_meta.json
           git commit -m "google scholar sync: $(date -u +%Y-%m-%d)"
           # the admin page may have saved members.json meanwhile
           git pull --rebase
