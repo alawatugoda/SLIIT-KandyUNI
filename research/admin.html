@@ -88,25 +88,6 @@ input::placeholder{color:var(--fg-muted);}
 .tier-t3{background:#ede9fe;color:#6d28d9;}.tier-t4{background:#fef3c7;color:#92400e;}
 @media(prefers-color-scheme:dark){.tier-t1{background:#064e3b;color:#6ee7b7;}.tier-t2{background:#1e3a5f;color:#93c5fd;}.tier-t3{background:#3b1f6e;color:#c4b5fd;}.tier-t4{background:#451a03;color:#fcd34d;}}
 
-/* Paper matching view */
-.pm-summary{display:flex;flex-wrap:wrap;gap:6px;}
-.pm-chip{font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:12px;background:var(--tag-bg);color:var(--fg-muted);}
-.pm-chip.ok{background:var(--success-soft);color:var(--success);}
-.pm-chip.warn{background:var(--warn-soft);color:var(--warn);}
-.pm-chip.info{background:var(--accent-soft);color:var(--accent);}
-.pm-section{border:1px solid var(--border);border-radius:10px;overflow:hidden;}
-.pm-section summary{cursor:pointer;padding:10px 14px;font-weight:600;font-size:.86rem;background:var(--tag-bg);list-style:none;}
-.pm-section summary::-webkit-details-marker{display:none;}
-.pm-section summary::before{content:'▸ ';color:var(--fg-muted);}
-.pm-section[open] summary::before{content:'▾ ';}
-.pm-note{font-size:.76rem;color:var(--fg-muted);padding:8px 14px 0;}
-.pm-list{list-style:none;padding:6px 14px 12px;}
-.pm-list li{padding:7px 0;border-bottom:1px solid var(--border);font-size:.8rem;line-height:1.45;}
-.pm-list li:last-child{border-bottom:none;}
-.pm-gs{color:var(--fg-muted);}
-.pm-meta{font-size:.72rem;color:var(--fg-muted);}
-.modal.wide{max-width:780px;}
-
 /* Modals */
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px;}
 .modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;padding:24px 26px;display:flex;flex-direction:column;gap:14px;}
@@ -277,15 +258,6 @@ input::placeholder{color:var(--fg-muted);}
   </div>
 </div>
 
-<!-- Paper matching -->
-<div class="modal-overlay" id="papersModal" style="display:none" onclick="if(event.target.id==='papersModal')closePapers()">
-  <div class="modal wide">
-    <h3 id="pmTitle">Papers</h3>
-    <div id="pmBody"></div>
-    <div class="modal-footer"><span class="spacer"></span><button class="btn btn-ghost" onclick="closePapers()">Close</button></div>
-  </div>
-</div>
-
 <!-- GitHub token -->
 <div class="modal-overlay" id="tokenModal" style="display:none" onclick="if(event.target.id==='tokenModal')closeTokenModal()">
   <div class="modal">
@@ -315,7 +287,6 @@ input::placeholder{color:var(--fg-muted);}
 
 <div class="toast" id="toast" style="display:none"></div>
 
-<script src="circular916.js"></script><!-- OpenAlex helpers: fetchAllWorks, classifyWork -->
 <script src="research-tier.js"></script>
 <script>
 const PASS_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
@@ -548,20 +519,14 @@ async function syncOpenAlex() {
   try { await startWorkflow(WF_OPENALEX, 'oa'); toast('OpenAlex sync started — takes a few minutes.', 'info'); }
   catch (e) { toast('Could not start sync: ' + e.message, 'error'); }
 }
-function scholarSearchEstimate(ids) {
-  // one search per 100 papers of each member (most members: 1)
-  const cites = window._scholarCites || {};
-  return ids.reduce((n, id) => n + Math.max(1, Math.ceil((cites[id]?.articles?.length || 0) / 100)), 0);
-}
 async function syncScholar() {
   const withGs = members.filter(m => m.scholar_id);
   if (!withGs.length) { toast('No member has a Google Scholar profile yet.', 'error'); return; }
-  window._scholarCites = await readData('scholar_citations.json') || {};
-  const need = scholarSearchEstimate(withGs.map(m => m.id));
+  const need = withGs.length;   // one search per member
   const left = scholarMeta.searches_left;
   const mins = Math.ceil(need * 75 / 60);
   if (left != null && need > left) { toast(`Needs about ${need} searches but only ${left} are left this month.`, 'error'); return; }
-  if (!confirm(`Sync Google Scholar for ${withGs.length} members?\n\n• Uses about ${need} searches${left != null ? ` (${left} left this month)` : ''}\n• Takes about ${mins} minutes\n\nIt also runs automatically on the 1st of every month.`)) return;
+  if (!confirm(`Sync Google Scholar for ${withGs.length} members?\n\n• Uses ${need} searches${left != null ? ` (${left} left this month)` : ''}\n• Takes about ${mins} minutes\n\nIt also runs automatically on the 1st of every month.`)) return;
   try { await startWorkflow(WF_SCHOLAR, 'gs'); toast('Google Scholar sync started.', 'info'); }
   catch (e) { toast('Could not start sync: ' + e.message, 'error'); }
 }
@@ -620,7 +585,6 @@ function renderTable() {
       <td title="${m.last_synced ? 'OpenAlex synced ' + esc(fmtDate(m.last_synced)) : ''}${m.google_scholar_updated ? ' · Scholar synced ' + esc(fmtDate(m.google_scholar_updated)) : ''}">${status}</td>
       <td><div class="actions-cell">
         <button class="btn btn-ghost btn-sm" onclick="openMemberModal('${esc(m.id)}')">Edit</button>
-        ${m.openalex_id ? `<button class="btn btn-ghost btn-sm" onclick="openPapers('${esc(m.id)}')" title="Check how OpenAlex and Google Scholar papers match">Papers</button>` : ''}
         ${m.openalex_id ? `<a class="btn btn-ghost btn-sm" href="member.html?id=${encodeURIComponent(m.id)}" target="_blank">View</a>` : ''}
       </div></td>
     </tr>`;
@@ -732,7 +696,7 @@ async function saveMember() {
   }
   if (scholar_id && gsChanged) {
     const left = scholarMeta.searches_left;
-    if (confirm(`Fetch Google Scholar data for ${name} now?\n\nUses 1–2 searches${left != null ? ` (${left} left this month)` : ''}. Otherwise it comes with the monthly sync on the 1st.`)) {
+    if (confirm(`Fetch Google Scholar data for ${name} now?\n\nUses 1 search${left != null ? ` (${left} left this month)` : ''}. Otherwise it comes with the monthly sync on the 1st.`)) {
       try { await startWorkflow(WF_SCHOLAR, 'gs', id); }
       catch (e) { toast('Google Scholar sync did not start: ' + e.message, 'error'); }
     }
@@ -748,66 +712,6 @@ async function removeMember() {
   } catch (e) { toast('Remove failed: ' + e.message, 'error'); }
 }
 
-// ── Paper matching (OpenAlex ↔ Google Scholar) ────────────────────
-async function openPapers(id) {
-  const m = members.find(x => x.id === id); if (!m) return;
-  document.getElementById('pmTitle').textContent = `Papers — ${m.name}`;
-  const body = document.getElementById('pmBody');
-  body.innerHTML = '<p><span class="spinner-sm"></span> Loading papers from OpenAlex and Google Scholar…</p>';
-  document.getElementById('papersModal').style.display = 'flex';
-  let works;
-  try {
-    SCHOLAR_CITES = await readData('scholar_citations.json') || {};   // newest copy
-    works = await fetchAllWorks(m.openalex_id);
-  } catch (e) { body.innerHTML = `<p class="login-error">Could not load papers: ${esc(e.message)}</p>`; return; }
-  if (!m.scholar_id || !SCHOLAR_CITES[m.id]) {
-    body.innerHTML = `<p>${works.length} papers in OpenAlex. ${m.scholar_id
-      ? 'Google Scholar papers have not been fetched yet — run <strong>Sync Google Scholar</strong>.'
-      : 'No Google Scholar profile — add it with <strong>Edit</strong> to compare.'}</p>`;
-    return;
-  }
-  const idx = buildScholarIndex([m.id], works);
-  const rows = works.map(w => ({ w, c: citationsFor(w, idx) }));
-  const exact = rows.filter(r => r.c.how === 'exact');
-  const similar = rows.filter(r => r.c.how === 'similar').sort((a, b) => a.c.score - b.c.score);
-  const oaOnly = rows.filter(r => r.c.src !== 'GS').sort((a, b) => (b.w.publication_year || 0) - (a.w.publication_year || 0));
-  const gsOnly = unmatchedScholar(idx).sort((a, b) => (b.year || 0) - (a.year || 0));
-  const yr = y => y ? ` (${y})` : '';
-  const link = w => w.doi ? ` · <a href="${esc(w.doi)}" target="_blank" rel="noopener">DOI ↗</a>` : '';
-  const kind = w => { const k = classifyWork(w); return k === 'other' ? (w.type || 'other') : k; };
-
-  body.innerHTML = `
-    <div class="pm-summary">
-      <span class="pm-chip">${works.length} papers in OpenAlex</span>
-      <span class="pm-chip ok">${exact.length} matched exactly</span>
-      ${similar.length ? `<span class="pm-chip info">${similar.length} by similar title</span>` : ''}
-      <span class="pm-chip ${oaOnly.length ? 'warn' : ''}">${oaOnly.length} only in OpenAlex</span>
-      <span class="pm-chip ${gsOnly.length ? 'warn' : ''}">${gsOnly.length} only in Google Scholar</span>
-    </div>
-    ${similar.length ? `<details class="pm-section" open>
-      <summary>Matched by similar title — please check (${similar.length})</summary>
-      <div class="pm-note">These papers use Google Scholar citations. If a pair is actually two different papers, the matching rule can be made stricter.</div>
-      <ul class="pm-list">${similar.map(({ w, c }) => `<li>
-        <div>${esc(w.display_name)}${yr(w.publication_year)} <span class="pm-meta">· OpenAlex</span></div>
-        <div class="pm-gs">≈ ${esc(c.gsTitle)}${yr(c.gsYear)} <span class="pm-meta">· Google Scholar</span></div>
-        <div class="pm-meta">${Math.round(c.score * 100)}% similar · citations ${c.n} (Google Scholar) vs ${w.cited_by_count || 0} (OpenAlex)</div>
-      </li>`).join('')}</ul></details>` : ''}
-    <details class="pm-section" ${oaOnly.length && oaOnly.length <= 15 ? 'open' : ''}>
-      <summary>Only in OpenAlex (${oaOnly.length})</summary>
-      <div class="pm-note">Not on the Google Scholar profile, so OpenAlex citations are shown. Either the paper is missing from the staff member's Google Scholar profile, or OpenAlex has wrongly given them someone else's paper.</div>
-      <ul class="pm-list">${oaOnly.map(({ w }) => `<li>${esc(w.display_name)}${yr(w.publication_year)}
-        <div class="pm-meta">${esc(kind(w))} · ${w.cited_by_count || 0} citations${link(w)}${isOtherVersion(w, idx)
-          ?' · <strong>another version of a matched paper</strong> — fine, Google Scholar citations are counted once on the main version' : ''}</div></li>`).join('') || '<li class="pm-meta">None 🎉</li>'}</ul>
-    </details>
-    <details class="pm-section" ${gsOnly.length && gsOnly.length <= 15 ? 'open' : ''}>
-      <summary>Only in Google Scholar (${gsOnly.length})</summary>
-      <div class="pm-note">Not found in OpenAlex, so not listed on the site. OpenAlex may be missing the paper, the title may differ too much, or it is not a formal publication (slides, reports, theses).</div>
-      <ul class="pm-list">${gsOnly.map(a => `<li>${esc(a.title)}${yr(a.year)}
-        <div class="pm-meta">${a.cites} citations</div></li>`).join('') || '<li class="pm-meta">None 🎉</li>'}</ul>
-    </details>`;
-}
-function closePapers() { document.getElementById('papersModal').style.display = 'none'; }
-
 // ── Misc ──────────────────────────────────────────────────────────
 function downloadJson() {
   const a = document.createElement('a');
@@ -819,7 +723,7 @@ function toast(msg, type = 'success') {
   el.textContent = msg; el.className = `toast ${type}`; el.style.display = 'block';
   clearTimeout(el._t); el._t = setTimeout(() => el.style.display = 'none', 5000);
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeMemberModal(); closeTokenModal(); closePapers(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeMemberModal(); closeTokenModal(); } });
 window.addEventListener('load', () => { if (sessionStorage.getItem('admin_auth') === '1') showAdmin(); });
 </script>
 </body>
