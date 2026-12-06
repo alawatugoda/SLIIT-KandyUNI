@@ -111,6 +111,9 @@ a{color:var(--accent);text-decoration:none;}a:hover{text-decoration:underline;}
 .btn-primary:hover{opacity:.85;}
 .btn-ghost{background:var(--tag-bg);color:var(--fg);}
 
+.report-btn{margin-top:16px;background:var(--accent);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:.85rem;font-weight:600;cursor:pointer;}
+.report-btn:disabled{opacity:.5;cursor:default;}
+.report-btn:not(:disabled):hover{opacity:.88;}
 .spinner{width:18px;height:18px;border:2px solid var(--accent);border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;margin:60px auto;display:block;}
 .spinner-sm{display:inline-block;width:12px;height:12px;border:2px solid var(--accent);border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-left:6px;}
 @keyframes spin{to{transform:rotate(360deg);}}
@@ -138,6 +141,7 @@ a{color:var(--accent);text-decoration:none;}a:hover{text-decoration:underline;}
       <div class="hstat"><div class="hstat-val" id="statConf">—</div><div class="hstat-lbl">Conference Papers</div></div>
       <div class="hstat"><div class="hstat-val" id="statOther">—</div><div class="hstat-lbl">Books / Theses / Other</div></div>
     </div>
+    <button class="report-btn" id="reportBtn" onclick="openReportModal()" disabled>📄 Annual report</button>
   </div>
 </div>
 
@@ -157,6 +161,7 @@ a{color:var(--accent);text-decoration:none;}a:hover{text-decoration:underline;}
 <div class="content-wrap">
   <div id="loadingArea"><div class="spinner"></div><p id="loadMsg" style="text-align:center;color:var(--fg-muted);font-size:.88rem;margin-top:-32px"></p></div>
   <div id="mainArea" style="display:none">
+    <div id="yearChart"></div>
     <!-- Member chips -->
     <div class="member-chips" id="memberChips"></div>
     <!-- Filter bar -->
@@ -181,6 +186,27 @@ a{color:var(--accent);text-decoration:none;}a:hover{text-decoration:underline;}
   </div>
 </div>
 
+<!-- Annual report modal -->
+<div class="modal-overlay" id="reportModal" style="display:none" onclick="if(event.target.id==='reportModal')closeReportModal()">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-header">
+      <span class="modal-title">Annual report</span>
+      <button class="modal-close" onclick="closeReportModal()">✕</button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:12px">
+      <label style="font-size:.85rem;font-weight:600">Year
+        <select class="filter-select" id="reportYear" style="width:100%;margin-top:4px"></select>
+      </label>
+      <div id="reportPreview" style="font-size:.82rem;color:var(--fg-muted)"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeReportModal()">Cancel</button>
+      <button class="btn btn-primary" id="reportXlsxBtn" onclick="reportExcel()">⬇ Excel</button>
+      <button class="btn btn-primary" onclick="reportPdf()">🖨 PDF</button>
+    </div>
+  </div>
+</div>
+
 <!-- Export modal -->
 <div class="modal-overlay" id="exportModal" style="display:none" onclick="if(event.target.id==='exportModal')closeModal()">
   <div class="modal">
@@ -197,6 +223,7 @@ a{color:var(--accent);text-decoration:none;}a:hover{text-decoration:underline;}
   </div>
 </div>
 
+<script src="research-tier.js"></script>
 <script>
 const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -243,6 +270,8 @@ let memberFilter = 'all'; // 'all' or member id
 let currentTab = 'list';
 let currentExportContent = '';
 let currentExportFmt = 'bibtex';
+let deptMembers = [];   // every member of this department (with or without OpenAlex ID)
+let memberWorks = {};   // OpenAlex ID → that member's works (for the annual report)
 
 async function fetchWithRetry(url) {
   const delays = [3000, 8000, 15000];
@@ -286,10 +315,11 @@ async function init() {
     allMembers = await r.json();
   } catch(e) { document.getElementById('loadingArea').innerHTML = '<div class="error-msg">Could not load members data.</div>'; return; }
 
-  const withId = allMembers.filter(m => m.openalex_id && m.department === 'Business Management');
+  deptMembers = allMembers.filter(m => m.department === 'Business Management');
+  const withId = deptMembers.filter(m => m.openalex_id);
 
   // Fetch publications sequentially
-  const memberWorks = {}; // oaId → works[]
+  memberWorks = {}; // oaId → works[]
   for (let i = 0; i < withId.length; i++) {
     const m = withId[i];
     document.getElementById('loadMsg').textContent = `Loading ${m.name}… (${i+1}/${withId.length})`;
@@ -301,15 +331,16 @@ async function init() {
   }
 
   // Merge + deduplicate by OpenAlex ID, tag each work with member info
-  const seen = new Set();
+  const seen = new Map();
   allWorks = [];
   withId.forEach(m => {
     (memberWorks[m.openalex_id] || []).forEach(w => {
-      if (!seen.has(w.id)) {
-        seen.add(w.id);
-        w._member = m; // tag with primary author (first found)
-        allWorks.push(w);
-      }
+      const first = seen.get(w.id);
+      if (first) { if (!first._staff.includes(m.name)) first._staff.push(m.name); return; }
+      w._member = m;          // first staff author found
+      w._staff = [m.name];    // every department staff author (for the annual report)
+      seen.set(w.id, w);
+      allWorks.push(w);
     });
   });
 
@@ -318,10 +349,12 @@ async function init() {
   buildYearFilter();
   buildMemberChips(withId);
   updateHeroStats();
+  document.getElementById('reportBtn').disabled = false;
   applyFilters();
 
   document.getElementById('loadingArea').style.display = 'none';
   document.getElementById('mainArea').style.display = '';
+  renderYearChart(document.getElementById('yearChart'), allWorks, classifyWork);   // after it is visible
 }
 
 function buildYearFilter() {
@@ -606,6 +639,39 @@ function downloadExport() {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([currentExportContent],{type:mime}));
   a.download = `business_management_publications.${ext}`; a.click();
+}
+
+// ── Annual report ──────────────────────────────────────────────────
+function currentReport() {
+  const y = document.getElementById('reportYear').value;
+  return buildDeptReport({ deptName: document.querySelector('.hero h1').textContent.trim(), members: deptMembers,
+    memberWorks, works: allWorks, classify: classifyWork, year: y === 'all' ? 'all' : +y });
+}
+function openReportModal() {
+  const years = [...new Set(allWorks.map(w => w.publication_year).filter(Boolean))].sort((a, b) => b - a);
+  const thisYear = new Date().getFullYear();
+  const sel = document.getElementById('reportYear');
+  sel.innerHTML = years.map(y => `<option value="${y}">${y}${y === thisYear ? ' (so far)' : ''}</option>`).join('') + '<option value="all">All years</option>';
+  sel.value = years.includes(thisYear - 1) ? String(thisYear - 1) : String(years[0] ?? 'all');   // default: last full year
+  sel.onchange = updateReportPreview;
+  updateReportPreview();
+  document.getElementById('reportModal').style.display = 'flex';
+}
+function closeReportModal() { document.getElementById('reportModal').style.display = 'none'; }
+function updateReportPreview() {
+  const r = currentReport(), t = r.totals;
+  document.getElementById('reportPreview').innerHTML =
+    `<b style="color:var(--fg)">${t.total}</b> publications — ${t.journal} journal, ${t.conference} conference, ${t.book + t.other} other · `
+    + `${r.activeStaff} of ${r.staffCount} staff published.<br>Excel has 3 sheets: Summary, Staff, Publications.`;
+}
+async function reportExcel() {
+  const btn = document.getElementById('reportXlsxBtn'); btn.disabled = true; btn.textContent = 'Preparing…';
+  try { await downloadReportExcel(currentReport()); }
+  catch (e) { alert(e.message); }
+  btn.disabled = false; btn.textContent = '⬇ Excel';
+}
+function reportPdf() {
+  try { openReportPrint(currentReport()); } catch (e) { alert(e.message); }
 }
 
 init();

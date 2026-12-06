@@ -154,6 +154,7 @@ a{color:var(--accent);text-decoration:none;}a:hover{text-decoration:underline;}
 
 <div class="page">
   <div id="profileArea"></div>
+  <div id="yearChart"></div>
 
   <!-- Tab bar -->
   <div class="tab-bar" id="tabBar" style="display:none">
@@ -252,6 +253,7 @@ async function loadPublications() {
     jcWorks = allWorks.filter(w => ['journal','conference'].includes(classifyWork(w)));
     buildYearFilter();
     updateProfileStats();
+    renderYearChart(document.getElementById('yearChart'), allWorks, classifyWork);
     document.getElementById('tabBar').style.display = 'flex';
     document.getElementById('controlsArea').style.display = 'flex';
     // Show/hide tabs and buttons for types that have works

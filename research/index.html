@@ -71,6 +71,27 @@ a{color:inherit;text-decoration:none;}
 .member-footer{margin-top:4px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
 .view-btn{font-size:.8rem;color:var(--accent);font-weight:600;}
 .sync-badge{font-size:.72rem;color:var(--fg-muted);}
+/* Latest publications */
+.latest{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin-bottom:24px;}
+.latest-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px;}
+.latest-head h2{font-size:1rem;font-weight:700;}
+.latest-head span{font-size:.76rem;color:var(--fg-muted);}
+.latest-list{list-style:none;}
+.latest-item{padding:11px 0;border-top:1px solid var(--border);display:flex;gap:14px;align-items:flex-start;}
+.latest-item:first-child{border-top:none;}
+.latest-date{flex:0 0 78px;font-size:.76rem;color:var(--fg-muted);padding-top:2px;}
+.latest-body{flex:1;min-width:0;}
+.latest-title{font-weight:600;font-size:.9rem;line-height:1.35;color:var(--fg);}
+a.latest-title:hover{color:var(--accent);}
+.latest-meta{font-size:.78rem;color:var(--fg-muted);margin-top:3px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.latest-meta a{color:var(--accent);font-weight:600;}
+.latest-meta a:hover{text-decoration:underline;}
+.lp-badge{font-size:.68rem;font-weight:700;padding:1px 7px;border-radius:5px;background:var(--tag-bg);color:var(--fg-muted);}
+.lp-badge.journal{background:var(--journal-bg);color:var(--journal);}
+.lp-badge.conference{background:var(--conf-bg);color:var(--conf);}
+.lp-new{font-size:.66rem;font-weight:800;letter-spacing:.04em;padding:1px 6px;border-radius:5px;background:var(--accent);color:#fff;}
+.latest-more{margin-top:8px;background:none;border:none;color:var(--accent);font-weight:600;font-size:.82rem;cursor:pointer;padding:4px 0;}
+@media(max-width:600px){.latest-item{flex-direction:column;gap:2px;}.latest-date{flex:none;}}
 .empty-state{grid-column:1/-1;text-align:center;padding:60px 24px;color:var(--fg-muted);}
 .empty-state h2{font-size:1.1rem;margin-bottom:8px;color:var(--fg);}
 .group-header{grid-column:1/-1;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--fg-muted);padding:16px 0 6px;border-top:1px solid var(--border);margin-top:8px;}
@@ -128,6 +149,8 @@ a{color:inherit;text-decoration:none;}
   <div id="syncBar" style="font-size:.78rem;color:var(--fg-muted);margin-bottom:12px;margin-top:-8px"></div>
 
   <!-- Staff tab controls -->
+  <section class="latest" id="latestPubs" style="display:none"></section>
+
   <div id="staffControls">
     <div class="search-row">
       <select class="filter-select" id="deptFilter" onchange="filterMembers()" style="min-width:220px;font-size:.9rem;padding:10px 16px;">
@@ -200,6 +223,7 @@ async function loadMembers() { // async kept for fetch
   filterMembers();
   updateStatsBar();
   loadTiers();
+  loadLatestPublications();
 }
 
 function renderDeptFilter() {
@@ -338,6 +362,68 @@ async function loadSyncMeta() {
       document.getElementById('syncBar').textContent = '🔄 Auto-sync: not yet run';
     }
   } catch { }
+}
+
+// ── Latest publications ───────────────────────────────────────────
+// One OpenAlex request for all staff, newest first (cached for a day).
+const OA_KEY = 'w0kxNmNub5piF2PcfVwHpd';
+const LATEST_SHOW = 6, LATEST_MAX = 15, NEW_DAYS = 45;
+let latestWorks = [], latestExpanded = false;
+
+async function loadLatestPublications() {
+  const byOa = {};
+  members.forEach(m => { if (m.openalex_id) byOa[m.openalex_id.toUpperCase()] = m; });
+  const ids = Object.keys(byOa);
+  if (!ids.length) return;
+  const today = new Date().toISOString().slice(0, 10);
+  const key = 'latest_' + today + '_' + ids.length;
+  let works = cacheGet(key);
+  if (!works) {
+    try {
+      const url = 'https://api.openalex.org/works?filter=' + encodeURIComponent(`author.id:${ids.join('|')},to_publication_date:${today}`)
+        + '&sort=publication_date:desc&per-page=40'
+        + '&select=id,display_name,publication_date,publication_year,type,type_crossref,primary_location,authorships,doi'
+        + '&api_key=' + OA_KEY;
+      const r = await fetch(url);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      works = (await r.json()).results || [];
+      cacheSet(key, works);
+    } catch (e) { console.warn('latest publications:', e); return; }   // section simply stays hidden
+  }
+  latestWorks = works
+    .filter(w => classifyWork(w) !== 'other' && w.display_name)
+    .map(w => ({ ...w, _staff: (w.authorships || [])
+      .map(a => byOa[String(a.author?.id || '').replace(/^.*\//, '').toUpperCase()]).filter(Boolean) }))
+    .filter(w => w._staff.length)
+    .slice(0, LATEST_MAX);
+  renderLatest();
+}
+
+function renderLatest() {
+  const box = document.getElementById('latestPubs');
+  if (!latestWorks.length) { box.style.display = 'none'; return; }
+  const now = Date.now();
+  const list = latestExpanded ? latestWorks : latestWorks.slice(0, LATEST_SHOW);
+  const typeName = { journal: 'Journal', conference: 'Conference', book: 'Book', chapter: 'Chapter', preprint: 'Preprint', dissertation: 'Thesis' };
+  box.innerHTML = `
+    <div class="latest-head"><h2>Latest publications</h2><span>from OpenAlex</span></div>
+    <ul class="latest-list">${list.map(w => {
+      const d = w.publication_date ? new Date(w.publication_date + 'T00:00:00') : null;
+      const isNew = d && (now - d) / 86400000 <= NEW_DAYS;
+      const cat = classifyWork(w);
+      const href = w.doi || w.primary_location?.landing_page_url || w.id;
+      const venue = w.primary_location?.source?.display_name;
+      const staff = [...new Map(w._staff.map(m => [m.id, m])).values()]
+        .map(m => `<a href="member.html?id=${encodeURIComponent(m.id)}">${esc(m.name)}</a>`).join(', ');
+      return `<li class="latest-item">
+        <div class="latest-date">${d ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : (w.publication_year || '')}</div>
+        <div class="latest-body">
+          <a class="latest-title" href="${esc(href)}" target="_blank" rel="noopener">${esc(w.display_name)}</a>
+          <div class="latest-meta">${isNew ? '<span class="lp-new">NEW</span>' : ''}<span class="lp-badge ${cat}">${typeName[cat] || 'Other'}</span>${venue ? `<i>${esc(venue)}</i> ·` : ''} ${staff}</div>
+        </div></li>`;
+    }).join('')}</ul>
+    ${latestWorks.length > LATEST_SHOW ? `<button class="latest-more" onclick="latestExpanded=!latestExpanded;renderLatest()">${latestExpanded ? 'Show fewer' : `Show ${latestWorks.length - LATEST_SHOW} more`}</button>` : ''}`;
+  box.style.display = '';
 }
 
 loadMembers();
