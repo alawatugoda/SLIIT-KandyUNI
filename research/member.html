@@ -321,11 +321,17 @@ function updateProfileStats() {
   // Note under the total: how the listed papers' citations add up
   const note = document.getElementById('statCiteNote');
   const cb = tot.citationsSource === 'Google Scholar' ? citationBreakdown(allWorks, scholarIdx) : null;
-  if (cb && cb.oaPapers) {
-    note.innerHTML = `Total <strong>${tot.citations.toLocaleString()}</strong> = Google Scholar profile. `
-      + `Papers listed below: <strong>${cb.gs.toLocaleString()}</strong> citations from Google Scholar`
-      + ` + <strong>${cb.oa.toLocaleString()}</strong> from OpenAlex for <strong>${cb.oaPapers}</strong> paper${cb.oaPapers > 1 ? 's' : ''} not on the Google Scholar profile`
-      + ` <span title="These papers are in OpenAlex but not on the Google Scholar profile, so their citations are not in the Google Scholar total. Adding them to the profile would include them.">ⓘ</span>`;
+  const rest = cb ? tot.citations - cb.gs : 0;  // citations of Google Scholar papers not in this list
+  if (cb && (rest > 0 || cb.oaPapers)) {
+    const n = x => `<strong>${x.toLocaleString()}</strong>`;
+    const pl = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
+    const parts = [`${n(cb.gs)} from papers listed below`];
+    if (rest > 0) parts.push(`${n(rest)} from papers on Google Scholar that are not in this list`
+      + ` <span title="Google Scholar papers that OpenAlex does not have (or whose titles differ too much to match), and items such as theses, slides or reports. Their citations count in the Google Scholar total, but they are not listed here.">ⓘ</span>`);
+    let text = `Total ${n(tot.citations)} (Google Scholar profile) — ${parts.join(', ')}.`;
+    if (cb.oaPapers) text += ` ${pl(cb.oaPapers, 'listed paper')} ${cb.oaPapers === 1 ? 'is' : 'are'} not on the Google Scholar profile`
+      + (cb.oa ? ` — ${cb.oaPapers === 1 ? 'its' : 'their'} ${n(cb.oa)} OpenAlex citations are not in the total` : '') + '.';
+    note.innerHTML = text;
     note.style.display = '';
   } else note.style.display = 'none';
 
