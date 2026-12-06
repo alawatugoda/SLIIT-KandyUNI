@@ -770,10 +770,16 @@
     "google_scholar_updated": null,
     "research_field": "applied",
     "research_areas": [
-      "Social Psychology"
+      "Computer Science Applications"
     ],
     "research_topics": [
       "Mental Health via Writing"
+    ],
+    "research_areas_manual": [
+      "Computer Science Applications"
+    ],
+    "research_areas_auto": [
+      "Social Psychology"
     ]
   },
   {
