@@ -219,10 +219,22 @@
     "google_scholar_i10_index": 0,
     "research_field": "applied",
     "research_areas": [
-      "Signal Processing"
+      "Signal Processing",
+      "AI",
+      "Machine Learning",
+      "Data Science"
     ],
     "research_topics": [
       "Music and Audio Processing"
+    ],
+    "research_areas_manual": [
+      "Signal Processing",
+      "AI",
+      "Machine Learning",
+      "Data Science"
+    ],
+    "research_areas_auto": [
+      "Signal Processing"
     ]
   },
   {
