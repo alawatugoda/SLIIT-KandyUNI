@@ -1137,11 +1137,17 @@
     "google_scholar_i10_index": 0,
     "research_field": "arts",
     "research_areas": [
-      "Archeology (arts and humanities)"
+      "Modeling and Simulation"
     ],
     "research_topics": [
       "Forensic Anthropology and Bioarchaeology Studies",
       "Music and Audio Processing"
+    ],
+    "research_areas_manual": [
+      "Modeling and Simulation"
+    ],
+    "research_areas_auto": [
+      "Archeology (arts and humanities)"
     ]
   },
   {
