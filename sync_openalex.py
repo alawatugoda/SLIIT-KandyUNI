@@ -7,7 +7,7 @@ For every member with an openalex_id it updates:
                      chapter_count, preprint_count, dissertation_count,
                      journal_conference_count, jc_cited_by_count, total_citations
   - research_areas (top subfields) and research_topics (top topics) of their papers,
-    plus method tags such as "Machine Learning & AI" found in paper titles/keywords;
+    plus method tags such as "AI" and "Machine Learning" found in paper titles/keywords;
     research_areas_manual (set in the admin page) replaces the automatic areas
   - last_synced
 It also writes research/data/collaborations.json: which staff write together,
@@ -120,18 +120,20 @@ def type_counts(works):
 # as an area. These tags are added when the words appear in the paper's title,
 # keywords or topic. (?i:...) parts ignore case; short ones like AI, ML, NLP must be capitals.
 METHOD_TAGS = [
-    ('Machine Learning & AI', re.compile(
-        r'(?i:machine[- ]learning|deep[- ]learning|neural network|artificial intelligence'
-        r'|reinforcement learning|large language model|convolutional|random forest'
-        r'|support vector machine|xgboost|federated learning|transfer learning|chatgpt|\bgpt-?\d'
+    ('AI', re.compile(
+        r'(?i:artificial intelligence|large language model|generative ai|chatgpt|\bgpt-?\d'
         r'|\bai[- ](?:driven|based|powered|enabled|assisted))'
-        r'|\bA\.?I\b|\bML\b|\bLLMs?\b|\bCNNs?\b|\bLSTM\b|\bGenAI\b')),
-    ('Internet of Things', re.compile(r'(?i:internet of things|\biot\b|wireless sensor network)')),
+        r'|\bA\.?I\b|\bLLMs?\b|\bGenAI\b')),
+    ('Machine Learning', re.compile(
+        r'(?i:machine[- ]learning|deep[- ]learning|neural network|reinforcement learning'
+        r'|convolutional|random forest|support vector machine|xgboost|federated learning'
+        r'|transfer learning)|\bML\b|\bCNNs?\b|\bLSTM\b')),
+    ('IoT', re.compile(r'(?i:internet of things|\biot\b|wireless sensor network)')),
     ('Blockchain', re.compile(r'(?i:blockchain|smart contracts?|cryptocurrenc|distributed ledger)')),
     ('Cybersecurity', re.compile(
         r'(?i:cyber[- ]?security|cyber[- ]?attacks?|intrusion detection|malware|phishing'
         r'|ransomware|network security|information security)')),
-    ('Data Science & Analytics', re.compile(
+    ('Data Science', re.compile(
         r'(?i:data science|data analytics|big data|data mining|predictive analytics|business intelligence)')),
     ('Natural Language Processing', re.compile(
         r'(?i:natural language processing|sentiment analysis|text classification|chatbot'
@@ -157,7 +159,7 @@ def method_tags(works):
             if rx.search(text):
                 hits[name] += 1
     need = 1 if papers <= 3 else 2
-    return [name for name, n in hits.most_common() if n >= need][:3]
+    return [name for name, n in hits.most_common() if n >= need][:4]
 
 
 def research_profile(works):
@@ -189,7 +191,7 @@ def research_profile(works):
 
     methods = method_tags(works)
     domain = pick(areas, 4, 1)
-    if 'Machine Learning & AI' in methods:  # same thing, keep one name
+    if 'AI' in methods:  # same thing, keep one name
         domain = [a for a in domain if a != 'Artificial Intelligence']
     return {
         'research_areas':  methods + domain,
