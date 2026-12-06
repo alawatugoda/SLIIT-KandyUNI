@@ -1,0 +1,171 @@
+{
+ "sjr_year": 2025,
+ "updated": "2026-12-06T18:56:18.092001+00:00",
+ "sources": {
+  "S100611479": {
+   "q": "Q3",
+   "sjr": 0.253,
+   "title": "Journal of Mathematical Cryptology"
+  },
+  "S10134376": {
+   "q": "Q1",
+   "sjr": 0.75,
+   "title": "Sustainability (Switzerland)"
+  },
+  "S101949793": {
+   "q": "Q1",
+   "sjr": 0.802,
+   "title": "Sensors"
+  },
+  "S10892749": {
+   "q": "Q1",
+   "sjr": 1.527,
+   "title": "IEEE Transactions on Instrumentation and Measurement"
+  },
+  "S132432621": {
+   "q": "Q2",
+   "sjr": 0.892,
+   "title": "Journal of International Accounting, Auditing and Taxation"
+  },
+  "S137166528": {
+   "q": "Q3",
+   "sjr": 0.259,
+   "title": "International Journal of Knowledge Management Studies"
+  },
+  "S151030190": {
+   "q": "Q2",
+   "sjr": 0.686,
+   "title": "Microchemical Journal"
+  },
+  "S159118581": {
+   "q": "Q1",
+   "sjr": 0.942,
+   "title": "Pathology"
+  },
+  "S164062316": {
+   "q": "Q1",
+   "sjr": 1.019,
+   "title": "International Journal of Information Security"
+  },
+  "S176211327": {
+   "q": "Q2",
+   "sjr": 0.477,
+   "title": "Journal of Robotics"
+  },
+  "S196734849": {
+   "q": "Q1",
+   "sjr": 0.893,
+   "title": "Scientific Reports"
+  },
+  "S198098182": {
+   "q": "Q1",
+   "sjr": 0.748,
+   "title": "Energies"
+  },
+  "S201081534": {
+   "q": "Q3",
+   "sjr": 0.173,
+   "title": "Journal of the National Science Foundation of Sri Lanka"
+  },
+  "S202381698": {
+   "q": "Q1",
+   "sjr": 0.726,
+   "title": "PLOS ONE"
+  },
+  "S23629721": {
+   "q": "Q3",
+   "sjr": 0.327,
+   "title": "International Journal of Advanced Computer Science and Applications"
+  },
+  "S2485537415": {
+   "q": "Q1",
+   "sjr": 0.884,
+   "title": "IEEE Access"
+  },
+  "S2738868728": {
+   "q": "Q3",
+   "sjr": 0.19,
+   "title": "International Journal on Advanced Science, Engineering and Information Technology"
+  },
+  "S2764980919": {
+   "q": "Q3",
+   "sjr": 0.21,
+   "title": "International Journal of Integrated Engineering"
+  },
+  "S4210174798": {
+   "q": "Q2",
+   "sjr": 0.445,
+   "title": "SN Computer Science"
+  },
+  "S4210191605": {
+   "q": "Q2",
+   "sjr": 0.513,
+   "title": "Computers, Materials and Continua"
+  },
+  "S4210202905": {
+   "q": "Q2",
+   "sjr": 0.623,
+   "title": "Electronics (Switzerland)"
+  },
+  "S4210205812": {
+   "q": "Q2",
+   "sjr": 0.555,
+   "title": "Applied Sciences (Switzerland)"
+  },
+  "S4210211385": {
+   "q": "Q1",
+   "sjr": 0.758,
+   "title": "Digital Chemical Engineering"
+  },
+  "S4210219776": {
+   "q": "Q2",
+   "sjr": 0.805,
+   "title": "Information (Switzerland)"
+  },
+  "S4210223320": {
+   "q": "Q2",
+   "sjr": 0.595,
+   "title": "Cryptography"
+  },
+  "S4210226253": {
+   "q": "Q1",
+   "sjr": 1.24,
+   "title": "Results in Engineering"
+  },
+  "S4210239778": {
+   "q": "Q1",
+   "sjr": 1.185,
+   "title": "Case Studies in Chemical and Environmental Engineering"
+  },
+  "S4387997625": {
+   "q": "Q2",
+   "sjr": 0.476,
+   "title": "Clean Energy Science and Technology"
+  },
+  "S44643521": {
+   "q": "Q2",
+   "sjr": 0.441,
+   "title": "Computer Journal"
+  },
+  "S50245893": {
+   "q": "Q4",
+   "sjr": 0.194,
+   "title": "Journal of Computer Science"
+  },
+  "S5407042868": {
+   "q": "Q2",
+   "sjr": 0.573,
+   "title": "Discover Applied Sciences"
+  },
+  "S81616010": {
+   "q": "Q1",
+   "sjr": 0.712,
+   "title": "Designs, Codes, and Cryptography"
+  },
+  "S85012289": {
+   "q": "Q3",
+   "sjr": 0.207,
+   "title": "International Journal of Information and Computer Security"
+  }
+ }
+}

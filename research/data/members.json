@@ -7,7 +7,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T17:21:29.696382+00:00",
+    "last_synced": "2026-12-06T18:56:04.868369+00:00",
     "works_count": 15,
     "cited_by_count": 155,
     "h_index": 7,
@@ -47,7 +47,13 @@
       "AI",
       "Electrical and Electronic Engineering",
       "Environmental Engineering"
-    ]
+    ],
+    "journal_quartiles": {
+      "Q1": 3,
+      "Q2": 2,
+      "Q3": 0,
+      "Q4": 0
+    }
   },
   {
     "id": "janaka-alawatugoda-mw4qjlh5",
@@ -57,7 +63,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T17:21:30.679064+00:00",
+    "last_synced": "2026-12-06T18:56:05.488038+00:00",
     "works_count": 52,
     "cited_by_count": 736,
     "h_index": 13,
@@ -103,7 +109,13 @@
       "Hardware and Architecture",
       "Water Science and Technology",
       "Information Systems"
-    ]
+    ],
+    "journal_quartiles": {
+      "Q1": 13,
+      "Q2": 13,
+      "Q3": 9,
+      "Q4": 1
+    }
   },
   {
     "id": "chathurika-koswatte",
@@ -113,7 +125,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T17:21:31.368595+00:00",
+    "last_synced": "2026-12-06T18:56:06.029561+00:00",
     "works_count": 13,
     "cited_by_count": 84,
     "h_index": 5,
@@ -151,7 +163,13 @@
     "research_areas_auto": [
       "Information Systems",
       "Mechanical Engineering"
-    ]
+    ],
+    "journal_quartiles": {
+      "Q1": 0,
+      "Q2": 0,
+      "Q3": 0,
+      "Q4": 0
+    }
   },
   {
     "id": "gihani-gunarathna",
@@ -161,7 +179,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T17:21:32.109190+00:00",
+    "last_synced": "2026-12-06T18:56:06.493115+00:00",
     "works_count": 1,
     "cited_by_count": 10,
     "h_index": 1,
@@ -195,7 +213,13 @@
     ],
     "research_areas_auto": [
       "Computer Vision and Pattern Recognition"
-    ]
+    ],
+    "journal_quartiles": {
+      "Q1": 0,
+      "Q2": 0,
+      "Q3": 0,
+      "Q4": 0
+    }
   },
   {
     "id": "dinusha-premasiri",
@@ -205,7 +229,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T17:21:32.659685+00:00",
+    "last_synced": "2026-12-06T18:56:07.011228+00:00",
     "works_count": 1,
     "cited_by_count": 2,
     "h_index": 1,
@@ -242,7 +266,13 @@
     "research_areas_auto": [
       "Machine Learning",
       "Signal Processing"
-    ]
+    ],
+    "journal_quartiles": {
+      "Q1": 0,
+      "Q2": 1,
+      "Q3": 0,
+      "Q4": 0
+    }
   },
   {
     "id": "menaka-moonamaldeniya",
@@ -252,7 +282,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T17:21:33.317881+00:00",
+    "last_synced": "2026-12-06T18:56:07.507013+00:00",
     "works_count": 3,
     "cited_by_count": 1,
     "h_index": 1,
@@ -289,7 +319,13 @@
       "IoT",
       "Machine Learning",
       "Control and Systems Engineering"
-    ]
+    ],
+    "journal_quartiles": {
+      "Q1": 0,
+      "Q2": 0,
+      "Q3": 0,
+      "Q4": 0
+    }
   },
   {
     "id": "chathuni-thilakarathne",
@@ -299,7 +335,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T17:21:33.948473+00:00",
+    "last_synced": "2026-12-06T18:56:08.027498+00:00",
     "works_count": 2,
     "cited_by_count": 7,
     "h_index": 2,
@@ -334,7 +370,13 @@
     ],
     "research_areas_auto": [
       "Ecology"
-    ]
+    ],
+    "journal_quartiles": {
+      "Q1": 0,
+      "Q2": 0,
+      "Q3": 0,
+      "Q4": 0
+    }
   },
   {
     "id": "shanika-abeysinghe",
@@ -430,7 +472,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T17:21:34.588152+00:00",
+    "last_synced": "2026-12-06T18:56:08.596073+00:00",
     "works_count": 3,
     "cited_by_count": 22,
     "h_index": 2,
@@ -466,7 +508,13 @@
       "Machine Learning",
       "AI",
       "Occupational Therapy"
-    ]
+    ],
+    "journal_quartiles": {
+      "Q1": 0,
+      "Q2": 1,
+      "Q3": 0,
+      "Q4": 0
+    }
   },
   {
     "id": "chamod-kodithuwakku",
@@ -476,7 +524,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T17:21:35.206858+00:00",
+    "last_synced": "2026-12-06T18:56:09.102703+00:00",
     "works_count": 1,
     "cited_by_count": 1,
     "h_index": 1,
@@ -509,7 +557,13 @@
     "research_areas_auto": [
       "AI",
       "Music"
-    ]
+    ],
+    "journal_quartiles": {
+      "Q1": 0,
+      "Q2": 0,
+      "Q3": 0,
+      "Q4": 0
+    }
   },
   {
     "id": "rashmika-perera",
@@ -620,7 +674,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T17:21:35.936842+00:00",
+    "last_synced": "2026-12-06T18:56:09.598008+00:00",
     "works_count": 2,
     "cited_by_count": 9,
     "h_index": 2,
@@ -656,7 +710,13 @@
       "AI",
       "Natural Language Processing",
       "Computer Vision and Pattern Recognition"
-    ]
+    ],
+    "journal_quartiles": {
+      "Q1": 0,
+      "Q2": 0,
+      "Q3": 0,
+      "Q4": 0
+    }
   },
   {
     "id": "anjali-kiriella",
@@ -666,7 +726,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T17:21:36.550899+00:00",
+    "last_synced": "2026-12-06T18:56:10.093712+00:00",
     "works_count": 2,
     "cited_by_count": 5,
     "h_index": 2,
@@ -706,7 +766,13 @@
     "google_scholar_citations": 7,
     "google_scholar_h_index": 2,
     "google_scholar_i10_index": 0,
-    "google_scholar_updated": "2026-12-06T18:03:08Z"
+    "google_scholar_updated": "2026-12-06T18:03:08Z",
+    "journal_quartiles": {
+      "Q1": 0,
+      "Q2": 0,
+      "Q3": 0,
+      "Q4": 0
+    }
   },
   {
     "id": "hiroshika-marassana",
@@ -774,7 +840,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T17:21:37.144343+00:00",
+    "last_synced": "2026-12-06T18:56:10.577063+00:00",
     "works_count": 1,
     "cited_by_count": 0,
     "h_index": 0,
@@ -803,7 +869,13 @@
     "research_areas_auto": [
       "AI",
       "Social Psychology"
-    ]
+    ],
+    "journal_quartiles": {
+      "Q1": 0,
+      "Q2": 0,
+      "Q3": 0,
+      "Q4": 0
+    }
   },
   {
     "id": "umesha-rathnayake",
@@ -813,7 +885,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T17:21:37.748895+00:00",
+    "last_synced": "2026-12-06T18:56:11.046046+00:00",
     "works_count": 1,
     "cited_by_count": 0,
     "h_index": 0,
@@ -844,7 +916,13 @@
     "research_areas_auto": [
       "AI",
       "Education"
-    ]
+    ],
+    "journal_quartiles": {
+      "Q1": 0,
+      "Q2": 0,
+      "Q3": 0,
+      "Q4": 0
+    }
   },
   {
     "id": "ayodya-herath",
@@ -854,7 +932,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T17:21:38.417639+00:00",
+    "last_synced": "2026-12-06T18:56:11.518361+00:00",
     "works_count": 2,
     "cited_by_count": 6,
     "h_index": 1,
@@ -889,7 +967,13 @@
     ],
     "research_areas_auto": [
       "Plant Science"
-    ]
+    ],
+    "journal_quartiles": {
+      "Q1": 0,
+      "Q2": 0,
+      "Q3": 1,
+      "Q4": 0
+    }
   },
   {
     "id": "dilmi-dehigolla",
@@ -899,7 +983,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T17:21:38.977517+00:00",
+    "last_synced": "2026-12-06T18:56:11.995345+00:00",
     "works_count": 1,
     "cited_by_count": 0,
     "h_index": 0,
@@ -932,7 +1016,13 @@
       "IoT",
       "Blockchain",
       "Plant Science"
-    ]
+    ],
+    "journal_quartiles": {
+      "Q1": 0,
+      "Q2": 0,
+      "Q3": 0,
+      "Q4": 0
+    }
   },
   {
     "id": "sujeewa-kodithuwakku",
@@ -942,7 +1032,7 @@
     "department": "Business Management",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T17:21:39.733242+00:00",
+    "last_synced": "2026-12-06T18:56:12.473813+00:00",
     "works_count": 7,
     "cited_by_count": 101,
     "h_index": 4,
@@ -971,7 +1061,13 @@
     "research_areas_auto": [
       "Accounting",
       "Strategy and Management"
-    ]
+    ],
+    "journal_quartiles": {
+      "Q1": 1,
+      "Q2": 0,
+      "Q3": 0,
+      "Q4": 0
+    }
   },
   {
     "id": "shashini-bulumulla",
@@ -981,7 +1077,7 @@
     "department": "Business Management",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T17:21:40.306432+00:00",
+    "last_synced": "2026-12-06T18:56:12.956217+00:00",
     "works_count": 2,
     "cited_by_count": 8,
     "h_index": 1,
@@ -1009,7 +1105,13 @@
     ],
     "research_areas_auto": [
       "Tourism, Leisure and Hospitality Management"
-    ]
+    ],
+    "journal_quartiles": {
+      "Q1": 0,
+      "Q2": 0,
+      "Q3": 0,
+      "Q4": 0
+    }
   },
   {
     "id": "oshani-dissanayake",
@@ -1019,7 +1121,7 @@
     "department": "Business Management",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T17:21:40.871102+00:00",
+    "last_synced": "2026-12-06T18:56:13.469775+00:00",
     "works_count": 1,
     "cited_by_count": 0,
     "h_index": 0,
@@ -1048,7 +1150,13 @@
     ],
     "research_areas_manual": [
       "Management of Technology and Innovation"
-    ]
+    ],
+    "journal_quartiles": {
+      "Q1": 0,
+      "Q2": 0,
+      "Q3": 0,
+      "Q4": 0
+    }
   },
   {
     "id": "buddhika-suraweera",
@@ -1058,7 +1166,7 @@
     "department": "Business Management",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T17:21:41.569634+00:00",
+    "last_synced": "2026-12-06T18:56:14.018045+00:00",
     "works_count": 5,
     "cited_by_count": 51,
     "h_index": 3,
@@ -1081,7 +1189,13 @@
     "research_topics": [],
     "research_areas_auto": [
       "Education"
-    ]
+    ],
+    "journal_quartiles": {
+      "Q1": 0,
+      "Q2": 0,
+      "Q3": 0,
+      "Q4": 0
+    }
   },
   {
     "id": "erandi-de-silva",
@@ -1091,7 +1205,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T17:21:42.252930+00:00",
+    "last_synced": "2026-12-06T18:56:14.513505+00:00",
     "works_count": 2,
     "cited_by_count": 2,
     "h_index": 1,
@@ -1119,7 +1233,13 @@
     ],
     "research_areas_auto": [
       "Modeling and Simulation"
-    ]
+    ],
+    "journal_quartiles": {
+      "Q1": 0,
+      "Q2": 0,
+      "Q3": 0,
+      "Q4": 0
+    }
   },
   {
     "id": "anuththara-ekanayake",
@@ -1129,7 +1249,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T17:21:42.848011+00:00",
+    "last_synced": "2026-12-06T18:56:15.347926+00:00",
     "works_count": 3,
     "cited_by_count": 0,
     "h_index": 0,
@@ -1157,7 +1277,13 @@
     ],
     "research_areas_auto": [
       "Linguistics and Language"
-    ]
+    ],
+    "journal_quartiles": {
+      "Q1": 0,
+      "Q2": 0,
+      "Q3": 0,
+      "Q4": 0
+    }
   },
   {
     "id": "lakshima-mahanayake",
@@ -1167,7 +1293,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T17:21:43.403503+00:00",
+    "last_synced": "2026-12-06T18:56:15.843356+00:00",
     "works_count": 2,
     "cited_by_count": 1,
     "h_index": 1,
@@ -1199,7 +1325,13 @@
     "research_areas_auto": [
       "Machine Learning",
       "Archeology (arts and humanities)"
-    ]
+    ],
+    "journal_quartiles": {
+      "Q1": 0,
+      "Q2": 0,
+      "Q3": 0,
+      "Q4": 0
+    }
   },
   {
     "id": "k-m-m-c-b-kulathunga",
@@ -1209,13 +1341,13 @@
     "department": "Business Management",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T17:21:44.115029+00:00",
+    "last_synced": "2026-12-06T18:56:16.354309+00:00",
     "works_count": 16,
     "cited_by_count": 1352,
     "h_index": 7,
-    "journal_conference_count": 15,
+    "journal_conference_count": 14,
     "jc_cited_by_count": 1352,
-    "journal_count": 15,
+    "journal_count": 14,
     "conference_count": 0,
     "book_count": 0,
     "chapter_count": 0,
@@ -1230,19 +1362,24 @@
     "research_field": "arts",
     "research_areas": [
       "Accounting",
-      "Marketing",
-      "Strategy and Management"
+      "Strategy and Management",
+      "Marketing"
     ],
     "research_topics": [
       "Financial Literacy and Behavior",
-      "Accounting and Financial Management",
-      "Environmental Sustainability in Business"
+      "Accounting and Financial Management"
     ],
     "research_areas_auto": [
       "Accounting",
-      "Marketing",
-      "Strategy and Management"
-    ]
+      "Strategy and Management",
+      "Marketing"
+    ],
+    "journal_quartiles": {
+      "Q1": 3,
+      "Q2": 3,
+      "Q3": 0,
+      "Q4": 0
+    }
   },
   {
     "id": "yamuna-wickramasinghe",
@@ -1252,7 +1389,7 @@
     "department": "Business Management",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T17:21:44.680028+00:00",
+    "last_synced": "2026-12-06T18:56:16.839087+00:00",
     "works_count": 1,
     "cited_by_count": 0,
     "h_index": 0,
@@ -1285,7 +1422,13 @@
     "research_areas_manual": [
       "Business Intelligence",
       "Analytics"
-    ]
+    ],
+    "journal_quartiles": {
+      "Q1": 0,
+      "Q2": 0,
+      "Q3": 0,
+      "Q4": 0
+    }
   },
   {
     "id": "nilusha-ariyasena",
@@ -1312,7 +1455,7 @@
     "department": "Business Management",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T17:21:45.335901+00:00",
+    "last_synced": "2026-12-06T18:56:17.295632+00:00",
     "scholar_id": "ea4_yi4AAAAJ",
     "research_field": "arts",
     "google_scholar_citations": 1,
@@ -1339,7 +1482,13 @@
     ],
     "research_areas_auto": [
       "Life-span and Life-course Studies"
-    ]
+    ],
+    "journal_quartiles": {
+      "Q1": 0,
+      "Q2": 0,
+      "Q3": 1,
+      "Q4": 0
+    }
   },
   {
     "id": "lelani-kandegamage",
@@ -1433,7 +1582,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T17:21:45.909834+00:00",
+    "last_synced": "2026-12-06T18:56:17.790146+00:00",
     "works_count": 1,
     "cited_by_count": 1,
     "h_index": 1,
@@ -1466,6 +1615,12 @@
     "research_areas_auto": [
       "IoT",
       "Water Science and Technology"
-    ]
+    ],
+    "journal_quartiles": {
+      "Q1": 0,
+      "Q2": 0,
+      "Q3": 0,
+      "Q4": 0
+    }
   }
 ]

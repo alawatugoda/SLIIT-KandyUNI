@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-06T17:21:46.213531+00:00",
- "works": 137,
+ "updated": "2026-12-06T18:56:18.094443+00:00",
+ "works": 136,
  "works_external": 95,
  "works_international": 66,
  "institutions_count": 70,
@@ -30,11 +30,11 @@
    "works": 7
   },
   {
-   "code": "IN",
+   "code": "AE",
    "works": 7
   },
   {
-   "code": "AE",
+   "code": "IN",
    "works": 7
   },
   {
@@ -587,11 +587,11 @@
    ],
    "countries": [
     {
-     "code": "CA",
+     "code": "LK",
      "works": 1
     },
     {
-     "code": "LK",
+     "code": "CA",
      "works": 1
     }
    ]
