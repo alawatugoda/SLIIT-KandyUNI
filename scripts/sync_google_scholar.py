@@ -35,6 +35,8 @@ API_URL = os.environ.get("SERPAPI_URL", "https://serpapi.com/search.json")
 API_KEY = os.environ.get("SERPAPI_KEY", "")
 ONLY_ID = os.environ.get("ONLY_ID", "").strip()
 CITES_PATH = os.path.join(os.path.dirname(MEMBERS_PATH), "scholar_citations.json")
+META_PATH = os.path.join(os.path.dirname(MEMBERS_PATH), "scholar_meta.json")
+ACCOUNT_URL = os.environ.get("SERPAPI_ACCOUNT_URL", "https://serpapi.com/account.json")
 PAGE_SIZE = 100      # SerpApi maximum per request
 MAX_PAGES = 5        # at most 500 papers per member
 # Seconds between requests. SerpApi's free plan allows 50 searches per hour,
@@ -111,6 +113,23 @@ def parse_articles(data):
     return out
 
 
+def searches_left():
+    """SerpApi Account API (free, not counted in the quota)."""
+    try:
+        q = urllib.parse.urlencode({"api_key": API_KEY})
+        with urllib.request.urlopen(f"{ACCOUNT_URL}?{q}", timeout=30) as r:
+            a = json.load(r)
+        return {
+            "searches_left": a.get("total_searches_left", a.get("plan_searches_left")),
+            "searches_per_month": a.get("searches_per_month"),
+            "this_month_usage": a.get("this_month_usage"),
+            "plan_renewal_date": a.get("plan_renewal_date"),
+        }
+    except Exception as e:
+        print(f"Could not read SerpApi account: {e}", file=sys.stderr)
+        return {}
+
+
 def main():
     if not API_KEY:
         sys.exit("SERPAPI_KEY is not set")
@@ -171,6 +190,22 @@ def main():
     scholar_cites = {k: v for k, v in scholar_cites.items() if k in keep}
     with open(CITES_PATH, "w", encoding="utf-8") as f:
         json.dump(scholar_cites, f, indent=1, ensure_ascii=False)
+
+    meta = {"last_run": now, "member_id": ONLY_ID or None,
+            "updated_count": updated, "failed": failed}
+    if not ONLY_ID:
+        meta["last_full_sync"] = now
+    else:
+        try:  # keep the date of the last full run
+            with open(META_PATH, encoding="utf-8") as f:
+                old = json.load(f)
+            if old.get("last_full_sync"):
+                meta["last_full_sync"] = old["last_full_sync"]
+        except (FileNotFoundError, ValueError):
+            pass
+    meta.update(searches_left())
+    with open(META_PATH, "w", encoding="utf-8") as f:
+        json.dump(meta, f, indent=2)
 
     print(f"Updated {updated}, failed {len(failed)}")
     if failed:
