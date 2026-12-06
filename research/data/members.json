@@ -559,7 +559,18 @@
     "scholar_id": null,
     "google_scholar_h_index": null,
     "google_scholar_updated": null,
-    "research_field": "applied"
+    "research_field": "applied",
+    "research_areas_manual": [
+      "AI",
+      "Machine Learning",
+      "Computer Science Applications"
+    ],
+    "research_areas": [
+      "AI",
+      "Machine Learning",
+      "Computer Science Applications"
+    ],
+    "research_areas_auto": []
   },
   {
     "id": "wayangi-kalupahana",
