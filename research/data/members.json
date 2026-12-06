@@ -7,7 +7,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T16:34:44.237173+00:00",
+    "last_synced": "2026-12-06T17:09:51.496413+00:00",
     "works_count": 15,
     "cited_by_count": 155,
     "h_index": 7,
@@ -43,6 +43,7 @@
       "Machine Learning"
     ],
     "research_areas_auto": [
+      "Machine Learning & AI",
       "Electrical and Electronic Engineering",
       "Environmental Engineering"
     ]
@@ -55,7 +56,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T16:34:45.195052+00:00",
+    "last_synced": "2026-12-06T17:09:52.406399+00:00",
     "works_count": 52,
     "cited_by_count": 736,
     "h_index": 13,
@@ -93,6 +94,9 @@
       "Cryptography"
     ],
     "research_areas_auto": [
+      "Machine Learning & AI",
+      "Internet of Things",
+      "Cybersecurity",
       "Computer Networks and Communications",
       "Hardware and Architecture",
       "Water Science and Technology",
@@ -107,7 +111,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T16:34:45.989597+00:00",
+    "last_synced": "2026-12-06T17:09:53.003338+00:00",
     "works_count": 13,
     "cited_by_count": 84,
     "h_index": 5,
@@ -155,7 +159,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T16:34:46.674546+00:00",
+    "last_synced": "2026-12-06T17:09:53.545237+00:00",
     "works_count": 1,
     "cited_by_count": 10,
     "h_index": 1,
@@ -199,7 +203,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T16:34:47.279250+00:00",
+    "last_synced": "2026-12-06T17:09:54.154788+00:00",
     "works_count": 1,
     "cited_by_count": 2,
     "h_index": 1,
@@ -234,6 +238,7 @@
       "Data Science"
     ],
     "research_areas_auto": [
+      "Machine Learning & AI",
       "Signal Processing"
     ]
   },
@@ -245,7 +250,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T16:34:47.955522+00:00",
+    "last_synced": "2026-12-06T17:09:54.824702+00:00",
     "works_count": 3,
     "cited_by_count": 1,
     "h_index": 1,
@@ -279,6 +284,8 @@
       "Cybersecurity"
     ],
     "research_areas_auto": [
+      "Internet of Things",
+      "Machine Learning & AI",
       "Control and Systems Engineering"
     ]
   },
@@ -290,7 +297,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T16:34:48.569017+00:00",
+    "last_synced": "2026-12-06T17:09:55.406063+00:00",
     "works_count": 2,
     "cited_by_count": 7,
     "h_index": 2,
@@ -421,7 +428,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T16:34:49.233913+00:00",
+    "last_synced": "2026-12-06T17:09:56.002179+00:00",
     "works_count": 3,
     "cited_by_count": 22,
     "h_index": 2,
@@ -454,6 +461,7 @@
       "Machine Learning"
     ],
     "research_areas_auto": [
+      "Machine Learning & AI",
       "Occupational Therapy"
     ]
   },
@@ -465,7 +473,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T16:34:49.859172+00:00",
+    "last_synced": "2026-12-06T17:09:56.556320+00:00",
     "works_count": 1,
     "cited_by_count": 1,
     "h_index": 1,
@@ -496,6 +504,7 @@
       "Computer Science Applications"
     ],
     "research_areas_auto": [
+      "Machine Learning & AI",
       "Music"
     ]
   },
@@ -608,7 +617,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T16:34:50.526700+00:00",
+    "last_synced": "2026-12-06T17:09:57.154371+00:00",
     "works_count": 2,
     "cited_by_count": 9,
     "h_index": 2,
@@ -640,6 +649,8 @@
       "Computer Science Applications"
     ],
     "research_areas_auto": [
+      "Machine Learning & AI",
+      "Natural Language Processing",
       "Computer Vision and Pattern Recognition"
     ]
   },
@@ -651,7 +662,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T16:34:51.219782+00:00",
+    "last_synced": "2026-12-06T17:09:57.725578+00:00",
     "works_count": 2,
     "cited_by_count": 5,
     "h_index": 2,
@@ -683,6 +694,8 @@
       "Computer Science Applications"
     ],
     "research_areas_auto": [
+      "Machine Learning & AI",
+      "Natural Language Processing",
       "Dermatology"
     ]
   },
@@ -752,7 +765,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T16:34:51.961404+00:00",
+    "last_synced": "2026-12-06T17:09:58.285509+00:00",
     "works_count": 1,
     "cited_by_count": 0,
     "h_index": 0,
@@ -779,6 +792,7 @@
       "Computer Science Applications"
     ],
     "research_areas_auto": [
+      "Machine Learning & AI",
       "Social Psychology"
     ]
   },
@@ -790,7 +804,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T16:34:52.590263+00:00",
+    "last_synced": "2026-12-06T17:09:58.836797+00:00",
     "works_count": 1,
     "cited_by_count": 0,
     "h_index": 0,
@@ -819,6 +833,7 @@
       "Computer Science Applications"
     ],
     "research_areas_auto": [
+      "Machine Learning & AI",
       "Education"
     ]
   },
@@ -830,7 +845,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T16:34:53.272465+00:00",
+    "last_synced": "2026-12-06T17:09:59.369577+00:00",
     "works_count": 2,
     "cited_by_count": 6,
     "h_index": 1,
@@ -875,7 +890,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T16:34:53.887714+00:00",
+    "last_synced": "2026-12-06T17:09:59.935791+00:00",
     "works_count": 1,
     "cited_by_count": 0,
     "h_index": 0,
@@ -904,6 +919,9 @@
       "Machine Learning"
     ],
     "research_areas_auto": [
+      "Machine Learning & AI",
+      "Internet of Things",
+      "Blockchain",
       "Plant Science"
     ]
   },
@@ -915,7 +933,7 @@
     "department": "Business Management",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T16:34:54.631498+00:00",
+    "last_synced": "2026-12-06T17:10:00.548810+00:00",
     "works_count": 7,
     "cited_by_count": 101,
     "h_index": 4,
@@ -940,6 +958,10 @@
     ],
     "research_topics": [
       "Intellectual Capital and Performance Analysis"
+    ],
+    "research_areas_auto": [
+      "Accounting",
+      "Strategy and Management"
     ]
   },
   {
@@ -950,7 +972,7 @@
     "department": "Business Management",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T16:34:55.230371+00:00",
+    "last_synced": "2026-12-06T17:10:01.091258+00:00",
     "works_count": 2,
     "cited_by_count": 8,
     "h_index": 1,
@@ -975,6 +997,9 @@
     "research_topics": [
       "Diverse Aspects of Tourism Research",
       "Sustainable Supply Chain Management"
+    ],
+    "research_areas_auto": [
+      "Tourism, Leisure and Hospitality Management"
     ]
   },
   {
@@ -985,7 +1010,7 @@
     "department": "Business Management",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T16:34:55.845122+00:00",
+    "last_synced": "2026-12-06T17:10:01.669843+00:00",
     "works_count": 1,
     "cited_by_count": 0,
     "h_index": 0,
@@ -1003,10 +1028,15 @@
     "google_scholar_updated": null,
     "research_field": "arts",
     "research_areas": [
+      "Data Science & Analytics",
       "Management of Technology and Innovation"
     ],
     "research_topics": [
       "Entrepreneurship Studies and Influences"
+    ],
+    "research_areas_auto": [
+      "Data Science & Analytics",
+      "Management of Technology and Innovation"
     ]
   },
   {
@@ -1017,7 +1047,7 @@
     "department": "Business Management",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T16:34:56.467484+00:00",
+    "last_synced": "2026-12-06T17:10:02.276176+00:00",
     "works_count": 5,
     "cited_by_count": 51,
     "h_index": 3,
@@ -1037,7 +1067,10 @@
     "research_areas": [
       "Education"
     ],
-    "research_topics": []
+    "research_topics": [],
+    "research_areas_auto": [
+      "Education"
+    ]
   },
   {
     "id": "erandi-de-silva",
@@ -1047,7 +1080,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T16:34:57.119800+00:00",
+    "last_synced": "2026-12-06T17:10:02.841702+00:00",
     "works_count": 2,
     "cited_by_count": 2,
     "h_index": 1,
@@ -1072,6 +1105,9 @@
     "research_topics": [
       "COVID-19 epidemiological studies",
       "Complex Systems and Decision Making"
+    ],
+    "research_areas_auto": [
+      "Modeling and Simulation"
     ]
   },
   {
@@ -1082,7 +1118,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T16:34:57.746008+00:00",
+    "last_synced": "2026-12-06T17:10:03.395880+00:00",
     "works_count": 3,
     "cited_by_count": 0,
     "h_index": 0,
@@ -1107,6 +1143,9 @@
     "research_topics": [
       "Linguistic Variation and Morphology",
       "EFL/ESL Teaching and Learning"
+    ],
+    "research_areas_auto": [
+      "Linguistics and Language"
     ]
   },
   {
@@ -1117,7 +1156,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T16:34:58.356475+00:00",
+    "last_synced": "2026-12-06T17:10:03.948169+00:00",
     "works_count": 2,
     "cited_by_count": 1,
     "h_index": 1,
@@ -1147,6 +1186,7 @@
       "Modeling and Simulation"
     ],
     "research_areas_auto": [
+      "Machine Learning & AI",
       "Archeology (arts and humanities)"
     ]
   },
@@ -1158,7 +1198,7 @@
     "department": "Business Management",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T16:34:59.014639+00:00",
+    "last_synced": "2026-12-06T17:10:04.761508+00:00",
     "works_count": 16,
     "cited_by_count": 1352,
     "h_index": 7,
@@ -1186,6 +1226,11 @@
       "Financial Literacy and Behavior",
       "Accounting and Financial Management",
       "Environmental Sustainability in Business"
+    ],
+    "research_areas_auto": [
+      "Accounting",
+      "Marketing",
+      "Strategy and Management"
     ]
   },
   {
@@ -1196,7 +1241,7 @@
     "department": "Business Management",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T16:34:59.666816+00:00",
+    "last_synced": "2026-12-06T17:10:05.371215+00:00",
     "works_count": 1,
     "cited_by_count": 0,
     "h_index": 0,
@@ -1216,10 +1261,15 @@
     "google_scholar_i10_index": 0,
     "research_field": "arts",
     "research_areas": [
+      "Data Science & Analytics",
       "Computer Science Applications"
     ],
     "research_topics": [
       "Online Learning and Analytics"
+    ],
+    "research_areas_auto": [
+      "Data Science & Analytics",
+      "Computer Science Applications"
     ]
   },
   {
@@ -1247,7 +1297,7 @@
     "department": "Business Management",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T16:35:00.283146+00:00",
+    "last_synced": "2026-12-06T17:10:06.287610+00:00",
     "scholar_id": "ea4_yi4AAAAJ",
     "research_field": "arts",
     "google_scholar_citations": 1,
@@ -1271,6 +1321,9 @@
     ],
     "research_topics": [
       "Generational Differences and Trends"
+    ],
+    "research_areas_auto": [
+      "Life-span and Life-course Studies"
     ]
   },
   {
@@ -1281,7 +1334,7 @@
     "department": "Business Management",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T16:35:01.158345+00:00",
+    "last_synced": "2026-12-06T17:10:07.082734+00:00",
     "works_count": 47,
     "cited_by_count": 681,
     "h_index": 11,
@@ -1313,6 +1366,12 @@
       "Family Business Performance and Succession",
       "Essential Oils and Antimicrobial Activity",
       "Corporate Social Responsibility Reporting"
+    ],
+    "research_areas_auto": [
+      "Accounting",
+      "Food Science",
+      "Nutrition and Dietetics",
+      "Economics and Econometrics"
     ]
   },
   {
@@ -1398,7 +1457,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T16:35:01.840591+00:00",
+    "last_synced": "2026-12-06T17:10:07.651974+00:00",
     "works_count": 1,
     "cited_by_count": 1,
     "h_index": 1,
@@ -1429,6 +1488,7 @@
       "Computer Science Applications"
     ],
     "research_areas_auto": [
+      "Internet of Things",
       "Water Science and Technology"
     ]
   }

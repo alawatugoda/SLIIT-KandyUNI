@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06T16:35:02.143943+00:00",
+ "updated": "2026-12-06T17:10:07.956064+00:00",
  "works": 182,
  "works_external": 114,
  "works_international": 81,
@@ -350,11 +350,11 @@
      "works": 3
     },
     {
-     "code": "TT",
+     "code": "US",
      "works": 1
     },
     {
-     "code": "US",
+     "code": "TT",
      "works": 1
     },
     {
@@ -792,11 +792,11 @@
    ],
    "countries": [
     {
-     "code": "AU",
+     "code": "LK",
      "works": 1
     },
     {
-     "code": "LK",
+     "code": "AU",
      "works": 1
     }
    ]
