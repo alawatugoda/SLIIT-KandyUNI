@@ -88,6 +88,16 @@ input::placeholder{color:var(--fg-muted);}
 .tier-t3{background:#ede9fe;color:#6d28d9;}.tier-t4{background:#fef3c7;color:#92400e;}
 @media(prefers-color-scheme:dark){.tier-t1{background:#064e3b;color:#6ee7b7;}.tier-t2{background:#1e3a5f;color:#93c5fd;}.tier-t3{background:#3b1f6e;color:#c4b5fd;}.tier-t4{background:#451a03;color:#fcd34d;}}
 
+/* Research areas editor */
+.area-editor{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:6px 8px;cursor:text;min-height:42px;}
+.area-editor:focus-within{border-color:var(--accent);}
+.area-editor input{flex:1;min-width:140px;border:none!important;background:transparent!important;padding:4px!important;outline:none;}
+.area-pill{display:inline-flex;align-items:center;gap:4px;background:var(--accent-soft);color:var(--accent);font-size:.78rem;font-weight:600;border-radius:14px;padding:3px 6px 3px 10px;margin:1px 0;}
+.area-pill button{border:none;background:none;color:inherit;cursor:pointer;font-size:.85rem;line-height:1;padding:0 3px;border-radius:50%;}
+.area-pill button:hover{background:rgba(0,0,0,.08);}
+.area-src{font-weight:500;font-size:.72rem;color:var(--fg-muted);margin-left:6px;}
+.link-btn{border:none;background:none;color:var(--accent);cursor:pointer;font-size:.76rem;padding:0;font-family:inherit;margin-left:4px;}
+
 /* Modals */
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px;}
 .modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;padding:24px 26px;display:flex;flex-direction:column;gap:14px;}
@@ -247,6 +257,16 @@ input::placeholder{color:var(--fg-muted);}
         <option value="medical">Medical, Dental &amp; Indigenous Medicine</option>
       </select>
       <div class="hint">Sets the h-index thresholds for the research tier.</div>
+    </div>
+    <div>
+      <label for="mAreaInput">Research areas <span class="area-src" id="mAreaSrc"></span></label>
+      <div class="area-editor" onclick="document.getElementById('mAreaInput').focus()">
+        <span id="mAreaTags"></span>
+        <input type="text" id="mAreaInput" list="allAreas" placeholder="Add an area…" autocomplete="off">
+      </div>
+      <datalist id="allAreas"></datalist>
+      <div class="hint">Shown on the site and used by Find a Supervisor. Remove a wrong area with ✕, or type to add one (Enter).
+        <button type="button" class="link-btn" id="mAreaReset" onclick="resetAreas()">Use OpenAlex areas again</button></div>
     </div>
 
     <div class="modal-footer">
@@ -620,6 +640,13 @@ function openMemberModal(id = null) {
   document.getElementById('mOa').value = m.openalex_id || '';
   document.getElementById('mGs').value = m.scholar_id ? `https://scholar.google.com/citations?user=${m.scholar_id}` : '';
   document.getElementById('mField').value = m.research_field || '';
+  // research areas: the hand-set list if there is one, otherwise what OpenAlex found
+  areaAuto = (m.research_areas_auto || (m.research_areas_manual ? [] : m.research_areas) || []).slice();
+  areaEdit = (m.research_areas_manual || m.research_areas || []).slice();
+  document.getElementById('allAreas').innerHTML = [...new Set(members.flatMap(x => [...(x.research_areas || []), ...(x.research_areas_auto || [])]))]
+    .sort().map(a => `<option value="${esc(a)}">`).join('');
+  document.getElementById('mAreaInput').value = '';
+  renderAreaEditor();
   document.getElementById('mRemoveBtn').style.display = id ? '' : 'none';
   updateGsHint();
   document.getElementById('memberModal').style.display = 'flex';
@@ -639,7 +666,35 @@ function slugId(name) {
   return `${base}-${Date.now().toString(36)}`;
 }
 
+// ── Research areas editor ──
+let areaEdit = [], areaAuto = [];
+const sameAreas = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+function renderAreaEditor() {
+  document.getElementById('mAreaTags').innerHTML = areaEdit.map((a, i) =>
+    `<span class="area-pill">${esc(a)}<button type="button" title="Remove ${esc(a)}" onclick="event.stopPropagation();areaEdit.splice(${i},1);renderAreaEditor()">✕</button></span>`).join('');
+  const manual = !sameAreas(areaEdit, areaAuto);
+  document.getElementById('mAreaSrc').textContent = !areaEdit.length && !areaAuto.length ? '' : manual ? '· set by hand' : '· from OpenAlex';
+  document.getElementById('mAreaReset').style.display = manual && areaAuto.length ? '' : 'none';
+}
+function addArea(v) {
+  v = String(v || '').replace(/\s+/g, ' ').trim();
+  if (!v) return;
+  const known = [...document.getElementById('allAreas').options].map(o => o.value).find(o => o.toLowerCase() === v.toLowerCase());
+  v = known || v;                                    // reuse the existing spelling
+  if (!areaEdit.some(a => a.toLowerCase() === v.toLowerCase())) areaEdit.push(v);
+  document.getElementById('mAreaInput').value = '';
+  renderAreaEditor();
+}
+function resetAreas() { areaEdit = areaAuto.slice(); renderAreaEditor(); }
+document.addEventListener('keydown', e => {
+  if (e.target.id !== 'mAreaInput') return;
+  if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addArea(e.target.value); }
+  if (e.key === 'Backspace' && !e.target.value && areaEdit.length) { areaEdit.pop(); renderAreaEditor(); }
+});
+document.addEventListener('change', e => { if (e.target.id === 'mAreaInput' && e.target.value.trim()) addArea(e.target.value); });
+
 async function saveMember() {
+  addArea(document.getElementById('mAreaInput').value);   // a typed area not yet added
   const name = document.getElementById('mName').value.trim();
   if (!name) { toast('Name is required.', 'error'); return; }
   const oaRaw = document.getElementById('mOa').value.trim();
@@ -672,6 +727,14 @@ async function saveMember() {
       if (!m) { m = { id, last_synced: null }; list.push(m); }
       Object.assign(m, form);
       if (!form.research_field) delete m.research_field;
+      if (!areaEdit.length || sameAreas(areaEdit, areaAuto)) {   // back to (or still) the OpenAlex areas
+        delete m.research_areas_manual;
+        if (areaAuto.length) m.research_areas = areaAuto.slice();
+      } else {                                        // set by hand: the sync keeps these
+        m.research_areas_manual = areaEdit.slice();
+        m.research_areas = areaEdit.slice();
+        if (!m.research_areas_auto) m.research_areas_auto = areaAuto.slice();
+      }
       if (oaChanged) {  // old OpenAlex numbers belong to another profile
         ['works_count','cited_by_count','h_index','journal_conference_count','jc_cited_by_count','journal_count','conference_count',
          'book_count','chapter_count','preprint_count','dissertation_count','total_citations'].forEach(k => delete m[k]);
