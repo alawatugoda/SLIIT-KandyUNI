@@ -31,6 +31,9 @@ MEMBERS_PATH = sys.argv[1] if len(sys.argv) > 1 else "research/data/members.json
 API_URL = os.environ.get("SERPAPI_URL", "https://serpapi.com/search.json")
 API_KEY = os.environ.get("SERPAPI_KEY", "")
 ONLY_ID = os.environ.get("ONLY_ID", "").strip()
+# Seconds between requests. SerpApi's free plan allows 50 searches per hour,
+# so 75 s keeps a run of any size under that limit (100 members ≈ 2 hours).
+DELAY = float(os.environ.get("SERPAPI_DELAY", "75"))
 
 # SerpApi's cited_by table uses English keys with hl=en; accept the
 # localised variants too, just in case.
@@ -114,11 +117,13 @@ def main():
         except Exception as e:  # keep the old values for this member
             failed.append(name)
             print(f"[{i}/{len(targets)}] {name}: FAILED — {e}", file=sys.stderr)
-        time.sleep(1)
+        if i < len(targets):
+            time.sleep(DELAY)
 
     with open(MEMBERS_PATH, "w", encoding="utf-8") as f:
-        json.dump(members, f, indent=2, ensure_ascii=False)
-        f.write("\n")
+        # same format as sync_openalex.py, so the two syncs don't
+        # rewrite each other's lines in git
+        json.dump(members, f, indent=2)
 
     print(f"Updated {updated}, failed {len(failed)}")
     if failed:
