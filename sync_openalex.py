@@ -9,9 +9,17 @@ For every member with an openalex_id it updates:
   - research_areas (top subfields) and research_topics (top topics) of their papers,
     plus method tags such as "AI" and "Machine Learning" found in paper titles/keywords;
     research_areas_manual (set in the admin page) replaces the automatic areas
+  - journal_quartiles: journal papers per SJR quartile (when an SJR file is present)
   - last_synced
 It also writes research/data/collaborations.json: which staff write together,
-and the outside institutions and countries their co-authors come from.
+and the outside institutions and countries their co-authors come from, and
+research/data/journal_quartiles.json: the SJR quartile of every journal the
+staff publish in. For that, download the SJR list once a year from
+https://www.scimagojr.com/journalrank.php (the "Download data" button) and put
+the file in research/data/ as "scimagojr 2025.csv" (the year in the name).
+
+The same paper listed twice in OpenAlex (a preprint and the published version,
+or two records of one article) is counted once, as in the web pages.
 
 The per-type counts use the same classification as the web pages
 (review papers go to journal or conference by venue type).
@@ -21,6 +29,8 @@ Env ONLY_ID=<member id> syncs just that member (used when the admin page
 adds a member or changes an OpenAlex ID); sync_meta.json and
 collaborations.json are then left alone.
 """
+import csv
+import glob
 import json
 import os
 import re
@@ -33,6 +43,7 @@ import requests
 members_path = 'research/data/members.json'
 meta_path    = 'research/data/sync_meta.json'
 collab_path  = 'research/data/collaborations.json'
+quart_path   = 'research/data/journal_quartiles.json'
 
 API = os.environ.get('OPENALEX_URL', 'https://api.openalex.org')
 API_KEY = os.environ.get('OPENALEX_API_KEY', '')  # optional
@@ -82,7 +93,7 @@ def member_works(oa_id):
     while page <= 20:
         d = get('/works', {
             'filter': f'author.id:{oa_id}',
-            'select': 'id,display_name,type,type_crossref,primary_location,cited_by_count,authorships,primary_topic,keywords',
+            'select': 'id,display_name,publication_year,type,type_crossref,primary_location,cited_by_count,doi,authorships,primary_topic,keywords',
             'per-page': 200,
             'page': page,
         })
@@ -93,6 +104,99 @@ def member_works(oa_id):
         page += 1
         time.sleep(0.2)
     return works
+
+
+# ── duplicates: same rules as dedupeWorks() in research-tier.js ──
+VERSION_RANK = {'journal': 0, 'conference': 1, 'chapter': 2, 'book': 3, 'dissertation': 4, 'preprint': 5, 'other': 6}
+SECONDARY_VERSION = {'preprint', 'dissertation', 'other'}
+
+
+def norm_title(t):
+    import unicodedata
+    t = unicodedata.normalize('NFKD', str(t or '').lower())
+    t = ''.join(ch for ch in t if not unicodedata.combining(ch))
+    t = re.sub(r'<[^>]+>', ' ', t)
+    return re.sub(r'[^a-z0-9]+', ' ', t).strip()
+
+
+def same_version_group(a, b):
+    ca, cb = classify_work(a), classify_work(b)
+    if ca == cb:
+        return abs((a.get('publication_year') or 0) - (b.get('publication_year') or 0)) <= 1
+    return ca in SECONDARY_VERSION or cb in SECONDARY_VERSION
+
+
+def dedupe_works(works):
+    """Keep one copy of each paper (the best version: journal > conference > … > preprint).
+    Titles shorter than 4 words / 20 letters are never merged, and a conference
+    paper is never merged with a journal paper (extended versions count separately)."""
+    out, by_key = [], {}
+    for w in works:
+        key = norm_title(w.get('display_name'))
+        if len(key) < 20 or len(key.split()) < 4:
+            out.append(w)
+            continue
+        group = by_key.setdefault(key, [])
+        hit = next((k for k in group if same_version_group(out[k], w)), None)
+        if hit is None:
+            group.append(len(out))
+            out.append(w)
+            continue
+        prev = out[hit]
+        better = (VERSION_RANK[classify_work(w)] - VERSION_RANK[classify_work(prev)]) \
+            or ((prev.get('cited_by_count') or 0) - (w.get('cited_by_count') or 0)) \
+            or (-1 if not prev.get('doi') and w.get('doi') else 0)
+        if better < 0:
+            out[hit] = w
+    return out
+
+
+# ── journal quartiles (SCImago SJR) ──
+def load_sjr():
+    """ISSN → {q, sjr, title} from the newest research/data/scimagojr*.csv."""
+    files = glob.glob('research/data/scimagojr*.csv') + glob.glob('research/data/scimagojr*.CSV')
+    if not files:
+        return None, {}
+    year_of = lambda f: int((re.findall(r'(20\d\d)', os.path.basename(f)) or ['0'])[-1])
+    path = max(files, key=lambda f: (year_of(f), os.path.getmtime(f)))
+    by_issn = {}
+    with open(path, encoding='utf-8-sig', errors='replace', newline='') as f:
+        rows = csv.reader(f, delimiter=';')
+        head = [h.strip().lower() for h in next(rows)]
+        col = lambda name: head.index(name) if name in head else None
+        c_issn, c_q, c_sjr, c_title = col('issn'), col('sjr best quartile'), col('sjr'), col('title')
+        if c_issn is None or c_q is None:
+            print(f'SJR file {path}: Issn / SJR Best Quartile columns not found, quartiles skipped')
+            return None, {}
+        for r in rows:
+            if len(r) <= max(c_issn, c_q):
+                continue
+            q = r[c_q].strip().upper()
+            if q not in ('Q1', 'Q2', 'Q3', 'Q4'):
+                continue
+            try:
+                sjr = float(r[c_sjr].replace(',', '.')) if c_sjr is not None and r[c_sjr].strip() else None
+            except ValueError:
+                sjr = None
+            info = {'q': q, 'sjr': sjr, 'title': r[c_title] if c_title is not None else ''}
+            for issn in re.findall(r'\d{7}[\dXx]', r[c_issn].replace('-', '')):
+                by_issn.setdefault(issn.upper(), info)
+    year = year_of(path) or None
+    print(f'SJR {year or "(year not in file name)"}: {len(by_issn)} ISSNs from {os.path.basename(path)}')
+    return year, by_issn
+
+
+def journal_quartile(w, by_issn):
+    """(OpenAlex source id, SJR info) for a journal paper, or (None, None)."""
+    if not by_issn or classify_work(w) != 'journal':
+        return None, None
+    src = (w.get('primary_location') or {}).get('source') or {}
+    issns = [src.get('issn_l')] + list(src.get('issn') or [])
+    for i in issns:
+        hit = by_issn.get(str(i or '').replace('-', '').upper())
+        if hit:
+            return short_id(src.get('id')), hit
+    return None, None
 
 
 def type_counts(works):
@@ -280,6 +384,15 @@ def collaborations(members, works_by_member):
 with open(members_path) as f:
     members = json.load(f)
 
+SJR_YEAR, SJR = load_sjr()
+quart_sources = {}
+if ONLY_ID and SJR and os.path.exists(quart_path):     # keep the other members' journals
+    try:
+        with open(quart_path) as f:
+            quart_sources = json.load(f).get('sources') or {}
+    except Exception:
+        quart_sources = {}
+
 updated, failed = 0, 0
 works_by_member = {}
 for m in members:
@@ -287,7 +400,7 @@ for m in members:
         continue
     try:
         d = get(f"/authors/{m['openalex_id']}")
-        works = member_works(m['openalex_id'])
+        works = dedupe_works(member_works(m['openalex_id']))
         works_by_member[m['id']] = works
         m['works_count']    = d.get('works_count', 0)
         m['cited_by_count'] = d.get('cited_by_count', 0)
@@ -298,6 +411,15 @@ for m in members:
         m['research_topics'] = prof['research_topics']
         # areas set by hand in the admin page win over the automatic ones
         m['research_areas'] = m.get('research_areas_manual') or prof['research_areas']
+        if SJR:
+            qc = dict.fromkeys(['Q1', 'Q2', 'Q3', 'Q4'], 0)
+            for w in works:
+                sid, info = journal_quartile(w, SJR)
+                if info:
+                    qc[info['q']] += 1
+                    if sid:
+                        quart_sources[sid] = info
+            m['journal_quartiles'] = qc
         m['last_synced']    = datetime.now(timezone.utc).isoformat()
         updated += 1
         print(f"Synced {m['name']}: {m['works_count']} works, "
@@ -310,6 +432,12 @@ for m in members:
 
 with open(members_path, 'w') as f:
     json.dump(members, f, indent=2)
+
+if SJR:
+    with open(quart_path, 'w') as f:
+        json.dump({'sjr_year': SJR_YEAR, 'updated': datetime.now(timezone.utc).isoformat(),
+                   'sources': dict(sorted(quart_sources.items()))}, f, indent=1)
+    print(f'Journal quartiles: {len(quart_sources)} journals written to {quart_path}')
 
 if ONLY_ID:
     print(f'Single-member sync ({ONLY_ID}): {updated} updated, {failed} failed')
