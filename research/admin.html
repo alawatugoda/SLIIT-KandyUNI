@@ -6,13 +6,14 @@
 <title>Admin — SLIIT KandyUni Research</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-:root{--bg:#f8f7f5;--surface:#fff;--border:#e2e0db;--fg:#1a1917;--fg-muted:#6b6762;--accent:#2563eb;--accent-soft:#dbeafe;--tag-bg:#f1f0ee;--danger:#dc2626;--danger-soft:#fee2e2;--success:#16a34a;--success-soft:#dcfce7;}
-@media(prefers-color-scheme:dark){:root{--bg:#111110;--surface:#1c1b19;--border:#2e2d2a;--fg:#f0ede8;--fg-muted:#888480;--accent:#60a5fa;--accent-soft:#1e3a5f;--tag-bg:#252420;--danger:#f87171;--danger-soft:#3b1515;--success:#4ade80;--success-soft:#14291a;}}
+:root{--bg:#f8f7f5;--surface:#fff;--border:#e2e0db;--fg:#1a1917;--fg-muted:#6b6762;--accent:#2563eb;--accent-soft:#dbeafe;--tag-bg:#f1f0ee;--danger:#dc2626;--danger-soft:#fee2e2;--success:#16a34a;--success-soft:#dcfce7;--warn:#b45309;--warn-soft:#fef3c7;}
+@media(prefers-color-scheme:dark){:root{--bg:#111110;--surface:#1c1b19;--border:#2e2d2a;--fg:#f0ede8;--fg-muted:#888480;--accent:#60a5fa;--accent-soft:#1e3a5f;--tag-bg:#252420;--danger:#f87171;--danger-soft:#3b1515;--success:#4ade80;--success-soft:#14291a;--warn:#fbbf24;--warn-soft:#3a2a08;}}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 body{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-serif;font-size:15px;line-height:1.6;}
+a{color:var(--accent);}
 
 .site-header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;}
-.header-inner{max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:56px;gap:16px;}
+.header-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:56px;gap:16px;}
 .site-title{font-size:.95rem;font-weight:700;}
 .header-nav a{font-size:.85rem;color:var(--fg-muted);padding:6px 12px;border-radius:6px;text-decoration:none;}
 .header-nav a:hover{background:var(--tag-bg);color:var(--fg);}
@@ -23,83 +24,104 @@ body{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-ser
 .login-card p{color:var(--fg-muted);font-size:.875rem;}
 .login-error{color:var(--danger);font-size:.85rem;}
 
-label{font-size:.85rem;font-weight:600;display:block;margin-bottom:4px;}
-input[type=text],input[type=email],input[type=password],select{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:9px 13px;font-size:.875rem;color:var(--fg);outline:none;font-family:inherit;transition:border-color .15s;}
+label{font-size:.82rem;font-weight:600;display:block;margin-bottom:4px;}
+input[type=text],input[type=email],input[type=password],input[type=search],select{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:9px 13px;font-size:.875rem;color:var(--fg);outline:none;font-family:inherit;transition:border-color .15s;}
 input:focus,select:focus{border-color:var(--accent);}
 input::placeholder{color:var(--fg-muted);}
-.btn{padding:9px 18px;border-radius:8px;font-size:.875rem;font-weight:600;cursor:pointer;border:none;transition:opacity .15s;}
+.btn{padding:9px 18px;border-radius:8px;font-size:.875rem;font-weight:600;cursor:pointer;border:none;transition:opacity .15s;font-family:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+.btn:disabled{opacity:.5;cursor:default;}
 .btn-primary{background:var(--accent);color:#fff;}
-.btn-primary:hover{opacity:.85;}
+.btn-primary:hover:not(:disabled){opacity:.85;}
 .btn-ghost{background:var(--tag-bg);color:var(--fg);}
-.btn-ghost:hover{background:var(--border);}
+.btn-ghost:hover:not(:disabled){background:var(--border);}
 .btn-danger{background:var(--danger-soft);color:var(--danger);border:1px solid var(--danger);}
-.btn-danger:hover{opacity:.8;}
-.btn-success{background:var(--success-soft);color:var(--success);border:1px solid var(--success);}
 .btn-sm{padding:5px 12px;font-size:.78rem;}
 
-#adminScreen{display:none;max-width:900px;margin:0 auto;padding:28px 24px 64px;}
-.section-heading{font-size:1rem;font-weight:700;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+#adminScreen{display:none;max-width:1100px;margin:0 auto;padding:28px 24px 64px;}
+.section-heading{font-size:1rem;font-weight:700;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.hint{font-size:.76rem;color:var(--fg-muted);margin-top:3px;}
 
-/* GitHub token setup */
-.token-bar{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:24px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
-.token-status{font-size:.85rem;font-weight:600;}
+/* GitHub token */
+.token-bar{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin-bottom:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.token-status{font-size:.85rem;font-weight:600;flex:1;}
 .token-status.ok{color:var(--success);}
 .token-status.missing{color:var(--danger);}
-.token-hint{font-size:.78rem;color:var(--fg-muted);flex:1;}
 
-.add-form{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:28px;display:flex;flex-direction:column;gap:14px;}
-.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-.form-group{display:flex;flex-direction:column;gap:4px;}
-.form-actions{display:flex;gap:8px;justify-content:flex-end;}
-.hint{font-size:.78rem;color:var(--fg-muted);}
+/* Sync panel */
+.sync-panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:28px;overflow:hidden;}
+.sync-row{display:grid;grid-template-columns:170px 1fr auto;gap:16px;align-items:center;padding:14px 18px;}
+.sync-row + .sync-row{border-top:1px solid var(--border);}
+.sync-name{font-weight:700;font-size:.92rem;}
+.sync-name small{display:block;font-weight:500;color:var(--fg-muted);font-size:.74rem;}
+.sync-info{font-size:.82rem;color:var(--fg-muted);line-height:1.5;}
+.sync-info strong{color:var(--fg);}
+.run-state{font-weight:600;}
+.run-state.ok{color:var(--success);}
+.run-state.fail{color:var(--danger);}
+.run-state.busy{color:var(--accent);}
+.quota{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:10px;background:var(--tag-bg);font-size:.74rem;font-weight:600;color:var(--fg);}
+.quota.low{background:var(--danger-soft);color:var(--danger);}
 
+/* Members table */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.filters input,.filters select{width:auto;min-width:170px;padding:7px 12px;font-size:.82rem;}
 .members-table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
-.members-table th{background:var(--tag-bg);font-size:.78rem;font-weight:600;text-align:left;padding:10px 14px;color:var(--fg-muted);border-bottom:1px solid var(--border);}
-.members-table td{padding:12px 14px;border-bottom:1px solid var(--border);font-size:.85rem;vertical-align:middle;}
+.members-table th{background:var(--tag-bg);font-size:.76rem;font-weight:600;text-align:left;padding:10px 14px;color:var(--fg-muted);border-bottom:1px solid var(--border);white-space:nowrap;}
+.members-table td{padding:11px 14px;border-bottom:1px solid var(--border);font-size:.85rem;vertical-align:middle;}
 .members-table tr:last-child td{border-bottom:none;}
 .members-table tr:hover td{background:var(--tag-bg);}
-.sync-status{font-size:.75rem;color:var(--fg-muted);}
-.sync-ok{color:var(--success);}
-.actions-cell{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
-
-.toast{position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 18px;font-size:.85rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:200;transition:opacity .3s;max-width:320px;}
-.toast.success{border-color:var(--success);color:var(--success);}
-.toast.error{border-color:var(--danger);color:var(--danger);}
-.toast.info{border-color:var(--accent);color:var(--accent);}
-
-.spinner-sm{width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:middle;}
-@keyframes spin{to{transform:rotate(360deg);}}
+.m-name{font-weight:600;}
+.m-sub{font-size:.75rem;color:var(--fg-muted);}
+.num{font-weight:600;white-space:nowrap;}
+.src{font-size:.66rem;font-weight:700;padding:1px 5px;border-radius:4px;margin-left:4px;vertical-align:1px;background:var(--tag-bg);color:var(--fg-muted);}
+.src.gs{background:var(--accent-soft);color:var(--accent);}
+.status{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:10px;margin:1px 2px 1px 0;white-space:nowrap;}
+.status.ok{background:var(--success-soft);color:var(--success);}
+.status.warn{background:var(--warn-soft);color:var(--warn);}
+.status.bad{background:var(--danger-soft);color:var(--danger);}
+.status.busy{background:var(--accent-soft);color:var(--accent);}
+.actions-cell{display:flex;gap:6px;justify-content:flex-end;}
 .empty-row td{text-align:center;color:var(--fg-muted);padding:32px;}
-
-/* Token modal */
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px;}
-.modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;width:100%;max-width:500px;padding:28px;display:flex;flex-direction:column;gap:16px;}
-.modal h3{font-size:1rem;font-weight:700;}
-.modal p,.modal li{font-size:.85rem;color:var(--fg-muted);line-height:1.6;}
-.modal ol{padding-left:18px;display:flex;flex-direction:column;gap:4px;}
-.modal code{background:var(--tag-bg);padding:1px 6px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.82rem;}
-.modal-footer{display:flex;gap:8px;justify-content:flex-end;}
-
-.tier-badge{font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:20px;white-space:nowrap;display:inline-block;}
+.tier-badge{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap;display:inline-block;margin-left:4px;}
 .tier-t0{background:var(--tag-bg);color:var(--fg-muted);border:1px solid var(--border);}
 .tier-t1{background:#d1fae5;color:#065f46;}.tier-t2{background:#dbeafe;color:#1e40af;}
 .tier-t3{background:#ede9fe;color:#6d28d9;}.tier-t4{background:#fef3c7;color:#92400e;}
 @media(prefers-color-scheme:dark){.tier-t1{background:#064e3b;color:#6ee7b7;}.tier-t2{background:#1e3a5f;color:#93c5fd;}.tier-t3{background:#3b1f6e;color:#c4b5fd;}.tier-t4{background:#451a03;color:#fcd34d;}}
-.h-cell{font-size:.78rem;line-height:1.5;white-space:nowrap;}
-.h-cell .gs{font-weight:700;}
-.h-cell .stale{color:var(--danger);}
-@media(max-width:600px){.form-row{grid-template-columns:1fr;}.token-bar{flex-direction:column;align-items:flex-start;}}
 
+/* Modals */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;padding:24px 26px;display:flex;flex-direction:column;gap:14px;}
+.modal h3{font-size:1.05rem;font-weight:700;}
+.modal p,.modal li{font-size:.85rem;color:var(--fg-muted);line-height:1.6;}
+.modal ol{padding-left:18px;}
+.modal code{background:var(--tag-bg);padding:1px 6px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.8rem;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-section{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);border-top:1px solid var(--border);padding-top:12px;margin-top:2px;}
+.modal-footer{display:flex;gap:8px;align-items:center;}
+.modal-footer .spacer{flex:1;}
+
+.toast{position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 18px;font-size:.85rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:200;max-width:360px;}
+.toast.success{border-color:var(--success);color:var(--success);}
+.toast.error{border-color:var(--danger);color:var(--danger);}
+.toast.info{border-color:var(--accent);color:var(--accent);}
+.spinner-sm{width:13px;height:13px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:-2px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+@media(max-width:760px){
+  .sync-row{grid-template-columns:1fr;gap:8px;}
+  .form-row{grid-template-columns:1fr;}
+  .members-table th:nth-child(2),.members-table td:nth-child(2){display:none;}
+}
 </style>
 </head>
 <body>
 
-
 <header class="site-header">
   <div class="header-inner">
-    <div class="site-title">SLIIT KandyUni — Admin</div>
+    <div class="site-title">SLIIT KandyUni — Research Admin</div>
     <nav class="header-nav">
-      <a href="#" onclick="logout()" id="logoutBtn">Logout</a>
+      <a href="index.html" target="_blank">View site ↗</a>
+      <a href="#" onclick="logout()">Logout</a>
     </nav>
   </div>
 </header>
@@ -111,171 +133,154 @@ input::placeholder{color:var(--fg-muted);}
       <h2>Admin Login</h2>
       <p>SLIIT KandyUni Research Portal</p>
     </div>
-    <div class="form-group">
-      <label>Password</label>
+    <div>
+      <label for="pwInput">Password</label>
       <input type="password" id="pwInput" placeholder="Enter admin password" onkeydown="if(event.key==='Enter')doLogin()">
     </div>
     <div id="loginError" class="login-error" hidden></div>
-    <button class="btn btn-primary" onclick="doLogin()">Login</button>
+    <button class="btn btn-primary" onclick="doLogin()" style="justify-content:center">Login</button>
   </div>
 </div>
 
-<!-- Admin panel -->
+<!-- Admin -->
 <div id="adminScreen">
 
-  <!-- GitHub token bar -->
   <div class="token-bar">
-    <div>
-      <div class="token-status" id="tokenStatus">⚠ GitHub token not set</div>
-      <div class="token-hint">Token ඕනෑ — Sync/Add/Remove කරනකොට GitHub ලෙස auto-save වෙනවා.</div>
-    </div>
+    <div class="token-status" id="tokenStatus">⚠ GitHub token not set</div>
     <button class="btn btn-ghost btn-sm" onclick="showTokenModal()">Setup Token</button>
     <button class="btn btn-danger btn-sm" id="clearTokenBtn" onclick="clearToken()" style="display:none">Clear Token</button>
   </div>
 
-  <div class="section-heading">
-    Add Staff Member
-  </div>
-  <div class="add-form">
-    <div class="form-row">
-      <div class="form-group">
-        <label>Full Name *</label>
-        <input type="text" id="fName" placeholder="Dr. Jane Smith">
-      </div>
-      <div class="form-group">
-        <label>OpenAlex ID</label>
-        <input type="text" id="fOaId" placeholder="A5056029451 (optional)">
-        <div class="hint">From openalex.org/authors/Axxxxxxx</div>
-      </div>
+  <div class="section-heading">Sync</div>
+  <div class="sync-panel">
+    <div class="sync-row">
+      <div class="sync-name">OpenAlex<small>Papers, journal / conference counts</small></div>
+      <div class="sync-info" id="oaInfo">Runs automatically every day at 2:00 AM.</div>
+      <button class="btn btn-primary btn-sm" id="oaBtn" onclick="syncOpenAlex()">🔄 Sync OpenAlex</button>
     </div>
-    <div class="form-row">
-      <div class="form-group">
-        <label>Title</label>
-        <select id="fTitle">
-          <option value="">Select title…</option>
-          <option>Professor</option>
-          <option>Associate Professor</option>
-          <option>Assistant Professor</option>
-          <option>Senior Lecturer</option>
-          <option>Lecturer</option>
-          <option>Assistant Lecturer</option>
-          <option>Instructor</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Department</label>
-        <select id="fDept">
-          <option value="">Select department…</option>
-          <option>Computing</option>
-          <option>Business Management</option>
-        </select>
-      </div>
-    </div>
-    <div class="form-row">
-      <div class="form-group">
-        <label>Email</label>
-        <input type="email" id="fEmail" placeholder="name@sliit.lk">
-      </div>
-      <div class="form-group">
-        <label>ORCID (optional)</label>
-        <input type="text" id="fOrcid" placeholder="0000-0000-0000-0000">
-      </div>
-    </div>
-    <div class="form-row">
-      <div class="form-group">
-        <label>Google Scholar profile (optional)</label>
-        <input type="text" id="fGsId" placeholder="Profile URL or ID, e.g. LSsXyncAAAAJ">
-        <div class="hint">scholar.google.com/citations?user=<strong>XXXX</strong> — the part after user=</div>
-      </div>
-      <div class="form-group">
-        <label>Google Scholar h-index (optional)</label>
-        <input type="text" inputmode="numeric" id="fGsH" placeholder="e.g. 9">
-        <div class="hint">Used for the research tier (UGC Circular 05/2018). Blank = OpenAlex h-index.</div>
-      </div>
-    </div>
-    <div class="form-actions">
-      <button class="btn btn-ghost" onclick="clearForm()">Clear</button>
-      <button class="btn btn-primary" onclick="addMember()" id="addBtn">Add Member</button>
+    <div class="sync-row">
+      <div class="sync-name">Google Scholar<small>Citations, h-index, i10-index</small></div>
+      <div class="sync-info" id="gsInfo">Runs automatically on the 1st of every month.</div>
+      <button class="btn btn-primary btn-sm" id="gsBtn" onclick="syncScholar()">🔄 Sync Google Scholar</button>
     </div>
   </div>
 
   <div class="section-heading">
-    Staff Members
+    <span>Staff Members <span class="m-sub" id="memberCount"></span></span>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn btn-ghost btn-sm" onclick="syncAll()" id="syncAllBtn">🔄 Sync All from OpenAlex</button>
-      <button class="btn btn-ghost btn-sm" onclick="downloadJson()">⬇ Download JSON</button>
+      <button class="btn btn-ghost btn-sm" onclick="downloadJson()" title="Backup copy of members.json">⬇ Backup JSON</button>
+      <button class="btn btn-primary btn-sm" onclick="openMemberModal()">+ Add Member</button>
     </div>
+  </div>
+  <div class="filters">
+    <input type="search" id="fSearch" placeholder="Search name…" oninput="renderTable()">
+    <select id="fStatus" onchange="renderTable()">
+      <option value="">All members</option>
+      <option value="attention">Needs attention</option>
+      <option value="no-gs">No Google Scholar profile</option>
+      <option value="no-oa">No OpenAlex ID</option>
+    </select>
+    <select id="fDept" onchange="renderTable()"><option value="">All departments</option></select>
   </div>
   <table class="members-table">
     <thead>
       <tr>
-        <th>Name</th>
-        <th>Department</th>
-        <th>OpenAlex ID</th>
+        <th>Member</th>
         <th>Papers</th>
-        <th>h-index / Tier</th>
-        <th>Last Synced</th>
-        <th>Actions</th>
+        <th>Citations</th>
+        <th>h-index · Tier</th>
+        <th>Status</th>
+        <th></th>
       </tr>
     </thead>
-    <tbody id="membersTbody"></tbody>
+    <tbody id="membersTbody"><tr class="empty-row"><td colspan="6"><span class="spinner-sm"></span> Loading…</td></tr></tbody>
   </table>
 </div>
 
-<!-- Token modal -->
-<div class="modal-overlay" id="tokenModal" style="display:none" onclick="if(event.target.id==='tokenModal')closeTokenModal()">
+<!-- Add / Edit member -->
+<div class="modal-overlay" id="memberModal" style="display:none" onclick="if(event.target.id==='memberModal')closeMemberModal()">
   <div class="modal">
-    <h3>GitHub Personal Access Token</h3>
-    <p>Token එක browser ලෙස (localStorage) securely save කරනවා — server ලෙස send කරන්නෙ නෑ.</p>
-    <ol>
-      <li>GitHub → Settings → Developer settings → <strong>Personal access tokens → Tokens (classic)</strong></li>
-      <li><strong>Generate new token (classic)</strong> click කරන්න</li>
-      <li>Scope: <code>repo</code> tick කරන්න</li>
-      <li>Generate → token copy කරන්න</li>
-    </ol>
-    <div class="form-group">
-      <label>Repository (owner/repo)</label>
-      <input type="text" id="tRepo" placeholder="username/sliit-research">
+    <h3 id="mmTitle">Add Member</h3>
+    <div>
+      <label for="mName">Full name *</label>
+      <input type="text" id="mName" placeholder="Dr. Jane Smith">
     </div>
-    <div class="form-group">
-      <label>Personal Access Token</label>
-      <input type="password" id="tToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+    <div class="form-row">
+      <div>
+        <label for="mTitle">Title</label>
+        <select id="mTitle"></select>
+      </div>
+      <div>
+        <label for="mDept">Department</label>
+        <select id="mDept"></select>
+      </div>
     </div>
-    <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeTokenModal()">Cancel</button>
-      <button class="btn btn-primary" onclick="saveToken()">Save Token</button>
+    <div class="form-row">
+      <div>
+        <label for="mEmail">Email</label>
+        <input type="email" id="mEmail" placeholder="name@sliit.lk">
+      </div>
+      <div>
+        <label for="mOrcid">ORCID</label>
+        <input type="text" id="mOrcid" placeholder="0000-0000-0000-0000">
+      </div>
     </div>
-  </div>
-</div>
 
-<!-- Google Scholar modal -->
-<div class="modal-overlay" id="scholarModal" style="display:none" onclick="if(event.target.id==='scholarModal')closeScholarModal()">
-  <div class="modal">
-    <h3 id="sTitle">Google Scholar</h3>
-    <p>Profile ID එක දැම්මොත් citations, h-index, i10-index මාසෙකට සැරයක් GitHub Action එකෙන් automatically update වෙනවා (manual h-index එක ඒකෙන් overwrite වෙනවා). Profile ID නැති අයට විතරක් h-index එක manually දාන්න — profile page එකේ "Cited by" box එකේ <strong>h-index → All</strong>.</p>
-    <div class="form-group">
-      <label>Google Scholar profile</label>
-      <input type="text" id="sGsId" placeholder="Profile URL or ID">
-      <div class="hint" id="sGsLink"></div>
+    <div class="form-section">Research profiles</div>
+    <div>
+      <label for="mOa">OpenAlex author ID</label>
+      <input type="text" id="mOa" placeholder="A5056029451 or openalex.org/authors/… link">
+      <div class="hint">Papers and journal / conference counts come from here. <a href="https://openalex.org/" target="_blank" rel="noopener">Find on OpenAlex ↗</a></div>
     </div>
-    <div class="form-group">
-      <label>Google Scholar h-index</label>
-      <input type="text" inputmode="numeric" id="sGsH" placeholder="Blank = use OpenAlex h-index">
+    <div>
+      <label for="mGs">Google Scholar profile</label>
+      <input type="text" id="mGs" placeholder="scholar.google.com/citations?user=… link or ID">
+      <div class="hint" id="mGsHint">Citations, h-index and i10-index come from here.</div>
     </div>
-    <div class="form-group">
-      <label>Discipline group (Circular 05/2018 Table 1)</label>
-      <select id="sField">
+    <div>
+      <label for="mField">Discipline group (UGC Circular 05/2018)</label>
+      <select id="mField">
         <option value="">Auto (from department)</option>
         <option value="applied">Engineering, IT &amp; Computing, Applied Sciences…</option>
         <option value="arts">Management, Law, Arts, Humanities &amp; Social Sciences, Mathematics…</option>
         <option value="pure">Pure Sciences (except Mathematics)</option>
         <option value="medical">Medical, Dental &amp; Indigenous Medicine</option>
       </select>
+      <div class="hint">Sets the h-index thresholds for the research tier.</div>
     </div>
-    <div class="hint" id="sPreview"></div>
+
     <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeScholarModal()">Cancel</button>
-      <button class="btn btn-primary" onclick="saveScholar()" id="sSaveBtn">Save</button>
+      <button class="btn btn-danger btn-sm" id="mRemoveBtn" onclick="removeMember()">Remove member</button>
+      <span class="spacer"></span>
+      <button class="btn btn-ghost" onclick="closeMemberModal()">Cancel</button>
+      <button class="btn btn-primary" id="mSaveBtn" onclick="saveMember()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- GitHub token -->
+<div class="modal-overlay" id="tokenModal" style="display:none" onclick="if(event.target.id==='tokenModal')closeTokenModal()">
+  <div class="modal">
+    <h3>GitHub Personal Access Token</h3>
+    <p>Token එක මේ browser එකේ විතරක් (localStorage) save වෙනවා. Save කරන්න සහ Sync buttons වැඩ කරන්න මේක ඕනේ.</p>
+    <ol>
+      <li>GitHub → Settings → Developer settings → <strong>Personal access tokens → Tokens (classic)</strong></li>
+      <li><strong>Generate new token (classic)</strong></li>
+      <li>Scope: <code>repo</code> tick කරන්න</li>
+      <li>Generate → token copy කරන්න</li>
+    </ol>
+    <div>
+      <label for="tRepo">Repository (owner/repo)</label>
+      <input type="text" id="tRepo" placeholder="username/SLIIT-KandyUNI">
+    </div>
+    <div>
+      <label for="tToken">Personal access token</label>
+      <input type="password" id="tToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+    </div>
+    <div class="modal-footer">
+      <span class="spacer"></span>
+      <button class="btn btn-ghost" onclick="closeTokenModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveToken()">Save Token</button>
     </div>
   </div>
 </div>
@@ -285,418 +290,447 @@ input::placeholder{color:var(--fg-muted);}
 <script src="research-tier.js"></script>
 <script>
 const PASS_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
-const OA_API_KEY = 'w0kxNmNub5piF2PcfVwHpd';
-let members = [];
+const DATA_DIR = 'research/data';
+const WF_OPENALEX = 'sync.yml';                 // daily OpenAlex sync
+const WF_SCHOLAR  = 'google-scholar-sync.yml';  // monthly Google Scholar sync
+const TITLES = ['Professor','Associate Professor','Assistant Professor','Senior Lecturer','Lecturer','Assistant Lecturer','Instructor'];
+const DEPTS  = ['Computing','Business Management'];
+
+let members = [];       // current members.json
+let syncMeta = {};      // sync_meta.json (OpenAlex)
+let scholarMeta = {};   // scholar_meta.json (Google Scholar + SerpApi quota)
+let runs = { oa: null, gs: null };  // latest GitHub Actions run of each workflow
+let pending = { oa: new Set(), gs: new Set() }; // member ids with a sync started from here
+let dispatchedAt = { oa: 0, gs: 0 };               // when a run was started from here
+let pollTimer = null;
+let editingId = null;
+
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
 // ── Auth ──────────────────────────────────────────────────────────
 async function sha256(str) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
 }
 async function doLogin() {
-  const pw = document.getElementById('pwInput').value;
-  const hash = await sha256(pw);
-  if (hash === PASS_HASH) {
+  if (await sha256(document.getElementById('pwInput').value) === PASS_HASH) {
     sessionStorage.setItem('admin_auth','1');
-    document.getElementById('loginScreen').style.display = 'none';
-    document.getElementById('adminScreen').style.display = 'block';
-    setupBackGuard();
-    loadMembers();
-    checkTokenStatus();
+    showAdmin();
   } else {
     const err = document.getElementById('loginError');
     err.textContent = 'Incorrect password.'; err.hidden = false;
   }
 }
-function logout() { sessionStorage.removeItem('admin_auth'); window.location='index.html'; }
-
-// Browser back button = logout (only set after successful login)
-window.addEventListener('popstate', function() { logout(); });
-
-function setupBackGuard() {
-  history.pushState({admin: true}, '');
+function showAdmin() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('adminScreen').style.display = 'block';
+  history.pushState({ admin: true }, '');
+  checkTokenStatus();
+  loadAll();
 }
+function logout() { sessionStorage.removeItem('admin_auth'); window.location = 'index.html'; }
+window.addEventListener('popstate', logout); // browser back = logout
 
-// ── Token ─────────────────────────────────────────────────────────
-function getToken() { return localStorage.getItem('gh_token') || ''; }
-function getRepo()  { return localStorage.getItem('gh_repo')  || ''; }
+// ── GitHub token ──────────────────────────────────────────────────
+const getToken = () => localStorage.getItem('gh_token') || '';
+const getRepo  = () => localStorage.getItem('gh_repo')  || '';
+const hasGitHub = () => !!(getToken() && getRepo());
 
 function checkTokenStatus() {
-  const tok = getToken(); const repo = getRepo();
   const st = document.getElementById('tokenStatus');
-  const cb = document.getElementById('clearTokenBtn');
-  if (tok && repo) {
-    st.textContent = `✅ GitHub connected — ${repo}`;
-    st.className = 'token-status ok';
-    cb.style.display = '';
+  if (hasGitHub()) {
+    st.textContent = `✅ GitHub connected — ${getRepo()}`; st.className = 'token-status ok';
+    document.getElementById('clearTokenBtn').style.display = '';
   } else {
-    st.textContent = '⚠ GitHub token not set — changes won\'t save to repo';
-    st.className = 'token-status missing';
-    cb.style.display = 'none';
+    st.textContent = '⚠ GitHub token not set — saving and Sync buttons need it'; st.className = 'token-status missing';
+    document.getElementById('clearTokenBtn').style.display = 'none';
   }
+  ['oaBtn','gsBtn'].forEach(id => document.getElementById(id).disabled = !hasGitHub());
 }
 function showTokenModal() {
-  document.getElementById('tRepo').value  = getRepo();
+  document.getElementById('tRepo').value = getRepo();
   document.getElementById('tToken').value = '';
   document.getElementById('tokenModal').style.display = 'flex';
 }
 function closeTokenModal() { document.getElementById('tokenModal').style.display = 'none'; }
 function saveToken() {
-  const repo  = document.getElementById('tRepo').value.trim();
+  const repo = document.getElementById('tRepo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,'');
   const token = document.getElementById('tToken').value.trim();
   if (!repo || !token) { toast('Repo සහ Token දෙකම enter කරන්න.','error'); return; }
-  localStorage.setItem('gh_repo', repo);
-  localStorage.setItem('gh_token', token);
-  closeTokenModal();
-  checkTokenStatus();
-  toast('GitHub token saved!');
+  localStorage.setItem('gh_repo', repo); localStorage.setItem('gh_token', token);
+  closeTokenModal(); checkTokenStatus(); toast('GitHub token saved!'); loadAll();
 }
 function clearToken() {
   if (!confirm('Token remove කරන්නද?')) return;
   localStorage.removeItem('gh_token'); localStorage.removeItem('gh_repo');
-  checkTokenStatus();
-  toast('Token removed.','info');
+  checkTokenStatus(); toast('Token removed.','info');
 }
 
-// ── GitHub API save ───────────────────────────────────────────────
-async function saveToGitHub(content, commitMsg) {
-  const token = getToken(); const repo = getRepo();
-  if (!token || !repo) {
-    toast('GitHub token set කරන්න — changes locally only.','error');
-    return false;
-  }
-  try {
-    // Get current file SHA
-    const getR = await fetch(`https://api.github.com/repos/${repo}/contents/research/data/members.json`, {
-      headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' }
-    });
-    let sha = null;
-    if (getR.ok) { const d = await getR.json(); sha = d.sha; }
-
-    // Update file
-    const body = { message: commitMsg, content: btoa(unescape(encodeURIComponent(content))) };
+// ── GitHub API ────────────────────────────────────────────────────
+function gh(path, opts = {}) {
+  return fetch(`https://api.github.com/repos/${getRepo()}${path}`, {
+    cache: 'no-store', ...opts,
+    headers: { 'Authorization': `token ${getToken()}`, 'Accept': 'application/vnd.github+json',
+               ...(opts.body ? { 'Content-Type': 'application/json' } : {}) },
+  });
+}
+async function ghError(r) {
+  try { const d = await r.json(); return `${r.status} ${d.message || ''}`.trim(); } catch { return `HTTP ${r.status}`; }
+}
+// Read a JSON file from the repo → { data, sha }  (data null if missing)
+async function ghReadJson(path) {
+  const r = await gh(`/contents/${path}?t=${Date.now()}`);
+  if (r.status === 404) return { data: null, sha: null };
+  if (!r.ok) throw new Error(await ghError(r));
+  const d = await r.json();
+  const bytes = Uint8Array.from(atob(d.content.replace(/\n/g, '')), c => c.charCodeAt(0));
+  return { data: JSON.parse(new TextDecoder().decode(bytes)), sha: d.sha };
+}
+// Same layout as the Python sync scripts (indent 2, non-ASCII escaped),
+// so a save from here does not rewrite every line in git.
+function toJsonText(obj) {
+  return JSON.stringify(obj, null, 2).replace(/[\u007f-￿]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+}
+// Change members.json safely: read the newest copy from GitHub, apply the
+// change, write it back; retry if a sync wrote the file in between.
+async function updateMembers(change, message) {
+  if (!hasGitHub()) throw new Error('GitHub token not set');
+  const path = `${DATA_DIR}/members.json`;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const { data, sha } = await ghReadJson(path);
+    const list = data || [];
+    change(list);
+    const body = { message, content: btoa(unescape(encodeURIComponent(toJsonText(list)))) };
     if (sha) body.sha = sha;
-
-    const putR = await fetch(`https://api.github.com/repos/${repo}/contents/research/data/members.json`, {
-      method: 'PUT',
-      headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json', 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    });
-    if (!putR.ok) { const e = await putR.json(); throw new Error(e.message); }
-    return true;
-  } catch(e) {
-    toast('GitHub save failed: ' + e.message, 'error');
-    return false;
+    const r = await gh(`/contents/${path}`, { method: 'PUT', body: JSON.stringify(body) });
+    if (r.ok) { members = list; return; }
+    if (r.status !== 409 && r.status !== 422) throw new Error(await ghError(r));
   }
+  throw new Error('members.json kept changing — try again');
 }
 
-// ── Members ───────────────────────────────────────────────────────
-async function loadMembers() {
-  try {
-    const r = await fetch('data/members.json?_=' + Date.now());
-    members = await r.json();
-  } catch(e) { members = []; }
-  renderTable();
+// ── Load data ─────────────────────────────────────────────────────
+async function readData(name) {
+  if (hasGitHub()) {
+    try { return (await ghReadJson(`${DATA_DIR}/${name}`)).data; } catch (e) { console.warn(name, e); }
+  }
+  try { const r = await fetch(`data/${name}?_=${Date.now()}`); return r.ok ? await r.json() : null; } catch { return null; }
 }
+async function loadAll() {
+  const [m, s, g] = await Promise.all([readData('members.json'), readData('sync_meta.json'), readData('scholar_meta.json')]);
+  members = m || []; syncMeta = s || {}; scholarMeta = g || {};
+  buildDeptFilter(); renderTable(); renderSyncPanel();
+  if (hasGitHub()) refreshRuns();
+}
+
+// ── Sync panel ────────────────────────────────────────────────────
+const fmtDate = iso => iso ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Colombo', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '—';
+function ago(iso) {
+  if (!iso) return '';
+  const min = Math.round((Date.now() - new Date(iso)) / 60000);
+  if (min < 1) return 'just now';
+  if (min < 60) return `${min} min ago`;
+  if (min < 1440) return `${Math.round(min / 60)} h ago`;
+  return `${Math.round(min / 1440)} d ago`;
+}
+function runLine(run, kind) {
+  if (!run) return '';
+  const who = run.event === 'schedule' ? 'automatic' : 'manual';
+  if (run.status !== 'completed') {
+    const n = pending[kind].size;
+    return `<span class="run-state busy"><span class="spinner-sm"></span> Running${n ? ` (${n} member${n > 1 ? 's' : ''})` : ''}…</span> started ${ago(run.created_at)} · <a href="${esc(run.html_url)}" target="_blank" rel="noopener">log ↗</a>`;
+  }
+  const ok = run.conclusion === 'success';
+  return `<span class="run-state ${ok ? 'ok' : 'fail'}">${ok ? '✅ Last run OK' : '❌ Last run failed'}</span> · ${fmtDate(run.updated_at)} (${who}) · <a href="${esc(run.html_url)}" target="_blank" rel="noopener">log ↗</a>`;
+}
+function renderSyncPanel() {
+  const oa = document.getElementById('oaInfo');
+  oa.innerHTML = [
+    runs.oa ? runLine(runs.oa, 'oa') : (syncMeta.last_sync ? `Last full sync: <strong>${fmtDate(syncMeta.last_sync)}</strong>` : ''),
+    `Runs automatically every day at 2:00 AM.${syncMeta.updated_count != null ? ` Last full sync updated ${syncMeta.updated_count} members.` : ''}`,
+  ].filter(Boolean).join('<br>');
+
+  const gs = document.getElementById('gsInfo');
+  const left = scholarMeta.searches_left;
+  const quota = left != null
+    ? `<span class="quota ${left < 40 ? 'low' : ''}" title="SerpApi free plan, as of ${fmtDate(scholarMeta.last_run)}">${left} / ${scholarMeta.searches_per_month || 250} searches left</span>` : '';
+  gs.innerHTML = [
+    runs.gs ? runLine(runs.gs, 'gs') : (scholarMeta.last_full_sync ? `Last full sync: <strong>${fmtDate(scholarMeta.last_full_sync)}</strong>` : ''),
+    `Runs automatically on the 1st of every month. ${quota}`,
+  ].filter(Boolean).join('<br>');
+
+  document.getElementById('oaBtn').disabled = !hasGitHub() || isRunning('oa');
+  document.getElementById('gsBtn').disabled = !hasGitHub() || isRunning('gs');
+}
+const isRunning = k => runs[k] && runs[k].status !== 'completed';
+
+async function latestRun(file) {
+  const r = await gh(`/actions/workflows/${file}/runs?per_page=1&t=${Date.now()}`);
+  if (!r.ok) return null;
+  return (await r.json()).workflow_runs?.[0] || null;
+}
+async function refreshRuns() {
+  const before = { oa: isRunning('oa'), gs: isRunning('gs') };
+  const [oa, gs] = await Promise.all([latestRun(WF_OPENALEX), latestRun(WF_SCHOLAR)]);
+  // a run started from here takes a few seconds to appear; until it does,
+  // keep showing "queued" instead of the previous (finished) run
+  const fresh = (k, run) => {
+    const t = dispatchedAt[k];
+    if (!t || Date.now() - t > 120000) return run;
+    return run && new Date(run.created_at).getTime() >= t - 10000 ? run : runs[k];
+  };
+  runs = { oa: fresh('oa', oa), gs: fresh('gs', gs) };
+  const finished = ['oa', 'gs'].filter(k => before[k] && !isRunning(k));
+  if (finished.length) {
+    finished.forEach(k => pending[k].clear());
+    // the run committed new data: read it again
+    const [m, s, g] = await Promise.all([readData('members.json'), readData('sync_meta.json'), readData('scholar_meta.json')]);
+    if (m) members = m; syncMeta = s || syncMeta; scholarMeta = g || scholarMeta;
+    renderTable();
+    finished.forEach(k => {
+      const ok = runs[k]?.conclusion === 'success', name = k === 'oa' ? 'OpenAlex' : 'Google Scholar';
+      toast(ok ? `${name} sync finished — data updated ✅` : `${name} sync failed — open the log`, ok ? 'success' : 'error');
+    });
+  }
+  renderSyncPanel(); renderTable();
+  clearTimeout(pollTimer);
+  if (isRunning('oa') || isRunning('gs')) pollTimer = setTimeout(refreshRuns, 15000);
+}
+
+// Start a workflow (optionally for one member) and watch it
+async function startWorkflow(file, kind, memberId = '') {
+  const info = await gh('');
+  if (!info.ok) throw new Error(await ghError(info));
+  const branch = (await info.json()).default_branch || 'main';
+  const r = await gh(`/actions/workflows/${file}/dispatches`, {
+    method: 'POST', body: JSON.stringify({ ref: branch, inputs: { member_id: memberId } }),
+  });
+  if (!r.ok) throw new Error(await ghError(r));
+  dispatchedAt[kind] = Date.now();
+  const has = m => kind === 'oa' ? m.openalex_id : m.scholar_id;
+  if (memberId) pending[kind].add(memberId); else members.filter(has).forEach(m => pending[kind].add(m.id));
+  // GitHub needs a few seconds to create the run
+  runs[kind] = { status: 'queued', created_at: new Date().toISOString(), html_url: `https://github.com/${getRepo()}/actions` };
+  renderSyncPanel(); renderTable();
+  clearTimeout(pollTimer); pollTimer = setTimeout(refreshRuns, 6000);
+}
+
+async function syncOpenAlex() {
+  try { await startWorkflow(WF_OPENALEX, 'oa'); toast('OpenAlex sync started — takes a few minutes.', 'info'); }
+  catch (e) { toast('Could not start sync: ' + e.message, 'error'); }
+}
+function scholarSearchEstimate(ids) {
+  // one search per 100 papers of each member (most members: 1)
+  const cites = window._scholarCites || {};
+  return ids.reduce((n, id) => n + Math.max(1, Math.ceil((cites[id]?.articles?.length || 0) / 100)), 0);
+}
+async function syncScholar() {
+  const withGs = members.filter(m => m.scholar_id);
+  if (!withGs.length) { toast('No member has a Google Scholar profile yet.', 'error'); return; }
+  window._scholarCites = await readData('scholar_citations.json') || {};
+  const need = scholarSearchEstimate(withGs.map(m => m.id));
+  const left = scholarMeta.searches_left;
+  const mins = Math.ceil(need * 75 / 60);
+  if (left != null && need > left) { toast(`Needs about ${need} searches but only ${left} are left this month.`, 'error'); return; }
+  if (!confirm(`Sync Google Scholar for ${withGs.length} members?\n\n• Uses about ${need} searches${left != null ? ` (${left} left this month)` : ''}\n• Takes about ${mins} minutes\n\nIt also runs automatically on the 1st of every month.`)) return;
+  try { await startWorkflow(WF_SCHOLAR, 'gs'); toast('Google Scholar sync started.', 'info'); }
+  catch (e) { toast('Could not start sync: ' + e.message, 'error'); }
+}
+
+// ── Members table ─────────────────────────────────────────────────
+function buildDeptFilter() {
+  const sel = document.getElementById('fDept'), cur = sel.value;
+  const depts = [...new Set([...DEPTS, ...members.map(m => m.department).filter(Boolean)])].sort();
+  sel.innerHTML = '<option value="">All departments</option>' + depts.map(d => `<option>${esc(d)}</option>`).join('');
+  sel.value = cur;
+}
+function memberStatus(m) {
+  const out = [];
+  if (pending.oa.has(m.id) && isRunning('oa')) out.push(['busy', 'OpenAlex syncing…']);
+  if (pending.gs.has(m.id) && isRunning('gs')) out.push(['busy', 'Scholar syncing…']);
+  if (!m.openalex_id) out.push(['bad', 'No OpenAlex ID']);
+  else if (!m.last_synced && !pending.oa.has(m.id)) out.push(['warn', 'Not synced yet']);
+  if (!m.scholar_id) out.push(['warn', 'No Google Scholar']);
+  else if (m.google_scholar_citations == null && !pending.gs.has(m.id)) out.push(['warn', 'Scholar data pending']);
+  return out.length ? out : [['ok', 'OK']];
+}
+function needsAttention(m) { return memberStatus(m).some(([c]) => c === 'bad' || c === 'warn'); }
 
 function renderTable() {
+  const q = document.getElementById('fSearch').value.trim().toLowerCase();
+  const st = document.getElementById('fStatus').value;
+  const dept = document.getElementById('fDept').value;
+  const list = members.filter(m =>
+    (!q || (m.name || '').toLowerCase().includes(q)) &&
+    (!dept || m.department === dept) &&
+    (st !== 'attention' || needsAttention(m)) &&
+    (st !== 'no-gs' || !m.scholar_id) &&
+    (st !== 'no-oa' || !m.openalex_id));
+  document.getElementById('memberCount').textContent = `· ${list.length === members.length ? members.length : `${list.length} of ${members.length}`}`;
+
   const tbody = document.getElementById('membersTbody');
-  if (!members.length) {
-    tbody.innerHTML = '<tr class="empty-row"><td colspan="7">No staff members yet.</td></tr>'; return;
-  }
-  tbody.innerHTML = members.map((m,i) => `
-    <tr>
-      <td><strong>${esc(m.name)}</strong><br><small style="color:var(--fg-muted)">${esc(m.email||'')}</small></td>
-      <td>${esc(m.department||'—')}</td>
-      <td style="font-family:monospace;font-size:.78rem">${esc(m.openalex_id||'—')}</td>
-      <td>${m.journal_conference_count != null ? m.journal_conference_count + ' (J+C)' : m.works_count != null ? m.works_count + ' (all)' : '—'}</td>
-      <td>${hCell(m)}</td>
-      <td><span class="sync-status ${m.last_synced?'sync-ok':''}">${m.last_synced ? new Date(m.last_synced).toLocaleString('en-US',{timeZone:'Asia/Colombo',month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}) : 'Never'}</span></td>
+  if (!list.length) { tbody.innerHTML = `<tr class="empty-row"><td colspan="6">${members.length ? 'No members match the filter.' : 'No staff members yet — click “+ Add Member”.'}</td></tr>`; return; }
+
+  tbody.innerHTML = list.map(m => {
+    const tot = profileTotals(m);
+    const tier = researchTier(m);
+    const papers = m.journal_count != null
+      ? `<span class="num">${m.journal_count}</span> J · <span class="num">${m.conference_count ?? 0}</span> C`
+      : '<span class="m-sub">—</span>';
+    const srcTag = s => `<span class="src ${s === 'Google Scholar' ? 'gs' : ''}">${s === 'Google Scholar' ? 'GS' : 'OA'}</span>`;
+    const cites = m.openalex_id || m.google_scholar_citations != null
+      ? `<span class="num">${tot.citations.toLocaleString()}</span>${srcTag(tot.citationsSource)}` : '<span class="m-sub">—</span>';
+    const h = tot.h != null
+      ? `<span class="num">${tot.h}</span>${srcTag(tot.hSource)}${tier ? tierBadge(tier) : ''}` : '<span class="m-sub">—</span>';
+    const status = memberStatus(m).map(([c, t]) => `<span class="status ${c}">${esc(t)}</span>`).join('');
+    return `<tr>
+      <td><div class="m-name">${esc(m.name)}</div><div class="m-sub">${esc([m.title, m.department].filter(Boolean).join(' · '))}</div></td>
+      <td>${papers}</td>
+      <td>${cites}</td>
+      <td>${h}</td>
+      <td title="${m.last_synced ? 'OpenAlex synced ' + esc(fmtDate(m.last_synced)) : ''}${m.google_scholar_updated ? ' · Scholar synced ' + esc(fmtDate(m.google_scholar_updated)) : ''}">${status}</td>
       <td><div class="actions-cell">
-        ${m.openalex_id ? `<button class="btn btn-ghost btn-sm" onclick="syncOne(${i})">Sync</button>` : ''}
-        <button class="btn btn-ghost btn-sm" onclick="showScholarModal(${i})">Scholar</button>
-        <a class="btn btn-ghost btn-sm" href="member.html?id=${m.id}" target="_blank">View</a>
-        <button class="btn btn-danger btn-sm" onclick="removeMember(${i})">Remove</button>
+        <button class="btn btn-ghost btn-sm" onclick="openMemberModal('${esc(m.id)}')">Edit</button>
+        ${m.openalex_id ? `<a class="btn btn-ghost btn-sm" href="member.html?id=${encodeURIComponent(m.id)}" target="_blank">View</a>` : ''}
       </div></td>
-    </tr>`).join('');
+    </tr>`;
+  }).join('');
 }
 
-function clearForm() {
-  ['fName','fOaId','fEmail','fOrcid','fGsId','fGsH'].forEach(id => document.getElementById(id).value = '');
-  document.getElementById('fTitle').value = '';
-  document.getElementById('fDept').value = '';
-}
-
-function genId(name) {
-  return name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-}
-
-async function fetchOaStats(oaId) {
-  try {
-    const r = await fetch(`https://api.openalex.org/authors/${oaId}`);
-    if (!r.ok) return null;
-    const d = await r.json();
-    // Fetch journal+conference filtered counts from works API
-    const jc = await fetchJCStats(oaId);
-    return {
-      works_count: d.works_count,
-      cited_by_count: d.cited_by_count,
-      h_index: d.summary_stats?.h_index,
-      journal_conference_count: jc ? jc.count : null,
-      jc_cited_by_count: jc ? jc.citations : null,
-      journal_count:    jc ? jc.journal_count    : null,
-      conference_count: jc ? jc.conference_count : null,
-      book_count:       jc ? jc.book_count       : null,
-      chapter_count:    jc ? jc.chapter_count    : null,
-      preprint_count:   jc ? jc.preprint_count   : null,
-      dissertation_count: jc ? jc.dissertation_count : null,
-      total_citations:  jc ? jc.total_citations  : null
-    };
-  } catch { return null; }
-}
-
-function classifyWork(w) {
-  const t = (w.type || '').toLowerCase();
-  const tc = (w.type_crossref || '').toLowerCase();
-  const src = (w.primary_location?.source?.type || '').toLowerCase();
-  // Articles and review papers → journal or conference, decided by the venue type
-  if (['article', 'review', 'journal-article', 'proceedings-article', 'conference-paper'].includes(t)) {
-    if (src === 'conference' || tc === 'proceedings-article' ||
-        t === 'proceedings-article' || t === 'conference-paper') return 'conference';
-    return 'journal';
-  }
-  if (t === 'book') return 'book';
-  if (t === 'book-chapter') return 'chapter';
-  if (t === 'preprint') return 'preprint';
-  if (t === 'dissertation') return 'dissertation';
-  return 'other';
-}
-
-async function fetchJCStats(oaId) {
-  try {
-    const counts = { journal:0, conference:0, book:0, chapter:0, preprint:0, dissertation:0, other:0 };
-    const cites  = { journal:0, conference:0, book:0, chapter:0, preprint:0, dissertation:0, other:0 };
-    let page = 1;
-    while (true) {
-      const r = await fetch(
-        `https://api.openalex.org/works?filter=author.id:${oaId}&select=type,type_crossref,primary_location,cited_by_count&per-page=200&page=${page}`
-      );
-      if (!r.ok) break;
-      const d = await r.json();
-      const results = d.results || [];
-      if (!results.length) break;
-      for (const w of results) {
-        const cat = classifyWork(w);
-        counts[cat]++;
-        cites[cat] += (w.cited_by_count || 0);
-      }
-      if (page * (d.meta?.per_page || 200) >= (d.meta?.count || 0)) break;
-      page++;
-    }
-    const jcCount = counts.journal + counts.conference;
-    const jcCites = cites.journal + cites.conference;
-    const totalCites = Object.values(cites).reduce((s,v) => s+v, 0);
-    return {
-      count: jcCount,
-      citations: jcCites,
-      journal_count: counts.journal,
-      conference_count: counts.conference,
-      book_count: counts.book,
-      chapter_count: counts.chapter,
-      preprint_count: counts.preprint,
-      dissertation_count: counts.dissertation || 0,
-      total_citations: totalCites
-    };
-  } catch { return null; }
-}
-
-async function addMember() {
-  const name = document.getElementById('fName').value.trim();
-  const oaId = document.getElementById('fOaId').value.trim().replace(/.*\/authors\//,'').replace(/\?.*/,'');
-  if (!name) { toast('Name required.','error'); return; }
-  if (!validHIndex(document.getElementById('fGsH').value)) { toast('Google Scholar h-index must be a whole number.','error'); return; }
-
-  const btn = document.getElementById('addBtn');
-  btn.disabled = true; btn.innerHTML = '<span class="spinner-sm"></span> Adding…';
-
-  const member = {
-    id: genId(name),
-    name,
-    openalex_id: oaId || null,
-    title: document.getElementById('fTitle').value,
-    department: document.getElementById('fDept').value,
-    email: document.getElementById('fEmail').value.trim(),
-    orcid: document.getElementById('fOrcid').value.trim() || null,
-    ...scholarFields(document.getElementById('fGsId').value, document.getElementById('fGsH').value),
-    last_synced: null, works_count: null, cited_by_count: null, h_index: null
-  };
-
-  if (oaId) {
-    btn.innerHTML = '<span class="spinner-sm"></span> Syncing OpenAlex…';
-    const stats = await fetchOaStats(oaId);
-    if (stats) { Object.assign(member, stats); member.last_synced = new Date().toISOString(); }
-  }
-
-  members.push(member);
-  const json = JSON.stringify(members, null, 2);
-  btn.innerHTML = '<span class="spinner-sm"></span> Saving to GitHub…';
-  const saved = await saveToGitHub(json, `add member: ${name}`);
-  renderTable(); clearForm();
-  btn.disabled = false; btn.textContent = 'Add Member';
-  toast(saved ? `${name} added & saved to GitHub! ✅` : `${name} added (GitHub save failed — download JSON manually).`, saved?'success':'error');
-}
-
-async function syncOne(idx) {
-  const m = members[idx];
-  if (!m.openalex_id) return;
-  const stats = await fetchOaStats(m.openalex_id);
-  if (!stats) { toast('OpenAlex fetch failed.','error'); return; }
-  Object.assign(members[idx], stats);
-  members[idx].last_synced = new Date().toISOString();
-  const json = JSON.stringify(members, null, 2);
-  const saved = await saveToGitHub(json, `sync: ${m.name}`);
-  renderTable();
-  toast(saved ? `${m.name} synced & saved! ✅` : `Synced but GitHub save failed.`, saved?'success':'error');
-}
-
-async function syncAll() {
-  const btn = document.getElementById('syncAllBtn');
-  btn.disabled = true; btn.innerHTML = '<span class="spinner-sm"></span> Syncing…';
-  let count = 0;
-  for (let i = 0; i < members.length; i++) {
-    if (!members[i].openalex_id) continue;
-    const stats = await fetchOaStats(members[i].openalex_id);
-    if (stats) { Object.assign(members[i], stats); members[i].last_synced = new Date().toISOString(); count++; }
-    await new Promise(r => setTimeout(r, 400));
-  }
-  const json = JSON.stringify(members, null, 2);
-  btn.innerHTML = '<span class="spinner-sm"></span> Saving to GitHub…';
-  const saved = await saveToGitHub(json, `auto-sync: ${count} members updated`);
-  renderTable();
-  btn.disabled = false; btn.textContent = '🔄 Sync All from OpenAlex';
-  toast(saved ? `${count} members synced & saved to GitHub! ✅` : `Synced but GitHub save failed — download JSON.`, saved?'success':'error');
-}
-
-async function removeMember(idx) {
-  if (!confirm(`Remove ${members[idx].name}?`)) return;
-  const name = members[idx].name;
-  members.splice(idx, 1);
-  const json = JSON.stringify(members, null, 2);
-  const saved = await saveToGitHub(json, `remove member: ${name}`);
-  renderTable();
-  toast(saved ? `${name} removed & saved! ✅` : `Removed but GitHub save failed.`, saved?'success':'error');
-}
-
-// ── Google Scholar (manual) ───────────────────────────────────────
-// Accepts a full profile URL or a bare ID; returns the ID or null
+// ── Add / Edit member ─────────────────────────────────────────────
 function parseScholarId(v) {
-  v = String(v || '').trim();
-  if (!v) return null;
+  v = String(v || '').trim(); if (!v) return null;
   const m = v.match(/[?&]user=([A-Za-z0-9_-]+)/);
-  return m ? m[1] : v.replace(/[^A-Za-z0-9_-]/g, '') || null;
+  return m ? m[1] : (v.replace(/[^A-Za-z0-9_-]/g, '') || null);
 }
-function validHIndex(v) { v = String(v || '').trim(); return v === '' || /^\d{1,3}$/.test(v); }
+function parseOpenAlexId(v) {
+  v = String(v || '').trim(); if (!v) return null;
+  const m = v.match(/A\d{5,}/i);
+  return m ? m[0].toUpperCase() : null;
+}
+function fillSelect(id, options, value) {
+  const opts = [...options]; if (value && !opts.includes(value)) opts.push(value);
+  document.getElementById(id).innerHTML = `<option value="">Select…</option>` + opts.map(o => `<option>${esc(o)}</option>`).join('');
+  document.getElementById(id).value = value || '';
+}
+function openMemberModal(id = null) {
+  if (!hasGitHub()) { toast('Set the GitHub token first — changes are saved to GitHub.', 'error'); showTokenModal(); return; }
+  editingId = id;
+  const m = id ? members.find(x => x.id === id) : {};
+  document.getElementById('mmTitle').textContent = id ? `Edit — ${m.name}` : 'Add Member';
+  document.getElementById('mName').value = m.name || '';
+  fillSelect('mTitle', TITLES, m.title);
+  fillSelect('mDept', [...new Set([...DEPTS, ...members.map(x => x.department).filter(Boolean)])], m.department);
+  document.getElementById('mEmail').value = m.email || '';
+  document.getElementById('mOrcid').value = m.orcid || '';
+  document.getElementById('mOa').value = m.openalex_id || '';
+  document.getElementById('mGs').value = m.scholar_id ? `https://scholar.google.com/citations?user=${m.scholar_id}` : '';
+  document.getElementById('mField').value = m.research_field || '';
+  document.getElementById('mRemoveBtn').style.display = id ? '' : 'none';
+  updateGsHint();
+  document.getElementById('memberModal').style.display = 'flex';
+  setTimeout(() => document.getElementById('mName').focus(), 50);
+}
+function closeMemberModal() { document.getElementById('memberModal').style.display = 'none'; editingId = null; }
+function updateGsHint() {
+  const id = parseScholarId(document.getElementById('mGs').value);
+  document.getElementById('mGsHint').innerHTML = id
+    ? `Citations, h-index and i10-index come from here. <a href="https://scholar.google.com/citations?user=${encodeURIComponent(id)}" target="_blank" rel="noopener">Check profile ↗</a>`
+    : 'Citations, h-index and i10-index come from here. Without it, OpenAlex values are shown.';
+}
+document.addEventListener('input', e => { if (e.target.id === 'mGs') updateGsHint(); });
 
-// Fields stored in members.json for one member
-function scholarFields(idInput, hInput) {
-  const h = String(hInput || '').trim();
-  return {
-    scholar_id: parseScholarId(idInput),
-    google_scholar_h_index: h === '' ? null : parseInt(h, 10),
-    google_scholar_updated: h === '' ? null : new Date().toISOString(),
+function slugId(name) {
+  const base = name.toLowerCase().replace(/^(dr|prof|mr|mrs|ms)\.?\s+/,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'member';
+  return `${base}-${Date.now().toString(36)}`;
+}
+
+async function saveMember() {
+  const name = document.getElementById('mName').value.trim();
+  if (!name) { toast('Name is required.', 'error'); return; }
+  const oaRaw = document.getElementById('mOa').value.trim();
+  const openalex_id = parseOpenAlexId(oaRaw);
+  if (oaRaw && !openalex_id) { toast('OpenAlex ID looks wrong — it starts with A and a number, e.g. A5056029451.', 'error'); return; }
+  const gsRaw = document.getElementById('mGs').value.trim();
+  const scholar_id = parseScholarId(gsRaw);
+  if (gsRaw && (!scholar_id || scholar_id.length < 8)) { toast('Google Scholar link looks wrong — copy the profile URL with “user=…”.', 'error'); return; }
+
+  const form = {
+    name,
+    title: document.getElementById('mTitle').value,
+    department: document.getElementById('mDept').value,
+    email: document.getElementById('mEmail').value.trim(),
+    orcid: document.getElementById('mOrcid').value.trim() || null,
+    openalex_id, scholar_id,
+    research_field: document.getElementById('mField').value || null,
   };
-}
+  const isNew = !editingId;
+  const id = editingId || slugId(name);
+  const before = isNew ? {} : (members.find(m => m.id === id) || {});
+  const oaChanged = (before.openalex_id || null) !== openalex_id;
+  const gsChanged = (before.scholar_id || null) !== scholar_id;
 
-function hCell(m) {
-  const t = researchTier(m);
-  const gs = m.google_scholar_h_index != null
-    ? `<span class="gs">GS ${m.google_scholar_h_index}</span>` : `<span style="color:var(--fg-muted)">GS —</span>`;
-  const oa = m.h_index != null ? ` · OA ${m.h_index}` : '';
-  const cites = m.google_scholar_citations != null
-    ? `<br><span class="sync-status">GS ${Number(m.google_scholar_citations).toLocaleString()} citations${m.google_scholar_i10_index != null ? ` · i10 ${m.google_scholar_i10_index}` : ''}</span>` : '';
-  let age = '';
-  if (m.google_scholar_updated) {
-    const days = Math.floor((Date.now() - new Date(m.google_scholar_updated)) / 86400000);
-    age = `<br><span class="${days > 180 ? 'stale' : 'sync-status'}">GS updated ${days}d ago</span>`;
-  }
-  const auto = m.scholar_id ? '' : `<br><span class="sync-status">no Scholar ID — not auto-synced</span>`;
-  return `<div class="h-cell">${gs}${oa} ${t ? tierBadge(t) : ''}${cites}${age}${auto}</div>`;
-}
-
-let scholarIdx = null;
-function showScholarModal(i) {
-  scholarIdx = i;
-  const m = members[i];
-  document.getElementById('sTitle').textContent = `Google Scholar — ${m.name}`;
-  document.getElementById('sGsId').value = m.scholar_id || '';
-  document.getElementById('sGsH').value = m.google_scholar_h_index ?? '';
-  document.getElementById('sField').value = m.research_field || '';
-  updateScholarPreview();
-  document.getElementById('scholarModal').style.display = 'flex';
-}
-function closeScholarModal() { document.getElementById('scholarModal').style.display = 'none'; scholarIdx = null; }
-
-function updateScholarPreview() {
-  if (scholarIdx == null) return;
-  const id = parseScholarId(document.getElementById('sGsId').value);
-  document.getElementById('sGsLink').innerHTML = id
-    ? `<a href="https://scholar.google.com/citations?user=${encodeURIComponent(id)}" target="_blank" rel="noopener">Open profile ↗</a> — copy the h-index (All) from there`
-    : 'Paste the profile URL to get a link to check the h-index.';
-  const hv = document.getElementById('sGsH').value.trim();
-  const preview = { ...members[scholarIdx], research_field: document.getElementById('sField').value || undefined,
-    google_scholar_h_index: validHIndex(hv) && hv !== '' ? parseInt(hv, 10) : null };
-  const t = researchTier(preview);
-  document.getElementById('sPreview').innerHTML = t
-    ? `Tier with these values: ${tierBadge(t)} (h-index ${t.h}, ${t.source})` : '';
-}
-['input','change'].forEach(ev => document.addEventListener(ev, e => {
-  if (['sGsId','sGsH','sField'].includes(e.target.id)) updateScholarPreview();
-}));
-
-async function saveScholar() {
-  const i = scholarIdx; if (i == null) return;
-  const hv = document.getElementById('sGsH').value;
-  if (!validHIndex(hv)) { toast('h-index must be a whole number.','error'); return; }
-  const m = members[i];
-  const fields = scholarFields(document.getElementById('sGsId').value, hv);
-  // keep the old "updated" date if the h-index did not change
-  if (fields.google_scholar_h_index === m.google_scholar_h_index) fields.google_scholar_updated = m.google_scholar_updated || fields.google_scholar_updated;
-  Object.assign(m, fields);
-  const field = document.getElementById('sField').value;
-  if (field) m.research_field = field; else delete m.research_field;
-
-  const btn = document.getElementById('sSaveBtn');
+  const btn = document.getElementById('mSaveBtn');
   btn.disabled = true; btn.innerHTML = '<span class="spinner-sm"></span> Saving…';
-  const saved = await saveToGitHub(JSON.stringify(members, null, 2), `google scholar: ${m.name}`);
-  btn.disabled = false; btn.textContent = 'Save';
-  closeScholarModal(); renderTable();
-  toast(saved ? `${m.name} — Google Scholar saved! ✅` : `Updated locally (GitHub save failed — download JSON).`, saved ? 'success' : 'error');
-}
-
-function downloadJson() {
-  const blob = new Blob([JSON.stringify(members, null, 2)], {type:'application/json'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = 'members.json'; a.click();
-  toast('members.json downloaded.','info');
-}
-
-function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-
-function toast(msg, type='success') {
-  const el = document.getElementById('toast');
-  el.textContent = msg; el.className = `toast ${type}`;
-  el.style.display = 'block';
-  clearTimeout(el._t); el._t = setTimeout(() => el.style.display = 'none', 4000);
-}
-
-window.addEventListener('load', () => {
-  if (sessionStorage.getItem('admin_auth') === '1') {
-    document.getElementById('loginScreen').style.display = 'none';
-    document.getElementById('adminScreen').style.display = 'block';
-    setupBackGuard();
-    loadMembers(); checkTokenStatus();
+  try {
+    await updateMembers(list => {
+      let m = list.find(x => x.id === id);
+      if (!m) { m = { id, last_synced: null }; list.push(m); }
+      Object.assign(m, form);
+      if (!form.research_field) delete m.research_field;
+      if (oaChanged) {  // old OpenAlex numbers belong to another profile
+        ['works_count','cited_by_count','h_index','journal_conference_count','jc_cited_by_count','journal_count','conference_count',
+         'book_count','chapter_count','preprint_count','dissertation_count','total_citations'].forEach(k => delete m[k]);
+        m.last_synced = null;
+      }
+      if (gsChanged) {  // same for Google Scholar
+        ['google_scholar_citations','google_scholar_h_index','google_scholar_i10_index','google_scholar_updated'].forEach(k => delete m[k]);
+      }
+    }, `${isNew ? 'add' : 'edit'} member: ${name}`);
+  } catch (e) {
+    btn.disabled = false; btn.textContent = 'Save';
+    toast('Save failed: ' + e.message, 'error'); return;
   }
-});
+  btn.disabled = false; btn.textContent = 'Save';
+  closeMemberModal(); buildDeptFilter(); renderTable();
+  toast(`${name} ${isNew ? 'added' : 'saved'} ✅`);
+
+  // fetch new data for a changed profile, for this member only
+  if (openalex_id && oaChanged) {
+    try { await startWorkflow(WF_OPENALEX, 'oa', id); toast(`${name} saved — OpenAlex data is being fetched…`, 'info'); }
+    catch (e) { toast('Saved, but the OpenAlex sync did not start: ' + e.message, 'error'); }
+  }
+  if (scholar_id && gsChanged) {
+    const left = scholarMeta.searches_left;
+    if (confirm(`Fetch Google Scholar data for ${name} now?\n\nUses 1–2 searches${left != null ? ` (${left} left this month)` : ''}. Otherwise it comes with the monthly sync on the 1st.`)) {
+      try { await startWorkflow(WF_SCHOLAR, 'gs', id); }
+      catch (e) { toast('Google Scholar sync did not start: ' + e.message, 'error'); }
+    }
+  }
+}
+
+async function removeMember() {
+  const m = members.find(x => x.id === editingId); if (!m) return;
+  if (!confirm(`Remove ${m.name}?\n\nTheir publications will no longer appear on the site.`)) return;
+  try {
+    await updateMembers(list => { const i = list.findIndex(x => x.id === m.id); if (i >= 0) list.splice(i, 1); }, `remove member: ${m.name}`);
+    closeMemberModal(); renderTable(); toast(`${m.name} removed.`, 'info');
+  } catch (e) { toast('Remove failed: ' + e.message, 'error'); }
+}
+
+// ── Misc ──────────────────────────────────────────────────────────
+function downloadJson() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([toJsonText(members)], { type: 'application/json' }));
+  a.download = 'members.json'; a.click();
+}
+function toast(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.className = `toast ${type}`; el.style.display = 'block';
+  clearTimeout(el._t); el._t = setTimeout(() => el.style.display = 'none', 5000);
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeMemberModal(); closeTokenModal(); } });
+window.addEventListener('load', () => { if (sessionStorage.getItem('admin_auth') === '1') showAdmin(); });
 </script>
 </body>
 </html>
