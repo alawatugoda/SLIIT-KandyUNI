@@ -1418,10 +1418,18 @@
     "google_scholar_i10_index": 0,
     "research_field": "applied",
     "research_areas": [
-      "Water Science and Technology"
+      "AI",
+      "Computer Science Applications"
     ],
     "research_topics": [
       "Water Quality Monitoring Technologies"
+    ],
+    "research_areas_manual": [
+      "AI",
+      "Computer Science Applications"
+    ],
+    "research_areas_auto": [
+      "Water Science and Technology"
     ]
   }
 ]
