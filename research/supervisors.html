@@ -63,6 +63,8 @@ mark{background:var(--accent-soft);color:inherit;border-radius:3px;padding:0 1px
 @keyframes spin{to{transform:rotate(360deg);}}
 .note{font-size:.76rem;color:var(--fg-muted);margin-top:22px;}
 @media(max-width:600px){.hero h1{font-size:1.4rem;}.cards{grid-template-columns:1fr;}}
+.papers a.free{color:#1a7f4b;font-weight:600;font-size:.74rem;white-space:nowrap;}
+@media(prefers-color-scheme:dark){.papers a.free{color:#5fd19a;}}
 </style>
 </head>
 <body>
@@ -185,7 +187,7 @@ async function run() {
   try {
     const url = 'https://api.openalex.org/works?filter=' + encodeURIComponent(
         'author.id:' + pool.map(m => m.openalex_id).join('|') + ',title_and_abstract.search:' + q.replace(/[,|:]/g, ' '))
-      + '&per-page=100&select=id,display_name,publication_year,type,doi,authorships&api_key=' + OA_KEY;
+      + '&per-page=100&select=id,display_name,publication_year,type,doi,authorships,open_access&api_key=' + OA_KEY;
     const r = await fetch(url, { signal: abort.signal });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const works = ((await r.json()).results || []).filter(w => w.display_name && PAPER_TYPES.has(w.type));
@@ -212,7 +214,7 @@ function cardHtml({ m, hits, papers }, q, ws) {
       <div><div class="name">${esc(m.name)}</div><div class="role">${esc([m.title, m.department].filter(Boolean).join(' · '))}</div>
       <div class="match">${why}</div></div></div>
     ${areas.length ? `<div class="chips">${areas.map(a => `<button class="chip ${hits.includes(a) ? 'hit' : ''}" data-q="${esc(a)}" title="Find staff in ${esc(a)}">${esc(a)}</button>`).join('')}</div>` : ''}
-    ${recent.length ? `<ul class="papers">${recent.map(w => `<li>${w.doi ? `<a href="${esc(w.doi)}" target="_blank" rel="noopener">${highlight(w.display_name, ws)}</a>` : highlight(w.display_name, ws)} <span>(${w.publication_year || '—'})</span></li>`).join('')}</ul>` : ''}
+    ${recent.length ? `<ul class="papers">${recent.map(w => `<li>${w.doi ? `<a href="${esc(w.doi)}" target="_blank" rel="noopener">${highlight(w.display_name, ws)}</a>` : highlight(w.display_name, ws)} <span>(${w.publication_year || '—'})</span>${w.open_access?.is_oa && w.open_access.oa_url ? ` <a class="free" href="${esc(w.open_access.oa_url)}" target="_blank" rel="noopener" title="Free to read (open access)">🔓 Free</a>` : ''}</li>`).join('')}</ul>` : ''}
     <div class="actions">
       <a class="btn btn-ghost" href="member.html?id=${encodeURIComponent(m.id)}">View profile</a>
       ${m.email ? `<a class="btn btn-primary" href="mailto:${esc(m.email)}?subject=${encodeURIComponent('Research supervision — ' + q)}">✉ Email</a>` : ''}

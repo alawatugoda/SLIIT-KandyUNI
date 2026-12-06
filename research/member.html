@@ -265,7 +265,8 @@ async function loadPublications() {
   document.getElementById('mainContent').innerHTML = '<div class="spinner"></div>';
   try {
     const works = await fetchAllWorks(member.openalex_id);
-    allWorks = works.sort((a,b) => (b.publication_year||0) - (a.publication_year||0));
+    await QUARTILES_READY;
+    allWorks = dedupeWorks(works).sort((a,b) => (b.publication_year||0) - (a.publication_year||0));
     jcWorks = allWorks.filter(w => ['journal','conference'].includes(classifyWork(w)));
     buildYearFilter();
     updateProfileStats();
@@ -341,6 +342,10 @@ function updateProfileStats() {
   if (dCount)  parts.push(`<span class="type-pill dissertation">${dCount} Thesis${dCount>1?'/Dissertations':''}</span>`);
   const bd = document.getElementById('statBreakdown');
   if (bd) bd.innerHTML = parts.join('');
+  const papers = allWorks.filter(w => classifyWork(w) !== 'other');
+  const free = papers.filter(w => freeUrl(w)).length;
+  document.getElementById('statQuality').innerHTML = [quartileSummaryHtml(allWorks),
+    papers.length ? `<span title="Papers with a free-to-read copy (open access)">🔓 Free to read: ${free} of ${papers.length} papers (${openAccessShare(papers)}%)</span>` : ''].filter(Boolean).join('');
   renderResearchTier();
 }
 
@@ -482,13 +487,15 @@ function pubCard(w) {
     <div class="pub-meta">
       <span class="pub-year">${year}</span>
       ${badge}
-      ${oa ? '<span class="pub-oa">Open Access</span>' : ''}
+      ${quartileBadgeHtml(w)}
+      ${oa && !freeUrl(w) ? '<span class="pub-oa">Open Access</span>' : ''}
     </div>
     ${venue ? `<div class="pub-venue">${esc(venue)}</div>` : ''}
     ${authors ? `<div class="pub-authors">${esc(authors)}</div>` : ''}
     <div class="pub-footer">
       <span></span>
       <div class="pub-links">
+        ${freeLinkHtml(w)}
         ${doi ? `<a class="pub-link" href="${esc(doi)}" target="_blank" rel="noopener">DOI ↗</a>` : ''}
         ${oaUrl && !doi ? `<a class="pub-link" href="${esc(oaUrl)}" target="_blank" rel="noopener">Link ↗</a>` : ''}
       </div>
@@ -557,7 +564,8 @@ function renderVenueTab(cat) {
     const id = `venue-${vi}`;
     const paperHtml = papers.map(w => {
       const doi = w.doi;
-      const link = doi ? ` <a href="${esc(doi)}" target="_blank" rel="noopener" style="font-size:.75rem;color:var(--accent)">DOI ↗</a>` : '';
+      const link = (doi ? ` <a href="${esc(doi)}" target="_blank" rel="noopener" style="font-size:.75rem;color:var(--accent)">DOI ↗</a>` : '')
+        + (freeUrl(w) ? ' ' + freeLinkHtml(w, 'free-link').replace('<a ', '<a style="font-size:.75rem" ') : '');
       const authors = (w.authorships||[]).slice(0,4).map(a=>a.author?.display_name).filter(Boolean).join(', ')
         + ((w.authorships||[]).length > 4 ? ' et al.' : '');
       return `<div class="venue-paper">
@@ -567,7 +575,7 @@ function renderVenueTab(cat) {
     }).join('');
     return `<div class="venue-section">
       <div class="venue-header" onclick="toggleVenue('${id}')">
-        <span class="venue-name">${esc(v)}</span>
+        <span class="venue-name">${esc(v)} ${quartileBadgeHtml(papers[0])}</span>
         <span class="venue-count">${papers.length} paper${papers.length>1?'s':''}</span>
         <span class="venue-toggle" id="${id}-toggle">▾</span>
       </div>
@@ -620,6 +628,7 @@ function renderProfile() {
         </div>
         <div class="pstat-lbl" id="statSource" style="margin-top:6px"></div>
         <div class="stat-breakdown-row" id="statBreakdown"></div>
+        <div class="paper-extras-row" id="statQuality"></div>
         <div id="tierBox"></div>
         <div class="ext-links">
           ${member.openalex_id ? `<a class="ext-link" href="https://openalex.org/authors/${member.openalex_id}" target="_blank">↗ OpenAlex</a>` : ''}

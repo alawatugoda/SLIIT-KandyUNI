@@ -401,13 +401,13 @@ async function loadLatestPublications() {
   const ids = Object.keys(byOa);
   if (!ids.length) { renderLatest(); return; }
   const today = new Date().toISOString().slice(0, 10);
-  const key = 'latest_' + today + '_' + ids.length;
+  const key = 'latest2_' + today + '_' + ids.length;
   let works = cacheGet(key);
   if (!works) {
     try {
       const url = 'https://api.openalex.org/works?filter=' + encodeURIComponent(`author.id:${ids.join('|')},to_publication_date:${today}`)
         + '&sort=publication_date:desc&per-page=40'
-        + '&select=id,display_name,publication_date,publication_year,type,type_crossref,primary_location,authorships,doi'
+        + '&select=id,display_name,publication_date,publication_year,type,type_crossref,primary_location,authorships,doi,open_access,cited_by_count'
         + '&api_key=' + OA_KEY;
       const r = await fetch(url);
       if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -419,8 +419,9 @@ async function loadLatestPublications() {
       return;
     }
   }
-  latestWorks = works
-    .filter(w => classifyWork(w) !== 'other' && w.display_name)
+  await QUARTILES_READY;
+  latestWorks = dedupeWorks(works
+    .filter(w => classifyWork(w) !== 'other' && w.display_name))
     .map(w => ({ ...w, _staff: staffOf(w) }))
     .filter(w => w._staff.length)
     .slice(0, LATEST_MAX);
@@ -441,7 +442,7 @@ function pubItemHtml(w, markNew = true) {
     <div class="latest-date">${d ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : (w.publication_year || '')}</div>
     <div class="latest-body">
       <a class="latest-title" href="${esc(href)}" target="_blank" rel="noopener">${esc(w.display_name)}</a>
-      <div class="latest-meta">${isNew ? '<span class="lp-new">NEW</span>' : ''}<span class="lp-badge ${cat}">${typeName[cat] || 'Other'}</span>${venue ? `<i>${esc(venue)}</i> ·` : ''} <span>${staff}</span></div>
+      <div class="latest-meta">${isNew ? '<span class="lp-new">NEW</span>' : ''}<span class="lp-badge ${cat}">${typeName[cat] || 'Other'}</span>${quartileBadgeHtml(w)} ${venue ? `<i>${esc(venue)}</i> ·` : ''} <span>${staff}</span>${freeUrl(w) ? ' · ' + freeLinkHtml(w, 'free-link') : ''}</div>
     </div></li>`;
 }
 // staff members among a work's authors

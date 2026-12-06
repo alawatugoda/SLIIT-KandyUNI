@@ -140,6 +140,8 @@ a{color:var(--accent);text-decoration:none;}a:hover{text-decoration:underline;}
       <div class="hstat"><div class="hstat-val" id="statJournal">—</div><div class="hstat-lbl">Journal Articles</div></div>
       <div class="hstat"><div class="hstat-val" id="statConf">—</div><div class="hstat-lbl">Conference Papers</div></div>
       <div class="hstat"><div class="hstat-val" id="statOther">—</div><div class="hstat-lbl">Books / Theses / Other</div></div>
+      <div class="hstat" id="statQ12Wrap" style="display:none"><div class="hstat-val" id="statQ12">—</div><div class="hstat-lbl" id="statQ12Lbl">Q1 / Q2 Journal Articles</div></div>
+      <div class="hstat"><div class="hstat-val" id="statOA">—</div><div class="hstat-lbl">Free to Read (Open Access)</div></div>
     </div>
     <button class="report-btn" id="reportBtn" onclick="openReportModal()" disabled>📄 Annual report</button>
   </div>
@@ -324,7 +326,7 @@ async function init() {
     document.getElementById('loadMsg').textContent = `Loading ${m.name}… (${i+1}/${withId.length})`;
     try {
       const works = await fetchMemberWorks(m.openalex_id);
-      memberWorks[m.openalex_id] = works; // all types
+      memberWorks[m.openalex_id] = dedupeWorks(works); // all types, one copy of each paper
     } catch(e) { memberWorks[m.openalex_id] = []; }
     if (i < withId.length - 1) await sleep(300);
   }
@@ -343,7 +345,9 @@ async function init() {
     });
   });
 
+  allWorks = dedupeWorks(allWorks);   // the same paper listed twice (preprint + published, …)
   allWorks.sort((a, b) => (b.publication_year || 0) - (a.publication_year || 0));
+  await QUARTILES_READY;
 
   buildYearFilter();
   buildMemberChips(withId);
@@ -379,6 +383,14 @@ function updateHeroStats() {
   document.getElementById('statJournal').textContent = jCount;
   document.getElementById('statConf').textContent = cCount;
   document.getElementById('statOther').textContent = otherCount;
+  document.getElementById('statOA').textContent = openAccessShare(allWorks) + '%';
+  if (QUARTILES) {
+    const q = quartileCounts(allWorks);
+    document.getElementById('statQ12').textContent = q.Q1 + q.Q2;
+    document.getElementById('statQ12Lbl').textContent = `Q1 / Q2 Journal Articles (SJR ${QUARTILES.sjr_year || ''})`;
+    document.getElementById('statQ12Wrap').title = `Q1 ${q.Q1} · Q2 ${q.Q2} · Q3 ${q.Q3} · Q4 ${q.Q4} · not ranked ${q.none}`;
+    document.getElementById('statQ12Wrap').style.display = '';
+  }
 }
 
 function setMember(id) {
@@ -462,13 +474,15 @@ function pubCard(w) {
     <div class="pub-meta">
       <span class="pub-year">${w.publication_year || '—'}</span>
       ${badge}
-      ${oa ? '<span class="pub-oa">Open Access</span>' : ''}
+      ${quartileBadgeHtml(w)}
+      ${oa && !freeUrl(w) ? '<span class="pub-oa">Open Access</span>' : ''}
     </div>
     ${venue ? `<div class="pub-venue">${esc(venue)}</div>` : ''}
     ${authors ? `<div class="pub-authors">${esc(authors)}</div>` : ''}
     <div class="pub-footer">
       <span></span>
       <div class="pub-links">
+        ${freeLinkHtml(w)}
         ${doi ? `<a class="pub-link" href="${esc(doi)}" target="_blank" rel="noopener">DOI ↗</a>` : ''}
         ${oaUrl && !doi ? `<a class="pub-link" href="${esc(oaUrl)}" target="_blank" rel="noopener">Link ↗</a>` : ''}
       </div>
@@ -517,13 +531,14 @@ function renderVenue(cat) {
     const id = `venue-${vi}`;
     const paperHtml = papers.map(w => {
       const doi = w.doi;
-      const link = doi ? ` <a href="${esc(doi)}" target="_blank" rel="noopener" style="font-size:.75rem;color:var(--accent)">DOI ↗</a>` : '';
+      const link = (doi ? ` <a href="${esc(doi)}" target="_blank" rel="noopener" style="font-size:.75rem;color:var(--accent)">DOI ↗</a>` : '')
+        + (freeUrl(w) ? ' ' + freeLinkHtml(w, 'free-link').replace('<a ', '<a style="font-size:.75rem" ') : '');
       const authors = (w.authorships||[]).slice(0,4).map(a=>a.author?.display_name).filter(Boolean).join(', ') + ((w.authorships||[]).length > 4 ? ' et al.' : '');
       return `<div class="venue-paper"><div class="venue-paper-title">${esc(w.display_name||'Untitled')}${link}</div><div class="venue-paper-meta">${w.publication_year||'—'} · ${esc(authors)}</div></div>`;
     }).join('');
     return `<div class="venue-section">
       <div class="venue-header" onclick="toggleVenue('${id}')">
-        <span class="venue-name">${esc(v)}</span>
+        <span class="venue-name">${esc(v)} ${quartileBadgeHtml(papers[0])}</span>
         <span class="venue-count">${papers.length} paper${papers.length>1?'s':''}</span>
         <span class="venue-toggle" id="${id}-t">▾</span>
       </div>
