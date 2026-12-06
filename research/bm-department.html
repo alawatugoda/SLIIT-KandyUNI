@@ -322,7 +322,7 @@ async function init() {
 
   // Per-paper citations: Google Scholar where the title matches, otherwise OpenAlex
   await loadScholarCitations();
-  scholarIdx = buildScholarIndex(withId.map(m => m.id));
+  scholarIdx = buildScholarIndex(withId.map(m => m.id), allWorks);
 
   buildYearFilter();
   buildMemberChips(withId);

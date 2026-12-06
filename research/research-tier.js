@@ -96,39 +96,148 @@ async function loadScholarCitations() {
 
 function normTitle(t) {
   return String(t || '').toLowerCase()
-    .replace(/<[^>]+>/g, ' ')                         // stray HTML tags
-    .normalize('NFKD').replace(/[̀-ͯ]/g, '') // accents
+    .replace(/<[^>]+>/g, ' ')                               // stray HTML tags
+    .normalize('NFKD').replace(/[̀-ͯ]/g, '')      // accents
     .replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
-// Lookup table for the given members' Google Scholar papers
-function buildScholarIndex(memberIds) {
-  const exact = new Map(), prefix = new Map();
-  const put = (map, k, v) => map.set(k, Math.max(map.get(k) ?? 0, v));
-  (memberIds || []).forEach(id => (SCHOLAR_CITES?.[id]?.articles || []).forEach(a => {
-    const k = normTitle(a.title);
-    if (!k) return;
-    put(exact, k, a.cites || 0);
-    if (k.length >= 50) put(prefix, k.slice(0, 50), a.cites || 0);
-  }));
-  return { exact, prefix, size: exact.size };
+// ── Title matching (Google Scholar ↔ OpenAlex) ────────────────────
+// 1. exact title (after normalising case, punctuation, accents, HTML)
+// 2. same first 50 characters (long titles with a cut/extended subtitle)
+// 3. similar title — only when ALL of these hold:
+//      • ≥ 90% of the meaningful words are shared (Dice), after
+//        British/American spelling and plural differences are evened out
+//      • the numbers in the titles are identical (Part 1 ≠ Part 2, 4G ≠ 5G)
+//      • the years differ by at most 1
+//      • both titles have at least 4 meaningful words
+// Every Google Scholar paper is used for one OpenAlex paper only, and
+// journal / conference versions are matched before preprints.
+const SIMILAR_MIN = 0.9;
+const STOPWORDS = new Set(('a an the of for and or in on to with by from at as is are be its their into via '
+  + 'using based toward towards through under over between within').split(' '));
+const ROMAN = /^(i|ii|iii|iv|v|vi|vii|viii|ix|x)$/;
+
+function titleTokens(t) {
+  return normTitle(t).split(' ').filter(w => w && !STOPWORDS.has(w)).map(w => {
+    if (/\d/.test(w) || ROMAN.test(w)) return w;            // keep numbers as they are
+    w = w.replace(/isation/g, 'ization').replace(/ise(d|s)?$/, 'ize$1').replace(/ising$/, 'izing')
+         .replace(/yse(d|s)?$/, 'yze$1').replace(/our$/, 'or').replace(/our(s|ed)$/, 'or$1');
+    if (w.length > 3 && w.endsWith('s') && !w.endsWith('ss')) w = w.slice(0, -1);   // plural → singular
+    return w;
+  });
+}
+const titleNumbers = toks => toks.filter(w => /\d/.test(w) || ROMAN.test(w)).sort().join(' ');
+function titleSimilarity(a, b) {
+  const A = new Set(a), B = new Set(b);
+  if (!A.size || !B.size) return 0;
+  let shared = 0; A.forEach(w => { if (B.has(w)) shared++; });
+  return 2 * shared / (A.size + B.size);
 }
 
-// { n, src: 'GS' | 'OA' } for one OpenAlex work
+// Lookup table for the given members' Google Scholar papers. Pass the
+// OpenAlex works too, to match them all at once (one-to-one).
+function buildScholarIndex(memberIds, works) {
+  const byKey = new Map();
+  (memberIds || []).forEach(id => (SCHOLAR_CITES?.[id]?.articles || []).forEach(a => {
+    const key = normTitle(a.title);
+    if (!key) return;
+    const prev = byKey.get(key);  // co-authors list the same paper: keep the higher count
+    if (!prev || (a.cites || 0) > prev.cites)
+      byKey.set(key, { key, title: a.title, year: a.year || null, cites: a.cites || 0, toks: titleTokens(a.title) });
+  }));
+  const idx = { articles: [...byKey.values()], size: byKey.size, byWork: null, used: new Set() };
+  if (works) matchWorks(works, idx);
+  return idx;
+}
+
+function matchWorks(works, idx) {
+  const res = new Map(), used = idx.used;
+  const order = { journal: 0, conference: 0, book: 1, chapter: 1, dissertation: 2, other: 2, preprint: 3 };
+  const rank = w => order[typeof classifyWork === 'function' ? classifyWork(w) : 'other'] ?? 2;
+  const list = (works || []).filter(w => w && w.id).slice().sort((a, b) => rank(a) - rank(b));
+  const titleOf = w => w.display_name || w.title || '';
+  const byKey = new Map(idx.articles.map(a => [a.key, a]));
+  const byPrefix = new Map();
+  idx.articles.forEach(a => { if (a.key.length >= 50 && !byPrefix.has(a.key.slice(0, 50))) byPrefix.set(a.key.slice(0, 50), a); });
+  const take = (w, a, how, score) => { res.set(w.id, { n: a.cites, src: 'GS', how, score, gsTitle: a.title, gsYear: a.year }); used.add(a.key); };
+
+  const yearOk = (w, a) => !a.year || !w.publication_year || Math.abs(a.year - w.publication_year) <= 1;
+  const exactPass = sameYearOnly => {           // exact title, then first 50 characters
+    for (const w of list) {
+      if (res.has(w.id)) continue;
+      const k = normTitle(titleOf(w));
+      const a = byKey.get(k) || (k.length >= 50 ? byPrefix.get(k.slice(0, 50)) : null);
+      if (a && !used.has(a.key) && (!sameYearOnly || yearOk(w, a))) take(w, a, 'exact', 1);
+    }
+  };
+  const similarPass = () => {                   // similar title (rules above)
+    const cands = [];
+    for (const w of list) {
+      if (res.has(w.id)) continue;
+      const toks = titleTokens(titleOf(w));
+      if (toks.length < 4) continue;
+      const nums = titleNumbers(toks);
+      for (const a of idx.articles) {
+        if (used.has(a.key) || a.toks.length < 4 || titleNumbers(a.toks) !== nums || !yearOk(w, a)) continue;
+        const score = titleSimilarity(toks, a.toks);
+        if (score >= SIMILAR_MIN) cands.push({ score, w, a });
+      }
+    }
+    cands.sort((x, y) => y.score - x.score);
+    for (const { score, w, a } of cands) if (!res.has(w.id) && !used.has(a.key)) take(w, a, 'similar', score);
+  };
+  exactPass(true);    // 1. same title, same year (±1)
+  similarPass();      // 2. similar title, same year (±1)
+  exactPass(false);   // 3. same title, any year (e.g. a conference paper republished later)
+  idx.byWork = res;
+  return res;
+}
+
+// { n, src: 'GS' | 'OA', how?, gsTitle? } for one OpenAlex work
 function citationsFor(w, idx) {
-  const k = normTitle(w.display_name || w.title);
-  if (idx && idx.size && k) {
-    if (idx.exact.has(k)) return { n: idx.exact.get(k), src: 'GS' };
-    // long titles: Google Scholar sometimes cuts or extends the subtitle
-    if (k.length >= 50 && idx.prefix.has(k.slice(0, 50))) return { n: idx.prefix.get(k.slice(0, 50)), src: 'GS' };
+  if (idx && idx.byWork) return idx.byWork.get(w.id) || { n: w.cited_by_count || 0, src: 'OA' };
+  if (idx && idx.size) {                        // index built without works: exact only
+    const a = idx.articles.find(x => x.key === normTitle(w.display_name || w.title));
+    if (a) return { n: a.cites, src: 'GS', how: 'exact', gsTitle: a.title };
   }
   return { n: w.cited_by_count || 0, src: 'OA' };
 }
 
+// Google Scholar papers that matched no OpenAlex paper
+function unmatchedScholar(idx) { return (idx?.articles || []).filter(a => !idx.used.has(a.key)); }
+
+// An unmatched OpenAlex paper whose title equals (or is very close to) an
+// already matched Google Scholar paper is just another version of it
+// (preprint, earlier conference copy) — not a paper missing from the profile.
+function isOtherVersion(w, idx) {
+  if (!idx) return false;
+  const k = normTitle(w.display_name || w.title), t = titleTokens(w.display_name || w.title);
+  return idx.articles.some(a => idx.used.has(a.key) &&
+    (a.key === k || (t.length >= 4 && titleSimilarity(t, a.toks) >= SIMILAR_MIN)));
+}
+
+// Breakdown of the citations of the listed papers, for the profile note:
+// { gs, gsPapers, oa, oaPapers, versions }  (null when there is no Google Scholar data)
+function citationBreakdown(works, idx) {
+  if (!idx || !idx.size || !idx.byWork) return null;
+  const out = { gs: 0, gsPapers: 0, oa: 0, oaPapers: 0, versions: 0 };
+  (works || []).forEach(w => {
+    const c = citationsFor(w, idx);
+    if (c.src === 'GS') { out.gs += c.n; out.gsPapers++; }
+    else if (isOtherVersion(w, idx)) out.versions++;
+    else { out.oa += c.n; out.oaPapers++; }
+  });
+  return out;
+}
+
 function citeSourceTag(c) {
-  return c.src === 'GS'
-    ? `<span class="cite-src" title="Citations from Google Scholar">Google Scholar</span>`
-    : `<span class="cite-src" title="No matching Google Scholar paper — citations from OpenAlex">OpenAlex</span>`;
+  const e = x => String(x ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  if (c.src !== 'GS')
+    return `<span class="cite-src" title="No matching Google Scholar paper — citations from OpenAlex">OpenAlex</span>`;
+  const tip = c.how === 'similar'
+    ? `Citations from Google Scholar — matched by similar title: “${e(c.gsTitle)}”`
+    : 'Citations from Google Scholar';
+  return `<span class="cite-src" title="${tip}">Google Scholar${c.how === 'similar' ? ' ≈' : ''}</span>`;
 }
 
 function tierBadge(t) {
