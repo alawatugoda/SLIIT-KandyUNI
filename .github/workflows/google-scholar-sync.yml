@@ -1,8 +1,8 @@
 name: Google Scholar sync
 
 # Monthly: copies Google Scholar citations / h-index / i10-index into
-# research/data/members.json, and each paper's citations into
-# research/data/scholar_citations.json, for every member with a scholar_id.
+# research/data/members.json for every member with a scholar_id
+# (one SerpApi search per member).
 # Needs the repository secret SERPAPI_KEY (Settings → Secrets and variables → Actions).
 
 on:
@@ -27,7 +27,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 240   # free SerpApi plan: one request every 75 s → ~2 h for 100 members
+    timeout-minutes: 180   # free SerpApi plan: one request every 75 s → ~2 h for 100 members
     steps:
       - uses: actions/checkout@v4
 
@@ -43,14 +43,14 @@ jobs:
 
       - name: Commit changes
         run: |
-          # status (not diff) so the new scholar_citations.json file is noticed too
-          if [ -z "$(git status --porcelain -- research/data/members.json research/data/scholar_citations.json research/data/scholar_meta.json)" ]; then
+          # status (not diff) so a newly created scholar_meta.json is noticed too
+          if [ -z "$(git status --porcelain -- research/data/members.json research/data/scholar_meta.json)" ]; then
             echo "No changes."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898296+github-actions[bot]@users.noreply.github.com"
-          git add research/data/members.json research/data/scholar_citations.json research/data/scholar_meta.json
+          git add research/data/members.json research/data/scholar_meta.json
           git commit -m "google scholar sync: $(date -u +%Y-%m-%d)"
           # the admin page may have saved members.json meanwhile
           git pull --rebase
