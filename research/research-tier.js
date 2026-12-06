@@ -234,7 +234,8 @@ function buildDeptReport(o) {
     const c = count((o.memberWorks[m.openalex_id] || []).filter(inYear));
     const t = profileTotals(m), tier = researchTier(m);
     const hasCites = m.openalex_id || m.google_scholar_citations != null;
-    return { name: m.name, title: m.title || '', ...c,
+    const mine = (o.memberWorks[m.openalex_id] || []).filter(inYear), qc = quartileCounts(mine, o.classify);
+    return { name: m.name, title: m.title || '', ...c, q1: qc.Q1, q2: qc.Q2,
       citations: hasCites ? t.citations : null, h: t.h, source: hasCites ? totalsSourceLabel(t) : '', tier: tier ? tier.name : '' };
   }).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
   const tiers = {};
@@ -243,7 +244,9 @@ function buildDeptReport(o) {
   return {
     deptName: o.deptName, yearLabel: all ? 'All years' : String(o.year), year: o.year,
     generated: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
-    totals: count(pubs), pubs: pubs.map(w => ({
+    totals: count(pubs), quartiles: QUARTILES ? quartileCounts(pubs, o.classify) : null, sjrYear: QUARTILES?.sjr_year || '',
+    openAccess: pubs.filter(w => freeUrl(w)).length,
+    pubs: pubs.map(w => ({ quartile: quartileOf(w, o.classify) || '', free: freeUrl(w),
       year: w.publication_year || '', type: ({ journal: 'Journal', conference: 'Conference', book: 'Book / chapter', other: 'Other' })[kind(w)],
       title: w.display_name || 'Untitled', venue: w.primary_location?.source?.display_name || '',
       staff: (w._staff || []).join(', '),
@@ -275,19 +278,22 @@ async function downloadReportExcel(r) {
     [`${r.deptName} — Research Publications`], ['Year', r.yearLabel], ['Generated', r.generated], [],
     ['Publications', t.total], ['Journal articles', t.journal], ['Conference papers', t.conference],
     ['Books & chapters', t.book], ['Other', t.other],
+    ['Free to read (open access)', `${r.openAccess} (${t.total ? Math.round(r.openAccess * 100 / t.total) : 0}%)`],
     ['Staff with publications', `${r.activeStaff} of ${r.staffCount}`], [],
+    ...(r.quartiles ? [[`Journal articles by quartile (SJR ${r.sjrYear})`, 'Papers'], ...['Q1', 'Q2', 'Q3', 'Q4'].map(q => [q, r.quartiles[q]]), ['Not ranked in SJR', r.quartiles.none], []] : []),
     ['Research tiers (current, UGC Circular 05/2018)', 'Staff'], ...r.tierRows, [],
     ['Papers: OpenAlex. Citations and h-index: Google Scholar where available, otherwise OpenAlex (current values).'],
   ];
-  const staff = [['Name', 'Title', 'Journal', 'Conference', 'Books & chapters', 'Other', 'Total', 'Citations (current)', 'h-index (current)', 'Source', 'Research tier'],
-    ...r.staff.map(s => [s.name, s.title, s.journal, s.conference, s.book, s.other, s.total, s.citations ?? '', s.h ?? '', s.source, s.tier])];
-  const pubs = [['Year', 'Type', 'Title', 'Venue', 'Staff', 'All authors', 'DOI'],
-    ...r.pubs.map(p => [p.year, p.type, p.title, p.venue, p.staff, p.authors, p.doi])];
+  const qcols = r.quartiles ? ['Q1 journals', 'Q2 journals'] : [];
+  const staff = [['Name', 'Title', 'Journal', ...qcols, 'Conference', 'Books & chapters', 'Other', 'Total', 'Citations (current)', 'h-index (current)', 'Source', 'Research tier'],
+    ...r.staff.map(s => [s.name, s.title, s.journal, ...(r.quartiles ? [s.q1, s.q2] : []), s.conference, s.book, s.other, s.total, s.citations ?? '', s.h ?? '', s.source, s.tier])];
+  const pubs = [['Year', 'Type', ...(r.quartiles ? [`Quartile (SJR ${r.sjrYear})`] : []), 'Title', 'Venue', 'Staff', 'All authors', 'DOI', 'Free to read'],
+    ...r.pubs.map(p => [p.year, p.type, ...(r.quartiles ? [p.quartile] : []), p.title, p.venue, p.staff, p.authors, p.doi, p.free])];
   const wb = XLSX.utils.book_new();
   const add = (rows, name, widths) => { const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = widths.map(w => ({ wch: w })); XLSX.utils.book_append_sheet(wb, ws, name); };
   add(summary, 'Summary', [48, 18]);
-  add(staff, 'Staff', [28, 22, 9, 11, 15, 7, 7, 17, 15, 26, 13]);
-  add(pubs, 'Publications', [6, 14, 70, 40, 30, 50, 34]);
+  add(staff, 'Staff', [28, 22, 9, ...qcols.map(() => 11), 11, 15, 7, 7, 17, 15, 26, 13]);
+  add(pubs, 'Publications', [6, 14, ...(r.quartiles ? [16] : []), 70, 40, 30, 50, 34, 40]);
   XLSX.writeFile(wb, reportFileName(r, 'xlsx'));
 }
 
@@ -322,14 +328,15 @@ tr{page-break-inside:avoid;} li{page-break-inside:avoid;}
   <div class="card"><b>${t.book + t.other}</b><span>Books, chapters &amp; other</span></div>
   <div class="card"><b>${r.activeStaff}/${r.staffCount}</b><span>Staff with publications</span></div>
 </div>
+<p class="sub" style="margin-top:10px">${r.quartiles ? `Journal articles by quartile (SJR ${e(r.sjrYear)}): <b>Q1</b> ${r.quartiles.Q1} · <b>Q2</b> ${r.quartiles.Q2} · <b>Q3</b> ${r.quartiles.Q3} · <b>Q4</b> ${r.quartiles.Q4} · not ranked ${r.quartiles.none}<br>` : ''}Free to read (open access): ${r.openAccess} of ${t.total} publications</p>
 <h2>Staff</h2>
-<table><tr><th>Name</th><th>Title</th><th class="n">Journal</th><th class="n">Conf.</th><th class="n">Other</th><th class="n">Total</th><th class="n">Citations*</th><th class="n">h-index*</th><th>Tier*</th></tr>
-${r.staff.map(s => `<tr><td>${e(s.name)}</td><td>${e(s.title)}</td><td class="n">${s.journal}</td><td class="n">${s.conference}</td><td class="n">${s.book + s.other}</td><td class="n"><b>${s.total}</b></td><td class="n">${s.citations ?? '—'}</td><td class="n">${s.h ?? '—'}</td><td>${e(s.tier || '—')}</td></tr>`).join('')}
+<table><tr><th>Name</th><th>Title</th><th class="n">Journal</th>${r.quartiles ? '<th class="n">Q1</th><th class="n">Q2</th>' : ''}<th class="n">Conf.</th><th class="n">Other</th><th class="n">Total</th><th class="n">Citations*</th><th class="n">h-index*</th><th>Tier*</th></tr>
+${r.staff.map(s => `<tr><td>${e(s.name)}</td><td>${e(s.title)}</td><td class="n">${s.journal}</td>${r.quartiles ? `<td class="n">${s.q1}</td><td class="n">${s.q2}</td>` : ''}<td class="n">${s.conference}</td><td class="n">${s.book + s.other}</td><td class="n"><b>${s.total}</b></td><td class="n">${s.citations ?? '—'}</td><td class="n">${s.h ?? '—'}</td><td>${e(s.tier || '—')}</td></tr>`).join('')}
 </table>
 <h3>Research tiers* (UGC Circular 05/2018)</h3>
 <table style="width:auto">${r.tierRows.map(([k, n]) => `<tr><td>${e(k)}</td><td class="n">${n}</td></tr>`).join('')}</table>
 <h2>Publications (${t.total})</h2>
-${groups.map(([k, list]) => `<h3>${e(k)} (${list.length})</h3><ol>${list.map(p => `<li>${e(p.title)}${p.venue ? `. <i>${e(p.venue)}</i>` : ''}${p.year ? `, ${p.year}` : ''}.
+${groups.map(([k, list]) => `<h3>${e(k)} (${list.length})</h3><ol>${list.map(p => `<li>${p.quartile ? `<b>[${p.quartile}]</b> ` : ''}${e(p.title)}${p.venue ? `. <i>${e(p.venue)}</i>` : ''}${p.year ? `, ${p.year}` : ''}.
   <div class="meta">${e(p.authors)}${p.doi ? ` · ${e(p.doi.replace('https://doi.org/', 'doi:'))}` : ''}</div></li>`).join('')}</ol>`).join('') || '<p class="sub">No publications for this year.</p>'}
 <div class="note">* Current values, not limited to ${e(r.yearLabel)}. Papers from OpenAlex; citations and h-index from Google Scholar where available, otherwise OpenAlex. Research tiers are indicative — the official tier is decided by the Research Management Committee appointed by the Senate.</div>
 <script>setTimeout(()=>print(),400);<\/script>
@@ -338,3 +345,100 @@ ${groups.map(([k, list]) => `<h3>${e(k)} (${list.length})</h3><ol>${list.map(p =
   if (!win) throw new Error('The browser blocked the report window — allow pop-ups for this site and try again');
   win.document.open(); win.document.write(html); win.document.close();
 }
+
+// ── Paper extras: duplicate versions, free-to-read links, journal quartiles ──
+
+// Same paper listed twice (a preprint and the published version, or two
+// records of one article): keep the best version once. Only titles of at
+// least 4 words / 20 letters are compared, so "Editorial" etc. never merge,
+// and a conference paper and a journal paper are never merged with each
+// other (an extended journal version counts as its own paper).
+const VERSION_RANK = { journal: 0, conference: 1, chapter: 2, book: 3, dissertation: 4, preprint: 5, other: 6 };
+const SECONDARY_VERSION = new Set(['preprint', 'dissertation', 'other']);
+function normTitle(t) {
+  return String(t || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
+    .replace(/<[^>]+>/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function sameVersionGroup(a, b, classify) {
+  const ca = classify(a), cb = classify(b);
+  if (ca === cb) return Math.abs((a.publication_year || 0) - (b.publication_year || 0)) <= 1;
+  return SECONDARY_VERSION.has(ca) || SECONDARY_VERSION.has(cb);
+}
+function dedupeWorks(works, classify = classifyWork) {
+  const out = [], byKey = new Map();
+  for (const w of works) {
+    const key = normTitle(w.display_name);
+    if (key.length < 20 || key.split(' ').length < 4) { out.push(w); continue; }
+    const group = byKey.get(key) || [];
+    const i = group.findIndex(k => sameVersionGroup(out[k], w, classify));
+    if (i < 0) { group.push(out.length); byKey.set(key, group); out.push(w); continue; }
+    const prev = out[group[i]];
+    const better = (VERSION_RANK[classify(w)] - VERSION_RANK[classify(prev)])
+      || ((prev.cited_by_count || 0) - (w.cited_by_count || 0)) || (!prev.doi && w.doi ? -1 : 0);
+    const [keep, drop] = better < 0 ? [w, prev] : [prev, w];
+    if (drop._staff) keep._staff = [...new Set([...(keep._staff || []), ...drop._staff])];
+    if (!keep._member && drop._member) keep._member = drop._member;
+    if (!freeUrl(keep) && freeUrl(drop)) keep._freeUrl = freeUrl(drop);   // e.g. the free preprint of a paywalled article
+    keep._versions = (keep._versions || 1) + (drop._versions || 1);
+    out[group[i]] = keep;
+  }
+  return out;
+}
+
+// Free-to-read copy (open access) from OpenAlex
+function freeUrl(w) {
+  return w._freeUrl || (w.open_access?.is_oa && w.open_access.oa_url) || '';
+}
+function freeLinkHtml(w, cls = 'pub-link free-link') {
+  const u = freeUrl(w);
+  if (!u) return '';
+  const pdf = /\.pdf($|[?#])/i.test(u);
+  return `<a class="${cls}" href="${String(u).replace(/"/g, '&quot;')}" target="_blank" rel="noopener" title="Free to read (open access)">🔓 ${pdf ? 'Free PDF' : 'Free to read'}</a>`;
+}
+function openAccessShare(works) {
+  return works.length ? Math.round(works.filter(w => freeUrl(w)).length * 100 / works.length) : 0;
+}
+
+// Journal quartiles (SCImago SJR best quartile), from data/journal_quartiles.json
+// which the OpenAlex sync builds from the SJR file in research/data.
+let QUARTILES = null;
+const QUARTILES_READY = fetch('data/journal_quartiles.json?_=' + Math.floor(Date.now() / 3600000))
+  .then(r => r.ok ? r.json() : null).catch(() => null)
+  .then(d => (QUARTILES = d && d.sources ? d : null));
+function quartileOf(w, classify = classifyWork) {
+  if (!QUARTILES || classify(w) !== 'journal') return null;
+  const id = String(w.primary_location?.source?.id || '').replace(/^.*\//, '');
+  const q = QUARTILES.sources[id]?.q;
+  return /^Q[1-4]$/.test(q || '') ? q : null;
+}
+function quartileBadgeHtml(w, classify = classifyWork) {
+  const q = quartileOf(w, classify);
+  return q ? `<span class="q-badge q-${q.toLowerCase()}" title="SJR ${QUARTILES.sjr_year || ''} best quartile of this journal">${q}</span>` : '';
+}
+// { Q1, Q2, Q3, Q4, none } for the journal papers in a list
+function quartileCounts(works, classify = classifyWork) {
+  const c = { Q1: 0, Q2: 0, Q3: 0, Q4: 0, none: 0 };
+  works.forEach(w => { if (classify(w) === 'journal') c[quartileOf(w, classify) || 'none']++; });
+  return c;
+}
+function quartileSummaryHtml(works, classify = classifyWork) {
+  if (!QUARTILES) return '';
+  const c = quartileCounts(works, classify);
+  if (!(c.Q1 + c.Q2 + c.Q3 + c.Q4 + c.none)) return '';
+  return `<span class="q-summary" title="Journal articles by the SJR ${QUARTILES.sjr_year || ''} best quartile of their journal">Journal quality (SJR ${QUARTILES.sjr_year || ''}):
+    ${['Q1', 'Q2', 'Q3', 'Q4'].map(q => `<span class="q-badge q-${q.toLowerCase()}">${q}</span> ${c[q]}`).join(' · ')} · not ranked ${c.none}</span>`;
+}
+
+(function injectPaperExtraStyles() {
+  if (document.getElementById('paper-extra-styles')) return;
+  const s = document.createElement('style'); s.id = 'paper-extra-styles';
+  s.textContent = `
+.q-badge{display:inline-block;font-size:.68rem;font-weight:700;line-height:1;padding:3px 6px;border-radius:5px;border:1px solid currentColor;color:var(--fg-muted,#6b6762);vertical-align:middle;letter-spacing:.02em;}
+.q-badge.q-q1{color:#1757ac;} .q-badge.q-q2{color:#2370cd;}
+@media(prefers-color-scheme:dark){.q-badge.q-q1{color:#9dc8f7;} .q-badge.q-q2{color:#6aabf1;}}
+.free-link{color:#1a7f4b !important;font-weight:600;}
+@media(prefers-color-scheme:dark){.free-link{color:#5fd19a !important;}}
+.q-summary{font-size:.78rem;color:var(--fg-muted,#6b6762);display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;}
+.paper-extras-row{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:.78rem;color:var(--fg-muted,#6b6762);}`;
+  (document.head || document.documentElement).appendChild(s);
+})();
