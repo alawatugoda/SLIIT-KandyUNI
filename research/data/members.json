@@ -310,11 +310,21 @@
     "google_scholar_i10_index": 0,
     "research_field": "applied",
     "research_areas": [
-      "Ecology"
+      "Computer Science Applications",
+      "Computer Networks and Communications",
+      "IoT"
     ],
     "research_topics": [
       "Wildlife Ecology and Conservation",
       "Innovation and Knowledge Management"
+    ],
+    "research_areas_manual": [
+      "Computer Science Applications",
+      "Computer Networks and Communications",
+      "IoT"
+    ],
+    "research_areas_auto": [
+      "Ecology"
     ]
   },
   {
