@@ -161,7 +161,6 @@ a{color:var(--accent);text-decoration:none;}a:hover{text-decoration:underline;}
 <div class="content-wrap">
   <div id="loadingArea"><div class="spinner"></div><p id="loadMsg" style="text-align:center;color:var(--fg-muted);font-size:.88rem;margin-top:-32px"></p></div>
   <div id="mainArea" style="display:none">
-    <div id="yearChart"></div>
     <!-- Member chips -->
     <div class="member-chips" id="memberChips"></div>
     <!-- Filter bar -->
@@ -354,7 +353,6 @@ async function init() {
 
   document.getElementById('loadingArea').style.display = 'none';
   document.getElementById('mainArea').style.display = '';
-  renderYearChart(document.getElementById('yearChart'), allWorks, classifyWork);   // after it is visible
 }
 
 function buildYearFilter() {
@@ -490,7 +488,7 @@ function renderByYear() {
   const byYear = {};
   filteredWorks.forEach(w => { const y = w.publication_year || 'Unknown'; if (!byYear[y]) byYear[y] = []; byYear[y].push(w); });
   const years = Object.keys(byYear).sort((a,b) => b - a);
-  el.innerHTML = years.map(y => {
+  el.innerHTML = '<div id="yearChart"></div>' + years.map(y => {
     const pubs = byYear[y];
     const jc = pubs.filter(w => classifyWork(w) === 'journal').length;
     const cc = pubs.filter(w => classifyWork(w) === 'conference').length;
@@ -504,6 +502,7 @@ function renderByYear() {
       <div class="pub-list">${pubs.map(pubCard).join('')}</div>
     </div>`;
   }).join('');
+  renderYearChart(document.getElementById('yearChart'), filteredWorks, classifyWork);
 }
 
 function renderVenue(cat) {

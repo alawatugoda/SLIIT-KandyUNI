@@ -71,6 +71,24 @@ a{color:inherit;text-decoration:none;}
 .member-footer{margin-top:4px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
 .view-btn{font-size:.8rem;color:var(--accent);font-weight:600;}
 .sync-badge{font-size:.72rem;color:var(--fg-muted);}
+/* Search: staff expertise + publications */
+.finder{margin-bottom:18px;}
+.finder-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;font-size:.95rem;color:var(--fg);outline:none;font-family:inherit;}
+.finder-input:focus{border-color:var(--accent);}
+.finder-input::placeholder{color:var(--fg-muted);}
+.finder-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 20px;margin-top:10px;}
+.finder-box h3{font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:8px;}
+.finder-empty{font-size:.85rem;color:var(--fg-muted);}
+.people{display:flex;flex-wrap:wrap;gap:8px;}
+.person{display:flex;flex-direction:column;gap:2px;border:1px solid var(--border);border-radius:10px;padding:8px 12px;min-width:200px;flex:1 1 220px;max-width:340px;}
+.person:hover{border-color:var(--accent);}
+.person b{font-size:.88rem;}
+.person span{font-size:.74rem;color:var(--fg-muted);}
+.person mark{background:var(--accent-soft);color:var(--accent);border-radius:3px;padding:0 2px;}
+.area-tags{display:flex;flex-wrap:wrap;gap:4px;}
+.area-tag{font-size:.7rem;padding:2px 8px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--fg-muted);cursor:pointer;font-family:inherit;}
+.area-tag:hover{border-color:var(--accent);color:var(--accent);}
+
 /* Latest publications */
 .latest{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin-bottom:24px;}
 .latest-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px;}
@@ -125,6 +143,7 @@ a.latest-title:hover{color:var(--accent);}
       <a class="nav-link" href="../index.html">← Portal</a>
       <a class="nav-link" href="department.html">Computing</a>
       <a class="nav-link" href="bm-department.html">Business Mgt</a>
+      <a class="nav-link" href="collaborations.html">Collaborations</a>
       <a class="nav-link admin-link" href="admin.html">Admin</a>
     </nav>
   </div>
@@ -141,6 +160,7 @@ a.latest-title:hover{color:var(--accent);}
 <div class="tab-wrap">
   <div class="tab-inner">
     <div class="tab active" id="tab-staff" onclick="switchTab('staff')">By Staff</div>
+    <div class="tab" id="tab-latest" onclick="switchTab('latest')">Latest Publications</div>
   </div>
 </div>
 
@@ -148,10 +168,14 @@ a.latest-title:hover{color:var(--accent);}
   <div class="stats-bar" id="statsBar"></div>
   <div id="syncBar" style="font-size:.78rem;color:var(--fg-muted);margin-bottom:12px;margin-top:-8px"></div>
 
-  <!-- Staff tab controls -->
-  <section class="latest" id="latestPubs" style="display:none"></section>
-
+  <!-- Tab: By Staff -->
   <div id="staffControls">
+    <section class="finder">
+      <input type="search" id="finderInput" class="finder-input" autocomplete="off"
+        placeholder="Search staff by research area, or publications by keyword — e.g. machine learning">
+      <div id="finderResults"></div>
+    </section>
+
     <div class="search-row">
       <select class="filter-select" id="deptFilter" onchange="filterMembers()" style="min-width:220px;font-size:.9rem;padding:10px 16px;">
         <option value="">All Departments</option>
@@ -169,6 +193,11 @@ a.latest-title:hover{color:var(--accent);}
     <div class="grid" id="memberGrid"></div>
   </div>
 
+  <!-- Tab: Latest Publications -->
+  <div id="latestTab" style="display:none">
+    <section class="latest" id="latestPubs"><div class="latest-head"><h2>Latest publications</h2></div><p style="color:var(--fg-muted);font-size:.85rem"><span class="spinner-inline"></span> Loading…</p></section>
+  </div>
+
 </div>
 
 <script src="circular916.js"></script>
@@ -177,6 +206,7 @@ a.latest-title:hover{color:var(--accent);}
 const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
 let members = [];
+let currentTab = 'staff';
 const tiers = {}; // member.id → researchTier() result (null = unavailable)
 
 // Tier straight from members.json (h_index / google_scholar_h_index).
@@ -306,6 +336,8 @@ function memberStats(m) {
   const breakdown = pills.length ? pills.join('') : `<span style="color:var(--fg-muted);font-size:.78rem">${m.works_count ?? 0} papers</span>`;
   return `
     <div class="member-tier" id="tier-${m.id}">${tierHtml(m)}</div>
+    ${(m.research_areas || []).length ? `<div class="area-tags">${m.research_areas.slice(0, 3).map(a =>
+      `<button class="area-tag" onclick="event.stopPropagation();searchFor(this.dataset.q)" data-q="${esc(a)}" title="Find staff and papers in ${esc(a)}">${esc(a)}</button>`).join('')}</div>` : ''}
     <div class="stat-breakdown">${breakdown}</div>
     <div class="member-stats-row">
       <div class="stat"><strong>${tot.citations.toLocaleString()}</strong> citations</div>
@@ -339,7 +371,10 @@ function renderGrid(list) {
 function switchTab(tab) {
   currentTab = tab;
   document.getElementById('tab-staff').classList.toggle('active', tab === 'staff');
+  document.getElementById('tab-latest').classList.toggle('active', tab === 'latest');
   document.getElementById('staffControls').style.display = tab === 'staff' ? '' : 'none';
+  document.getElementById('latestTab').style.display = tab === 'latest' ? '' : 'none';
+  history.replaceState(null, '', tab === 'latest' ? '#latest' : location.pathname + location.search);
 }
 
 
@@ -367,14 +402,14 @@ async function loadSyncMeta() {
 // ── Latest publications ───────────────────────────────────────────
 // One OpenAlex request for all staff, newest first (cached for a day).
 const OA_KEY = 'w0kxNmNub5piF2PcfVwHpd';
-const LATEST_SHOW = 6, LATEST_MAX = 15, NEW_DAYS = 45;
+const LATEST_SHOW = 10, LATEST_MAX = 25, NEW_DAYS = 45;
 let latestWorks = [], latestExpanded = false;
 
 async function loadLatestPublications() {
   const byOa = {};
   members.forEach(m => { if (m.openalex_id) byOa[m.openalex_id.toUpperCase()] = m; });
   const ids = Object.keys(byOa);
-  if (!ids.length) return;
+  if (!ids.length) { renderLatest(); return; }
   const today = new Date().toISOString().slice(0, 10);
   const key = 'latest_' + today + '_' + ids.length;
   let works = cacheGet(key);
@@ -388,45 +423,126 @@ async function loadLatestPublications() {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       works = (await r.json()).results || [];
       cacheSet(key, works);
-    } catch (e) { console.warn('latest publications:', e); return; }   // section simply stays hidden
+    } catch (e) {
+      console.warn('latest publications:', e);
+      document.getElementById('latestPubs').innerHTML = '<div class="latest-head"><h2>Latest publications</h2></div><p style="color:var(--fg-muted);font-size:.85rem">Could not load the latest publications right now — please refresh later.</p>';
+      return;
+    }
   }
   latestWorks = works
     .filter(w => classifyWork(w) !== 'other' && w.display_name)
-    .map(w => ({ ...w, _staff: (w.authorships || [])
-      .map(a => byOa[String(a.author?.id || '').replace(/^.*\//, '').toUpperCase()]).filter(Boolean) }))
+    .map(w => ({ ...w, _staff: staffOf(w) }))
     .filter(w => w._staff.length)
     .slice(0, LATEST_MAX);
   renderLatest();
 }
 
-function renderLatest() {
-  const box = document.getElementById('latestPubs');
-  if (!latestWorks.length) { box.style.display = 'none'; return; }
-  const now = Date.now();
-  const list = latestExpanded ? latestWorks : latestWorks.slice(0, LATEST_SHOW);
+// One publication row (used by Latest publications and search results)
+function pubItemHtml(w, markNew = true) {
   const typeName = { journal: 'Journal', conference: 'Conference', book: 'Book', chapter: 'Chapter', preprint: 'Preprint', dissertation: 'Thesis' };
-  box.innerHTML = `
-    <div class="latest-head"><h2>Latest publications</h2><span>from OpenAlex</span></div>
-    <ul class="latest-list">${list.map(w => {
-      const d = w.publication_date ? new Date(w.publication_date + 'T00:00:00') : null;
-      const isNew = d && (now - d) / 86400000 <= NEW_DAYS;
-      const cat = classifyWork(w);
-      const href = w.doi || w.primary_location?.landing_page_url || w.id;
-      const venue = w.primary_location?.source?.display_name;
-      const staff = [...new Map(w._staff.map(m => [m.id, m])).values()]
-        .map(m => `<a href="member.html?id=${encodeURIComponent(m.id)}">${esc(m.name)}</a>`).join(', ');
-      return `<li class="latest-item">
-        <div class="latest-date">${d ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : (w.publication_year || '')}</div>
-        <div class="latest-body">
-          <a class="latest-title" href="${esc(href)}" target="_blank" rel="noopener">${esc(w.display_name)}</a>
-          <div class="latest-meta">${isNew ? '<span class="lp-new">NEW</span>' : ''}<span class="lp-badge ${cat}">${typeName[cat] || 'Other'}</span>${venue ? `<i>${esc(venue)}</i> ·` : ''} ${staff}</div>
-        </div></li>`;
-    }).join('')}</ul>
-    ${latestWorks.length > LATEST_SHOW ? `<button class="latest-more" onclick="latestExpanded=!latestExpanded;renderLatest()">${latestExpanded ? 'Show fewer' : `Show ${latestWorks.length - LATEST_SHOW} more`}</button>` : ''}`;
-  box.style.display = '';
+  const d = w.publication_date ? new Date(w.publication_date + 'T00:00:00') : null;
+  const isNew = markNew && d && (Date.now() - d) / 86400000 <= NEW_DAYS;
+  const cat = classifyWork(w);
+  const href = w.doi || w.primary_location?.landing_page_url || w.id;
+  const venue = w.primary_location?.source?.display_name;
+  const staff = [...new Map(w._staff.map(m => [m.id, m])).values()]
+    .map(m => `<a href="member.html?id=${encodeURIComponent(m.id)}">${esc(m.name)}</a>`).join(', ');
+  return `<li class="latest-item">
+    <div class="latest-date">${d ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : (w.publication_year || '')}</div>
+    <div class="latest-body">
+      <a class="latest-title" href="${esc(href)}" target="_blank" rel="noopener">${esc(w.display_name)}</a>
+      <div class="latest-meta">${isNew ? '<span class="lp-new">NEW</span>' : ''}<span class="lp-badge ${cat}">${typeName[cat] || 'Other'}</span>${venue ? `<i>${esc(venue)}</i> ·` : ''} <span>${staff}</span></div>
+    </div></li>`;
+}
+// staff members among a work's authors
+function staffOf(w) {
+  const byOa = staffByOa();
+  return (w.authorships || []).map(a => byOa[String(a.author?.id || '').replace(/^.*\//, '').toUpperCase()]).filter(Boolean);
+}
+function staffByOa() {
+  const byOa = {};
+  members.forEach(m => { if (m.openalex_id) byOa[m.openalex_id.toUpperCase()] = m; });
+  return byOa;
 }
 
-loadMembers();
+function renderLatest() {
+  const box = document.getElementById('latestPubs');
+  if (!latestWorks.length) { box.innerHTML = '<div class="latest-head"><h2>Latest publications</h2></div><p style="color:var(--fg-muted);font-size:.85rem">No recent publications found.</p>'; return; }
+  const list = latestExpanded ? latestWorks : latestWorks.slice(0, LATEST_SHOW);
+  box.innerHTML = `
+    <div class="latest-head"><h2>Latest publications</h2><span>from OpenAlex</span></div>
+    <ul class="latest-list">${list.map(w => pubItemHtml(w)).join('')}</ul>
+    ${latestWorks.length > LATEST_SHOW ? `<button class="latest-more" onclick="latestExpanded=!latestExpanded;renderLatest()">${latestExpanded ? 'Show fewer' : `Show ${latestWorks.length - LATEST_SHOW} more`}</button>` : ''}`;
+}
+
+// ── Search: staff by research area / topic / name, and publications ──
+let finderActive = false, finderTimer = null, finderAbort = null;
+const hl = (text, q) => esc(text).replace(new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>');
+
+function searchFor(q) {
+  if (currentTab !== 'staff') switchTab('staff');
+  const inp = document.getElementById('finderInput');
+  inp.value = q; inp.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  runFinder();
+}
+document.addEventListener('input', e => {
+  if (e.target.id !== 'finderInput') return;
+  clearTimeout(finderTimer); finderTimer = setTimeout(runFinder, 350);
+});
+
+async function runFinder() {
+  const q = document.getElementById('finderInput').value.trim();
+  const out = document.getElementById('finderResults');
+  finderActive = q.length >= 2;
+  if (!finderActive) { out.innerHTML = ''; return; }
+  const ql = q.toLowerCase();
+
+  // 1. staff: research areas, topics or name (instant, from members.json)
+  const people = members.map(m => {
+    const hits = [...(m.research_areas || []), ...(m.research_topics || [])].filter(t => t.toLowerCase().includes(ql));
+    const nameHit = (m.name || '').toLowerCase().includes(ql);
+    return { m, hits: [...new Set(hits)], score: hits.length * 2 + (nameHit ? 3 : 0) };
+  }).filter(p => p.score).sort((a, b) => b.score - a.score || (b.m.works_count || 0) - (a.m.works_count || 0)).slice(0, 9);
+  const peopleHtml = people.length ? `<div class="people">${people.map(({ m, hits }) => `
+      <a class="person" href="member.html?id=${encodeURIComponent(m.id)}">
+        <b>${hl(m.name, q)}</b>
+        <span>${esc([m.title, m.department].filter(Boolean).join(' · '))}</span>
+        ${hits.length ? `<span>${hits.slice(0, 3).map(h => hl(h, q)).join(' · ')}</span>` : ''}
+      </a>`).join('')}</div>`
+    : `<div class="finder-empty">No staff with a matching research area.</div>`;
+  out.innerHTML = `<div class="finder-box"><h3>Staff</h3>${peopleHtml}</div>
+    <div class="finder-box"><h3>Publications</h3><div id="finderPubs" class="finder-empty"><span class="spinner-inline"></span> Searching…</div></div>`;
+
+  // 2. publications by staff: one OpenAlex search request
+  const ids = Object.keys(staffByOa());
+  if (finderAbort) finderAbort.abort();
+  finderAbort = new AbortController();
+  try {
+    const url = 'https://api.openalex.org/works?search=' + encodeURIComponent(q)
+      + '&filter=' + encodeURIComponent('author.id:' + ids.join('|'))
+      + '&per-page=25&select=id,display_name,publication_date,publication_year,type,type_crossref,primary_location,authorships,doi'
+      + '&api_key=' + OA_KEY;
+    const r = await fetch(url, { signal: finderAbort.signal });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const works = ((await r.json()).results || []).filter(w => w.display_name && classifyWork(w) !== 'other')
+      .map(w => ({ ...w, _staff: staffOf(w) })).filter(w => w._staff.length);
+    if (document.getElementById('finderInput').value.trim() !== q) return;   // a newer search is running
+    document.getElementById('finderPubs').outerHTML = works.length
+      ? `<ul class="latest-list">${works.map(w => pubItemHtml(w, false)).join('')}</ul>`
+      : `<div class="finder-empty">No publications found for “${esc(q)}”.</div>`;
+  } catch (e) {
+    if (e.name === 'AbortError') return;
+    const el = document.getElementById('finderPubs');
+    if (el) el.textContent = 'Publication search is not available right now — please try again.';
+  }
+}
+
+if (location.hash === '#latest') switchTab('latest');
+window.addEventListener('hashchange', () => switchTab(location.hash === '#latest' ? 'latest' : 'staff'));
+loadMembers().then(() => {
+  const q = new URLSearchParams(location.search).get('q');
+  if (q) { switchTab('staff'); searchFor(q); }
+});
 loadSyncMeta();
 </script>
 </body>

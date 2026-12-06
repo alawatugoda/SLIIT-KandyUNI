@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Collaborations — SLIIT KandyUni Research</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f8f7f5;--surface:#fff;--border:#e2e0db;--fg:#1a1917;--fg-muted:#6b6762;--accent:#2563eb;--accent-soft:#dbeafe;--tag-bg:#f1f0ee;--bar:#257de0;--grid:#ecebe8;}
+@media(prefers-color-scheme:dark){:root{--bg:#111110;--surface:#1c1b19;--border:#2e2d2a;--fg:#f0ede8;--fg-muted:#888480;--accent:#60a5fa;--accent-soft:#1e3a5f;--tag-bg:#252420;--bar:#338ced;--grid:#2e2d2a;}}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-serif;font-size:15px;line-height:1.6;}
+a{color:var(--accent);text-decoration:none;} a:hover{text-decoration:underline;}
+
+.site-header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;}
+.header-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px;height:56px;}
+.back-link{font-size:.85rem;color:var(--fg-muted);padding:6px 10px;border-radius:6px;}
+.back-link:hover{background:var(--tag-bg);color:var(--fg);text-decoration:none;}
+.site-name{font-size:.9rem;color:var(--fg-muted);}
+
+.hero{background:var(--surface);border-bottom:1px solid var(--border);padding:32px 24px;}
+.hero-inner{max-width:1100px;margin:0 auto;}
+.hero h1{font-size:1.6rem;font-weight:700;}
+.hero p{color:var(--fg-muted);margin-top:4px;font-size:.9rem;}
+.hero-stats{display:flex;gap:28px;margin-top:16px;flex-wrap:wrap;}
+.hstat{display:flex;flex-direction:column;}
+.hstat-val{font-size:1.5rem;font-weight:700;line-height:1.1;}
+.hstat-lbl{font-size:.75rem;color:var(--fg-muted);}
+
+.content{max-width:1100px;margin:0 auto;padding:24px 24px 64px;display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 20px;}
+.card.wide{grid-column:1/-1;}
+.card h2{font-size:1rem;font-weight:700;}
+.card .sub{font-size:.78rem;color:var(--fg-muted);margin:2px 0 12px;}
+
+/* countries: one series → one colour, value at the bar end */
+.bars{list-style:none;}
+.bars li{display:grid;grid-template-columns:minmax(120px,38%) 1fr;align-items:center;gap:10px;padding:4px 0;font-size:.84rem;}
+.bars .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bars .local{font-size:.72rem;color:var(--fg-muted);}
+.bar-track{display:flex;align-items:center;gap:8px;}
+.bar{height:12px;border-radius:0 4px 4px 0;background:var(--bar);min-width:3px;}
+.bar-val{font-size:.78rem;color:var(--fg-muted);font-variant-numeric:tabular-nums;}
+
+table{width:100%;border-collapse:collapse;font-size:.84rem;}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--grid);vertical-align:top;}
+th{font-size:.74rem;color:var(--fg-muted);font-weight:600;}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;}
+tr:last-child td{border-bottom:none;}
+
+.pairs{list-style:none;}
+.pairs li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--grid);font-size:.86rem;}
+.pairs li:last-child{border-bottom:none;}
+.pairs span{color:var(--fg-muted);font-size:.78rem;white-space:nowrap;}
+.more{margin-top:8px;background:none;border:none;color:var(--accent);font-weight:600;font-size:.82rem;cursor:pointer;padding:4px 0;font-family:inherit;}
+.note{grid-column:1/-1;font-size:.76rem;color:var(--fg-muted);}
+.empty{grid-column:1/-1;text-align:center;padding:48px 16px;color:var(--fg-muted);}
+@media(max-width:800px){.content{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="back-link" href="index.html">← All Staff</a>
+    <span class="site-name">SLIIT KandyUni Research</span>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <h1>Research Collaborations</h1>
+    <p>Who our staff publish with — inside SLIIT KandyUni and at other institutions, from OpenAlex.</p>
+    <div class="hero-stats" id="stats"></div>
+  </div>
+</div>
+
+<div class="content" id="content"><div class="empty">Loading…</div></div>
+
+<script>
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const flag = cc => cc && /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map(c => 127397 + c.charCodeAt(0))) : '';
+let regionNames = null;
+try { regionNames = new Intl.DisplayNames(['en'], { type: 'region' }); } catch {}
+const country = cc => { try { return regionNames?.of(cc) || cc || '—'; } catch { return cc || '—'; } };
+const pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const show = { countries: 12, inst: 12, pairs: 12 };
+let C = null, byId = {};
+
+async function init() {
+  try {
+    const [m, c] = await Promise.all([
+      fetch('data/members.json?_=' + Date.now()).then(r => r.json()),
+      fetch('data/collaborations.json?_=' + Date.now()).then(r => r.ok ? r.json() : null),
+    ]);
+    byId = Object.fromEntries(m.map(x => [x.id, x])); C = c;
+  } catch { C = null; }
+  if (!C || !C.works) {
+    document.getElementById('content').innerHTML = '<div class="empty">Collaboration data appears after the next daily OpenAlex sync (2:00 AM).</div>';
+    return;
+  }
+  const abroad = C.countries.filter(c => c.code !== 'LK').length;
+  document.getElementById('stats').innerHTML = [
+    [C.works, 'Papers'],
+    [`${pct(C.works_external, C.works)}%`, 'With co-authors from other institutions'],
+    [`${pct(C.works_international, C.works)}%`, 'With international co-authors'],
+    [C.institutions_count ?? C.institutions.length, 'Partner institutions'],
+    [abroad, abroad === 1 ? 'Country abroad' : 'Countries abroad'],
+  ].map(([v, l]) => `<div class="hstat"><div class="hstat-val">${v}</div><div class="hstat-lbl">${l}</div></div>`).join('');
+  render();
+}
+
+function render() {
+  const max = Math.max(1, ...C.countries.map(c => c.works));
+  const countries = C.countries.slice(0, show.countries);
+  const inst = C.institutions.slice(0, show.inst);
+  const pairs = C.internal.filter(p => byId[p.a] && byId[p.b]);
+  const moreBtn = (key, total, step) => total > show[key]
+    ? `<button class="more" onclick="show.${key}=${total};render()">Show all ${total}</button>`
+    : (show[key] > step && total > step ? `<button class="more" onclick="show.${key}=${step};render()">Show fewer</button>` : '');
+  const staffLink = id => `<a href="member.html?id=${encodeURIComponent(id)}">${esc(byId[id].name)}</a>`;
+
+  document.getElementById('content').innerHTML = `
+    <section class="card">
+      <h2>Countries</h2>
+      <div class="sub">Papers with co-authors from each country</div>
+      ${countries.length ? `<ul class="bars">${countries.map(c => `
+        <li title="${esc(country(c.code))}: ${plural(c.works, 'paper')}">
+          <div class="name">${flag(c.code)} ${esc(country(c.code))}${c.code === 'LK' ? ' <span class="local">(local)</span>' : ''}</div>
+          <div class="bar-track"><div class="bar" style="width:${Math.max(2, c.works / max * 100)}%"></div><span class="bar-val">${c.works}</span></div>
+        </li>`).join('')}</ul>` : '<div class="sub">No outside co-authors found.</div>'}
+      ${moreBtn('countries', C.countries.length, 12)}
+    </section>
+
+    <section class="card">
+      <h2>Staff who publish together</h2>
+      <div class="sub">Papers written by two of our staff members</div>
+      ${pairs.length ? `<ul class="pairs">${pairs.slice(0, show.pairs).map(p => `
+        <li><div>${staffLink(p.a)} ↔ ${staffLink(p.b)}</div><span>${plural(p.works, 'paper')}</span></li>`).join('')}</ul>`
+        : '<div class="sub">No papers by two staff members yet.</div>'}
+      ${moreBtn('pairs', pairs.length, 12)}
+    </section>
+
+    <section class="card wide">
+      <h2>Partner institutions</h2>
+      <div class="sub">Universities and organisations of our co-authors, by number of joint papers</div>
+      ${inst.length ? `<table>
+        <tr><th>Institution</th><th>Country</th><th class="n">Papers</th></tr>
+        ${inst.map(i => `<tr><td>${esc(i.name)}</td><td>${flag(i.country)} ${esc(country(i.country))}</td><td class="n">${i.works}</td></tr>`).join('')}
+      </table>` : '<div class="sub">No partner institutions found.</div>'}
+      ${moreBtn('inst', C.institutions.length, 12)}
+    </section>
+
+    <div class="note">Updated daily from OpenAlex (${esc(new Date(C.updated).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }))}).
+      Each paper is counted once. “Sri Lanka (local)” means other Sri Lankan institutions. Co-authors at SLIIT are not counted as outside partners. Only staff with an OpenAlex ID are included.</div>`;
+}
+
+init();
+</script>
+</body>
+</html>

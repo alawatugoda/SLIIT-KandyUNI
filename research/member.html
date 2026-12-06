@@ -129,6 +129,19 @@ a{color:var(--accent);text-decoration:none;}a:hover{text-decoration:underline;}
 .tier-t3{background:#ede9fe;color:#6d28d9;}
 .tier-t4{background:#fef3c7;color:#92400e;}
 @media(prefers-color-scheme:dark){.tier-t1{background:#064e3b;color:#6ee7b7;}.tier-t2{background:#1e3a5f;color:#93c5fd;}.tier-t3{background:#3b1f6e;color:#c4b5fd;}.tier-t4{background:#451a03;color:#fcd34d;}}
+/* Research areas (profile) + Collaborators tab */
+.area-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.area-chip{font-size:.74rem;padding:2px 10px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-weight:600;}
+.area-chip:hover{text-decoration:none;opacity:.85;}
+.collab-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.collab-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;}
+.collab-card h3{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:8px;}
+.rb-list{list-style:none;font-size:.85rem;}
+.rb-list li{padding:6px 0;display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--border);}
+.rb-list li:last-child{border-bottom:none;}
+.rb-list li > span:last-child{color:var(--fg-muted);white-space:nowrap;font-size:.78rem;}
+.rb-topics{font-size:.8rem;color:var(--fg-muted);margin-top:8px;line-height:1.5;}
+@media(max-width:700px){.collab-grid{grid-template-columns:1fr;}}
 .rt-box{margin-top:14px;border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:var(--bg);}
 .rt-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.85rem;font-weight:600;}
 .rt-sub{font-size:.8rem;color:var(--fg-muted);margin-top:6px;}
@@ -154,7 +167,6 @@ a{color:var(--accent);text-decoration:none;}a:hover{text-decoration:underline;}
 
 <div class="page">
   <div id="profileArea"></div>
-  <div id="yearChart"></div>
 
   <!-- Tab bar -->
   <div class="tab-bar" id="tabBar" style="display:none">
@@ -166,6 +178,7 @@ a{color:var(--accent);text-decoration:none;}a:hover{text-decoration:underline;}
     <div class="tab" onclick="switchTab('chapters')" id="tab-chapters" style="display:none">Chapters</div>
     <div class="tab" onclick="switchTab('preprints')" id="tab-preprints" style="display:none">Preprints</div>
     <div class="tab" onclick="switchTab('dissertations')" id="tab-dissertations" style="display:none">Theses</div>
+    <div class="tab" onclick="switchTab('collab')" id="tab-collab" style="display:none">Collaborators</div>
   </div>
 
   <!-- Controls (shown on list + year tab) -->
@@ -211,6 +224,7 @@ a{color:var(--accent);text-decoration:none;}a:hover{text-decoration:underline;}
 const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
 let member = null;
+let allMembers = [];
 let allWorks = [];        // all fetched works
 let jcWorks = [];         // only journal + conference
 let filteredWorks = [];   // current view after filters
@@ -236,9 +250,11 @@ async function init() {
   } catch(e) {}
   member = members.find(m => m.id === id);
   if (!member) { showError('Member not found.'); return; }
+  allMembers = members;
 
   document.title = member.name + ' — SLIIT KandyUni Research';
   renderProfile();
+  loadCollaborators();   // shows the Collaborators tab when there is data
 
   // Check cache first — if cached, load immediately; otherwise show Load button
   await loadPublications();
@@ -253,7 +269,6 @@ async function loadPublications() {
     jcWorks = allWorks.filter(w => ['journal','conference'].includes(classifyWork(w)));
     buildYearFilter();
     updateProfileStats();
-    renderYearChart(document.getElementById('yearChart'), allWorks, classifyWork);
     document.getElementById('tabBar').style.display = 'flex';
     document.getElementById('controlsArea').style.display = 'flex';
     // Show/hide tabs and buttons for types that have works
@@ -411,16 +426,17 @@ function switchTab(tab) {
     preprints:'preprint', dissertations:'dissertation'
   };
   typeFilter = tabTypeMap[tab] || 'all';
-  ['list','year','journals','conferences','books','chapters','preprints','dissertations'].forEach(t => {
+  ['list','year','journals','conferences','books','chapters','preprints','dissertations','collab'].forEach(t => {
     const el = document.getElementById('tab-'+t);
     if (el) el.classList.toggle('active', t === tab);
   });
-  // Show controls on all tabs
-  document.getElementById('controlsArea').style.display = 'flex';
+  // Year filters / export apply to the publication tabs only
+  document.getElementById('controlsArea').style.display = tab === 'collab' ? 'none' : 'flex';
   applyFilter();
 }
 
 function renderCurrentTab() {
+  if (currentTab === 'collab') { renderCollabTab(); return; }
   if (currentTab === 'list') renderList();
   else if (currentTab === 'year') renderByYear();
   else if (currentTab === 'journals') renderVenueTab('journal');
@@ -495,7 +511,7 @@ function renderByYear() {
   });
   const years = Object.keys(byYear).sort((a,b) => b - a);
 
-  el.innerHTML = years.map(y => {
+  el.innerHTML = '<div id="yearChart"></div>' + years.map(y => {
     const pubs = byYear[y];
     const jCount = pubs.filter(w => classifyWork(w) === 'journal').length;
     const cCount = pubs.filter(w => classifyWork(w) === 'conference').length;
@@ -512,6 +528,7 @@ function renderByYear() {
       <div class="pub-list">${pubs.map(w => pubCard(w)).join('')}</div>
     </div>`;
   }).join('');
+  renderYearChart(document.getElementById('yearChart'), works, classifyWork);
 }
 
 // ── Tab: Journals / Conferences ────────────────────────────────────
@@ -593,6 +610,8 @@ function renderProfile() {
           ${member.department ? `<span class="profile-tag">${esc(member.department)}</span>` : ''}
           ${member.email ? `<span class="profile-tag">${esc(member.email)}</span>` : ''}
         </div>
+        ${(member.research_areas || []).length ? `<div class="area-row" title="${esc((member.research_topics || []).length ? 'Topics: ' + member.research_topics.join(' · ') : '')}">
+          ${member.research_areas.map(a => `<a class="area-chip" href="index.html?q=${encodeURIComponent(a)}">${esc(a)}</a>`).join('')}</div>` : ''}
         <div class="profile-stats">
           <div class="pstat"><div class="pstat-val" id="statPubs">—</div><div class="pstat-lbl">Journal &amp; Conference Papers</div></div>
           <div class="pstat"><div class="pstat-val" id="statCites">—</div><div class="pstat-lbl">Citations</div></div>
@@ -689,6 +708,39 @@ function generateIEEE(){
     const parts=[venue,[vol,issue].filter(Boolean).join(', '),pages?`pp. ${pages}`:'',year].filter(Boolean).join(', ');
     return`[${i+1}] ${authorStr}, ${title} ${parts}.${doi?' '+doi:''}`;
   }).join('\n\n');
+}
+
+// ── Research areas + collaborators ─────────────────────────────────
+const flag = cc => cc && /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map(c => 127397 + c.charCodeAt(0))) : '';
+let collabData = null;
+async function loadCollaborators() {
+  try { const r = await fetch('data/collaborations.json?_=' + Date.now()); if (r.ok) collabData = (await r.json()).members?.[member.id] || null; } catch {}
+  const has = collabData && ((collabData.staff || []).length || (collabData.institutions || []).length);
+  document.getElementById('tab-collab').style.display = has ? '' : 'none';
+}
+function renderCollabTab() {
+  const el = document.getElementById('mainContent');
+  const byId = Object.fromEntries(allMembers.map(m => [m.id, m]));
+  const staff = (collabData?.staff || []).filter(s => byId[s.id]);
+  const inst = collabData?.institutions || [];
+  const countries = (collabData?.countries || []).filter(c => c.code);
+  let regionNames = null; try { regionNames = new Intl.DisplayNames(['en'], { type: 'region' }); } catch {}
+  const cname = cc => { try { return regionNames?.of(cc) || cc; } catch { return cc; } };
+  const n = k => `${k} paper${k === 1 ? '' : 's'}`;
+  el.innerHTML = `<div class="collab-grid">
+    <section class="collab-card">
+      <h3>Staff co-authors</h3>
+      ${staff.length ? `<ul class="rb-list">${staff.map(s => `<li><a href="member.html?id=${encodeURIComponent(s.id)}">${esc(byId[s.id].name)}</a><span>${n(s.works)}</span></li>`).join('')}</ul>`
+        : '<p class="rb-topics">No papers with other staff members yet.</p>'}
+    </section>
+    <section class="collab-card">
+      <h3>Other institutions</h3>
+      ${inst.length ? `<ul class="rb-list">${inst.map(i => `<li><span class="rb-name">${flag(i.country)} ${esc(i.name)}</span><span>${n(i.works)}</span></li>`).join('')}</ul>`
+        : '<p class="rb-topics">No co-authors from other institutions found.</p>'}
+      ${countries.length ? `<p class="rb-topics">Countries: ${countries.map(c => `${flag(c.code)} ${esc(cname(c.code))}`).join(' · ')}</p>` : ''}
+    </section>
+  </div>
+  <p class="rb-topics" style="margin-top:10px">From OpenAlex, updated daily. <a href="collaborations.html">See all staff collaborations →</a></p>`;
 }
 
 function showError(msg){document.getElementById('profileArea').innerHTML=`<div class="error-msg">${esc(msg)}</div>`;}
