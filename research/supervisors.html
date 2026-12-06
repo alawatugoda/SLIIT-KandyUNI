@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Find a Supervisor — SLIIT KandyUni Research</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f8f7f5;--surface:#fff;--border:#e2e0db;--fg:#1a1917;--fg-muted:#6b6762;--accent:#2563eb;--accent-soft:#dbeafe;--tag-bg:#f1f0ee;}
+@media(prefers-color-scheme:dark){:root{--bg:#111110;--surface:#1c1b19;--border:#2e2d2a;--fg:#f0ede8;--fg-muted:#888480;--accent:#60a5fa;--accent-soft:#1e3a5f;--tag-bg:#252420;}}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-serif;font-size:15px;line-height:1.6;}
+a{color:var(--accent);text-decoration:none;} a:hover{text-decoration:underline;}
+
+.site-header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;}
+.header-inner{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:12px;height:56px;}
+.back-link{font-size:.85rem;color:var(--fg-muted);padding:6px 10px;border-radius:6px;}
+.back-link:hover{background:var(--tag-bg);color:var(--fg);text-decoration:none;}
+.site-name{font-size:.9rem;color:var(--fg-muted);}
+
+.hero{background:var(--surface);border-bottom:1px solid var(--border);padding:36px 24px 28px;}
+.hero-inner{max-width:1000px;margin:0 auto;}
+.hero h1{font-size:1.75rem;font-weight:700;letter-spacing:-.01em;}
+.hero p{color:var(--fg-muted);margin-top:6px;max-width:640px;}
+.search-row{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;}
+.search-input{flex:1;min-width:240px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:13px 16px;font-size:1rem;color:var(--fg);outline:none;font-family:inherit;}
+.search-input:focus{border-color:var(--accent);}
+.search-input::placeholder{color:var(--fg-muted);}
+.dept-select{background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;font-size:.9rem;color:var(--fg);font-family:inherit;cursor:pointer;}
+
+.page{max-width:1000px;margin:0 auto;padding:24px 24px 64px;}
+.section-title{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--fg-muted);margin:4px 0 12px;}
+.areas{display:flex;flex-wrap:wrap;gap:8px;}
+.area{border:1px solid var(--border);background:var(--surface);border-radius:20px;padding:6px 14px;font-size:.84rem;color:var(--fg);cursor:pointer;font-family:inherit;}
+.area:hover{border-color:var(--accent);color:var(--accent);}
+.area span{color:var(--fg-muted);font-size:.76rem;margin-left:4px;}
+.more{background:none;border:none;color:var(--accent);font-weight:600;font-size:.84rem;cursor:pointer;padding:6px 2px;font-family:inherit;}
+.hint{font-size:.85rem;color:var(--fg-muted);margin-top:16px;}
+
+.summary{font-size:.9rem;color:var(--fg-muted);margin-bottom:14px;}
+.summary b{color:var(--fg);}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;}
+.card-head{display:flex;gap:12px;align-items:flex-start;}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;}
+.name{font-weight:700;font-size:1rem;line-height:1.3;}
+.role{font-size:.8rem;color:var(--fg-muted);}
+.match{font-size:.78rem;font-weight:600;color:var(--accent);}
+.chips{display:flex;flex-wrap:wrap;gap:5px;}
+.chip{font-size:.72rem;padding:2px 9px;border-radius:12px;background:var(--tag-bg);color:var(--fg-muted);border:1px solid transparent;cursor:pointer;font-family:inherit;}
+.chip.hit{background:var(--accent-soft);color:var(--accent);font-weight:600;}
+.chip:hover{border-color:var(--accent);}
+.papers{list-style:none;border-top:1px solid var(--border);padding-top:8px;}
+.papers li{font-size:.8rem;line-height:1.4;padding:3px 0;}
+.papers li span{color:var(--fg-muted);}
+mark{background:var(--accent-soft);color:inherit;border-radius:3px;padding:0 1px;}
+.actions{display:flex;gap:8px;margin-top:auto;padding-top:6px;}
+.btn{flex:1;text-align:center;padding:8px 10px;border-radius:8px;font-size:.84rem;font-weight:600;}
+.btn-primary{background:var(--accent);color:#fff;} .btn-primary:hover{opacity:.88;text-decoration:none;}
+.btn-ghost{background:var(--tag-bg);color:var(--fg);} .btn-ghost:hover{background:var(--border);text-decoration:none;}
+.empty{text-align:center;padding:40px 16px;color:var(--fg-muted);background:var(--surface);border:1px dashed var(--border);border-radius:12px;}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--accent);border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:6px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.note{font-size:.76rem;color:var(--fg-muted);margin-top:22px;}
+@media(max-width:600px){.hero h1{font-size:1.4rem;}.cards{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="back-link" href="index.html">← All Staff</a>
+    <span class="site-name">SLIIT KandyUni Research</span>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <h1>🎓 Find a Supervisor</h1>
+    <p>Type the topic you want to research, or pick a research area below, to find staff who work in that field.</p>
+    <div class="search-row">
+      <input type="search" class="search-input" id="q" autocomplete="off" placeholder="e.g. machine learning, cybersecurity, marketing, blockchain" autofocus>
+      <select class="dept-select" id="dept" aria-label="Department"><option value="">All departments</option></select>
+    </div>
+  </div>
+</div>
+
+<main class="page">
+  <div id="results"></div>
+  <div id="browse">
+    <div class="section-title">Browse by research area</div>
+    <div class="areas" id="areas"><span class="spinner"></span></div>
+    <p class="hint">Tip: search for what you want to study — the results include staff whose papers mention it, even if it is not one of their listed areas.</p>
+  </div>
+  <p class="note">Research areas and papers come from OpenAlex, updated daily. Staff without an OpenAlex profile are not listed. Please contact a possible supervisor by email before your project proposal.</p>
+</main>
+
+<script>
+const OA_KEY = 'w0kxNmNub5piF2PcfVwHpd';
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const PAPER_TYPES = new Set(['article', 'review', 'book', 'book-chapter', 'preprint', 'proceedings-article', 'dissertation', 'conference-paper']);
+let members = [], byOa = {}, areaCount = [], showAllAreas = false, timer = null, abort = null;
+
+const initials = n => (n || '?').replace(/^(dr|prof|mr|mrs|ms)\.?\s+/i, '').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+const words = q => q.toLowerCase().split(/\s+/).filter(Boolean);
+const matchesAll = (text, ws) => { const t = String(text || '').toLowerCase(); return ws.length && ws.every(w => t.includes(w)); };
+function highlight(text, ws) {
+  let out = esc(text);
+  ws.forEach(w => { if (w.length > 1) out = out.replace(new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>'); });
+  return out;
+}
+
+async function init() {
+  try { members = (await (await fetch('data/members.json?_=' + Date.now())).json()).filter(m => m.openalex_id); }
+  catch { document.getElementById('areas').textContent = 'Could not load staff data — please refresh.'; return; }
+  members.forEach(m => byOa[m.openalex_id.toUpperCase()] = m);
+  // department filter
+  const depts = [...new Set(members.map(m => m.department).filter(Boolean))].sort();
+  document.getElementById('dept').innerHTML += depts.map(d => `<option>${esc(d)}</option>`).join('');
+  // research areas, by number of staff
+  const c = {};
+  members.forEach(m => (m.research_areas || []).forEach(a => c[a] = (c[a] || 0) + 1));
+  areaCount = Object.entries(c).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  renderAreas();
+  // shared links: supervisors.html?q=…&dept=…
+  const p = new URLSearchParams(location.search);
+  if (p.get('dept')) document.getElementById('dept').value = p.get('dept');
+  if (p.get('q')) { document.getElementById('q').value = p.get('q'); run(); }
+}
+
+function renderAreas() {
+  const dept = document.getElementById('dept').value;
+  const list = dept ? areaCount.filter(([a]) => members.some(m => m.department === dept && (m.research_areas || []).includes(a))) : areaCount;
+  const shown = showAllAreas ? list : list.slice(0, 18);
+  document.getElementById('areas').innerHTML = shown.map(([a, n]) =>
+    `<button class="area" data-q="${esc(a)}">${esc(a)}<span>${n}</span></button>`).join('')
+    + (list.length > 18 ? `<button class="more" id="moreAreas">${showAllAreas ? 'Show fewer' : `Show all ${list.length} areas`}</button>` : '')
+    || '<span class="hint">Research areas appear after the next OpenAlex sync.</span>';
+}
+
+function setQuery(q) {
+  const inp = document.getElementById('q'); inp.value = q;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  run();
+}
+
+async function run() {
+  const q = document.getElementById('q').value.trim();
+  const dept = document.getElementById('dept').value;
+  const params = new URLSearchParams(); if (q) params.set('q', q); if (dept) params.set('dept', dept);
+  history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : ''));
+  const out = document.getElementById('results');
+  document.getElementById('browse').style.display = q.length >= 2 ? 'none' : '';
+  if (q.length < 2) { out.innerHTML = ''; renderAreas(); return; }
+  const ws = words(q);
+  const pool = members.filter(m => !dept || m.department === dept);
+
+  // staff whose research areas / topics / name match — instant
+  const found = new Map();
+  pool.forEach(m => {
+    const hits = [...(m.research_areas || []), ...(m.research_topics || [])].filter(t => matchesAll(t, ws));
+    if (hits.length || matchesAll(m.name, ws)) found.set(m.id, { m, hits, papers: [] });
+  });
+  render(q, ws, found, true);
+
+  // staff whose papers match — one OpenAlex search over all staff papers
+  if (abort) abort.abort(); abort = new AbortController();
+  try {
+    const url = 'https://api.openalex.org/works?search=' + encodeURIComponent(q)
+      + '&filter=' + encodeURIComponent('author.id:' + pool.map(m => m.openalex_id).join('|'))
+      + '&per-page=100&select=id,display_name,publication_year,type,doi,authorships&api_key=' + OA_KEY;
+    const r = await fetch(url, { signal: abort.signal });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const works = ((await r.json()).results || []).filter(w => w.display_name && PAPER_TYPES.has(w.type));
+    if (document.getElementById('q').value.trim() !== q || document.getElementById('dept').value !== dept) return;
+    works.forEach(w => {
+      const staff = new Set((w.authorships || []).map(a => byOa[String(a.author?.id || '').replace(/^.*\//, '').toUpperCase()]).filter(m => m && (!dept || m.department === dept)));
+      staff.forEach(m => {
+        const e = found.get(m.id) || { m, hits: [], papers: [] };
+        e.papers.push(w); found.set(m.id, e);
+      });
+    });
+    render(q, ws, found, false);
+  } catch (e) {
+    if (e.name !== 'AbortError') render(q, ws, found, false, true);
+  }
+}
+
+function render(q, ws, found, searching, failed) {
+  const out = document.getElementById('results');
+  const list = [...found.values()].map(e => ({ ...e, score: e.hits.length * 3 + e.papers.length }))
+    .sort((a, b) => b.score - a.score || (b.m.works_count || 0) - (a.m.works_count || 0));
+  if (!list.length) {
+    out.innerHTML = searching
+      ? `<div class="empty"><span class="spinner"></span>Searching staff and their papers…</div>`
+      : `<div class="empty">No staff found for “${esc(q)}”.<br>Try a broader word (e.g. “security” instead of “intrusion detection”), or browse the research areas.</div>
+         <p style="margin-top:12px"><button class="more" onclick="setQuery('')">← Browse research areas</button></p>`;
+    return;
+  }
+  out.innerHTML = `
+    <div class="summary"><b>${list.length}</b> staff member${list.length === 1 ? '' : 's'} work${list.length === 1 ? 's' : ''} on “${esc(q)}”${searching ? ' <span class="spinner"></span>' : ''}${failed ? ' · paper search not available right now' : ''}</div>
+    <div class="cards">${list.map(({ m, hits, papers }) => {
+      const areas = m.research_areas || [];
+      const recent = papers.slice().sort((a, b) => (b.publication_year || 0) - (a.publication_year || 0)).slice(0, 2);
+      const why = [hits.length ? 'Research area match' : '', papers.length ? `${papers.length} related paper${papers.length === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ');
+      return `<article class="card">
+        <div class="card-head"><div class="avatar">${initials(m.name)}</div>
+          <div><div class="name">${esc(m.name)}</div><div class="role">${esc([m.title, m.department].filter(Boolean).join(' · '))}</div>
+          <div class="match">${why}</div></div></div>
+        ${areas.length ? `<div class="chips">${areas.map(a => `<button class="chip ${hits.includes(a) ? 'hit' : ''}" data-q="${esc(a)}" title="Find staff in ${esc(a)}">${esc(a)}</button>`).join('')}</div>` : ''}
+        ${recent.length ? `<ul class="papers">${recent.map(w => `<li>${w.doi ? `<a href="${esc(w.doi)}" target="_blank" rel="noopener">${highlight(w.display_name, ws)}</a>` : highlight(w.display_name, ws)} <span>(${w.publication_year || '—'})</span></li>`).join('')}</ul>` : ''}
+        <div class="actions">
+          <a class="btn btn-ghost" href="member.html?id=${encodeURIComponent(m.id)}">View profile</a>
+          ${m.email ? `<a class="btn btn-primary" href="mailto:${esc(m.email)}?subject=${encodeURIComponent('Research supervision — ' + q)}">✉ Email</a>` : ''}
+        </div>
+      </article>`;
+    }).join('')}</div>`;
+}
+
+document.getElementById('q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 400); });
+document.getElementById('dept').addEventListener('change', run);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-q]'); if (b) { e.preventDefault(); setQuery(b.dataset.q); return; }
+  if (e.target.id === 'moreAreas') { showAllAreas = !showAllAreas; renderAreas(); }
+});
+init();
+</script>
+</body>
+</html>

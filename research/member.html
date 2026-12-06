@@ -611,7 +611,7 @@ function renderProfile() {
           ${member.email ? `<span class="profile-tag">${esc(member.email)}</span>` : ''}
         </div>
         ${(member.research_areas || []).length ? `<div class="area-row" title="${esc((member.research_topics || []).length ? 'Topics: ' + member.research_topics.join(' · ') : '')}">
-          ${member.research_areas.map(a => `<a class="area-chip" href="index.html?q=${encodeURIComponent(a)}">${esc(a)}</a>`).join('')}</div>` : ''}
+          ${member.research_areas.map(a => `<a class="area-chip" href="supervisors.html?q=${encodeURIComponent(a)}" title="Find staff in ${esc(a)}">${esc(a)}</a>`).join('')}</div>` : ''}
         <div class="profile-stats">
           <div class="pstat"><div class="pstat-val" id="statPubs">—</div><div class="pstat-lbl">Journal &amp; Conference Papers</div></div>
           <div class="pstat"><div class="pstat-val" id="statCites">—</div><div class="pstat-lbl">Citations</div></div>

@@ -71,22 +71,12 @@ a{color:inherit;text-decoration:none;}
 .member-footer{margin-top:4px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
 .view-btn{font-size:.8rem;color:var(--accent);font-weight:600;}
 .sync-badge{font-size:.72rem;color:var(--fg-muted);}
-/* Search: staff expertise + publications */
-.finder{margin-bottom:18px;}
-.finder-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;font-size:.95rem;color:var(--fg);outline:none;font-family:inherit;}
-.finder-input:focus{border-color:var(--accent);}
-.finder-input::placeholder{color:var(--fg-muted);}
-.finder-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 20px;margin-top:10px;}
-.finder-box h3{font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);margin-bottom:8px;}
-.finder-empty{font-size:.85rem;color:var(--fg-muted);}
-.people{display:flex;flex-wrap:wrap;gap:8px;}
-.person{display:flex;flex-direction:column;gap:2px;border:1px solid var(--border);border-radius:10px;padding:8px 12px;min-width:200px;flex:1 1 220px;max-width:340px;}
-.person:hover{border-color:var(--accent);}
-.person b{font-size:.88rem;}
-.person span{font-size:.74rem;color:var(--fg-muted);}
-.person mark{background:var(--accent-soft);color:var(--accent);border-radius:3px;padding:0 2px;}
+/* Link bar to Find a Supervisor */
+.supervisor-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:12px 16px;margin-bottom:18px;color:var(--fg);font-size:.9rem;}
+.supervisor-bar:hover{filter:brightness(.98);}
+.supervisor-go{font-weight:700;color:var(--accent);white-space:nowrap;}
 .area-tags{display:flex;flex-wrap:wrap;gap:4px;}
-.area-tag{font-size:.7rem;padding:2px 8px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--fg-muted);cursor:pointer;font-family:inherit;}
+.area-tag{font-size:.7rem;padding:2px 8px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--fg-muted);}
 .area-tag:hover{border-color:var(--accent);color:var(--accent);}
 
 /* Latest publications */
@@ -143,6 +133,7 @@ a.latest-title:hover{color:var(--accent);}
       <a class="nav-link" href="../index.html">← Portal</a>
       <a class="nav-link" href="department.html">Computing</a>
       <a class="nav-link" href="bm-department.html">Business Mgt</a>
+      <a class="nav-link" href="supervisors.html">Find a Supervisor</a>
       <a class="nav-link" href="collaborations.html">Collaborations</a>
       <a class="nav-link admin-link" href="admin.html">Admin</a>
     </nav>
@@ -170,11 +161,10 @@ a.latest-title:hover{color:var(--accent);}
 
   <!-- Tab: By Staff -->
   <div id="staffControls">
-    <section class="finder">
-      <input type="search" id="finderInput" class="finder-input" autocomplete="off"
-        placeholder="Search staff by research area, or publications by keyword — e.g. machine learning">
-      <div id="finderResults"></div>
-    </section>
+    <a class="supervisor-bar" href="supervisors.html">
+      <span>🎓 <b>Looking for a research supervisor?</b> Search staff by the topic you want to research.</span>
+      <span class="supervisor-go">Find a Supervisor →</span>
+    </a>
 
     <div class="search-row">
       <select class="filter-select" id="deptFilter" onchange="filterMembers()" style="min-width:220px;font-size:.9rem;padding:10px 16px;">
@@ -337,7 +327,7 @@ function memberStats(m) {
   return `
     <div class="member-tier" id="tier-${m.id}">${tierHtml(m)}</div>
     ${(m.research_areas || []).length ? `<div class="area-tags">${m.research_areas.slice(0, 3).map(a =>
-      `<button class="area-tag" onclick="event.stopPropagation();searchFor(this.dataset.q)" data-q="${esc(a)}" title="Find staff and papers in ${esc(a)}">${esc(a)}</button>`).join('')}</div>` : ''}
+      `<a class="area-tag" href="supervisors.html?q=${encodeURIComponent(a)}" onclick="event.stopPropagation()" title="Find staff in ${esc(a)}">${esc(a)}</a>`).join('')}</div>` : ''}
     <div class="stat-breakdown">${breakdown}</div>
     <div class="member-stats-row">
       <div class="stat"><strong>${tot.citations.toLocaleString()}</strong> citations</div>
@@ -475,74 +465,11 @@ function renderLatest() {
     ${latestWorks.length > LATEST_SHOW ? `<button class="latest-more" onclick="latestExpanded=!latestExpanded;renderLatest()">${latestExpanded ? 'Show fewer' : `Show ${latestWorks.length - LATEST_SHOW} more`}</button>` : ''}`;
 }
 
-// ── Search: staff by research area / topic / name, and publications ──
-let finderActive = false, finderTimer = null, finderAbort = null;
-const hl = (text, q) => esc(text).replace(new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>');
-
-function searchFor(q) {
-  if (currentTab !== 'staff') switchTab('staff');
-  const inp = document.getElementById('finderInput');
-  inp.value = q; inp.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  runFinder();
-}
-document.addEventListener('input', e => {
-  if (e.target.id !== 'finderInput') return;
-  clearTimeout(finderTimer); finderTimer = setTimeout(runFinder, 350);
-});
-
-async function runFinder() {
-  const q = document.getElementById('finderInput').value.trim();
-  const out = document.getElementById('finderResults');
-  finderActive = q.length >= 2;
-  if (!finderActive) { out.innerHTML = ''; return; }
-  const ql = q.toLowerCase();
-
-  // 1. staff: research areas, topics or name (instant, from members.json)
-  const people = members.map(m => {
-    const hits = [...(m.research_areas || []), ...(m.research_topics || [])].filter(t => t.toLowerCase().includes(ql));
-    const nameHit = (m.name || '').toLowerCase().includes(ql);
-    return { m, hits: [...new Set(hits)], score: hits.length * 2 + (nameHit ? 3 : 0) };
-  }).filter(p => p.score).sort((a, b) => b.score - a.score || (b.m.works_count || 0) - (a.m.works_count || 0)).slice(0, 9);
-  const peopleHtml = people.length ? `<div class="people">${people.map(({ m, hits }) => `
-      <a class="person" href="member.html?id=${encodeURIComponent(m.id)}">
-        <b>${hl(m.name, q)}</b>
-        <span>${esc([m.title, m.department].filter(Boolean).join(' · '))}</span>
-        ${hits.length ? `<span>${hits.slice(0, 3).map(h => hl(h, q)).join(' · ')}</span>` : ''}
-      </a>`).join('')}</div>`
-    : `<div class="finder-empty">No staff with a matching research area.</div>`;
-  out.innerHTML = `<div class="finder-box"><h3>Staff</h3>${peopleHtml}</div>
-    <div class="finder-box"><h3>Publications</h3><div id="finderPubs" class="finder-empty"><span class="spinner-inline"></span> Searching…</div></div>`;
-
-  // 2. publications by staff: one OpenAlex search request
-  const ids = Object.keys(staffByOa());
-  if (finderAbort) finderAbort.abort();
-  finderAbort = new AbortController();
-  try {
-    const url = 'https://api.openalex.org/works?search=' + encodeURIComponent(q)
-      + '&filter=' + encodeURIComponent('author.id:' + ids.join('|'))
-      + '&per-page=25&select=id,display_name,publication_date,publication_year,type,type_crossref,primary_location,authorships,doi'
-      + '&api_key=' + OA_KEY;
-    const r = await fetch(url, { signal: finderAbort.signal });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const works = ((await r.json()).results || []).filter(w => w.display_name && classifyWork(w) !== 'other')
-      .map(w => ({ ...w, _staff: staffOf(w) })).filter(w => w._staff.length);
-    if (document.getElementById('finderInput').value.trim() !== q) return;   // a newer search is running
-    document.getElementById('finderPubs').outerHTML = works.length
-      ? `<ul class="latest-list">${works.map(w => pubItemHtml(w, false)).join('')}</ul>`
-      : `<div class="finder-empty">No publications found for “${esc(q)}”.</div>`;
-  } catch (e) {
-    if (e.name === 'AbortError') return;
-    const el = document.getElementById('finderPubs');
-    if (el) el.textContent = 'Publication search is not available right now — please try again.';
-  }
-}
-
 if (location.hash === '#latest') switchTab('latest');
 window.addEventListener('hashchange', () => switchTab(location.hash === '#latest' ? 'latest' : 'staff'));
-loadMembers().then(() => {
-  const q = new URLSearchParams(location.search).get('q');
-  if (q) { switchTab('staff'); searchFor(q); }
-});
+const oldQ = new URLSearchParams(location.search).get('q');
+if (oldQ) location.replace('supervisors.html?q=' + encodeURIComponent(oldQ));   // old search links
+loadMembers();
 loadSyncMeta();
 </script>
 </body>
