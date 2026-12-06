@@ -22,7 +22,7 @@
     "dissertation_count": 0,
     "scholar_id": "j0rhQEsAAAAJ",
     "google_scholar_h_index": 8,
-    "google_scholar_updated": "2026-12-05T19:03:48Z",
+    "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 172,
     "google_scholar_i10_index": 5,
     "research_field": "applied"
@@ -50,7 +50,7 @@
     "dissertation_count": 1,
     "scholar_id": "TJWRzj4AAAAJ",
     "google_scholar_h_index": 16,
-    "google_scholar_updated": "2026-12-05T19:03:48Z",
+    "google_scholar_updated": "2026-12-06T07:10:33Z",
     "research_field": "applied",
     "google_scholar_citations": 819,
     "google_scholar_i10_index": 21
@@ -78,7 +78,7 @@
     "dissertation_count": 0,
     "scholar_id": "oC7lap0AAAAJ",
     "google_scholar_h_index": 6,
-    "google_scholar_updated": "2026-12-05T19:03:48Z",
+    "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 109,
     "google_scholar_i10_index": 3,
     "research_field": "applied"
@@ -106,7 +106,7 @@
     "dissertation_count": 0,
     "scholar_id": "HmrOmK0AAAAJ",
     "google_scholar_h_index": 1,
-    "google_scholar_updated": "2026-12-05T19:03:48Z",
+    "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 11,
     "google_scholar_i10_index": 1,
     "research_field": "applied"
@@ -134,7 +134,7 @@
     "dissertation_count": 0,
     "scholar_id": "6erG7isAAAAJ",
     "google_scholar_h_index": 2,
-    "google_scholar_updated": "2026-12-05T19:03:48Z",
+    "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 10,
     "google_scholar_i10_index": 0,
     "research_field": "applied"
@@ -162,7 +162,7 @@
     "dissertation_count": 0,
     "scholar_id": "z_c-0zMAAAAJ",
     "google_scholar_h_index": 1,
-    "google_scholar_updated": "2026-12-05T19:03:48Z",
+    "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 1,
     "google_scholar_i10_index": 0,
     "research_field": "applied"
@@ -190,7 +190,7 @@
     "dissertation_count": 0,
     "scholar_id": "T9ydL0EAAAAJ",
     "google_scholar_h_index": 2,
-    "google_scholar_updated": "2026-12-05T19:03:48Z",
+    "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 8,
     "google_scholar_i10_index": 0,
     "research_field": "applied"
@@ -269,7 +269,7 @@
     "dissertation_count": 0,
     "scholar_id": "le82HDgAAAAJ",
     "google_scholar_h_index": 1,
-    "google_scholar_updated": "2026-12-05T19:03:48Z",
+    "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 6,
     "google_scholar_i10_index": 0,
     "research_field": "applied"
@@ -390,9 +390,11 @@
     "total_citations": 9,
     "dissertation_count": 0,
     "scholar_id": "zuaGJLUAAAAJ",
-    "google_scholar_h_index": null,
-    "google_scholar_updated": null,
-    "research_field": "applied"
+    "google_scholar_h_index": 2,
+    "google_scholar_updated": "2026-12-06T07:10:33Z",
+    "research_field": "applied",
+    "google_scholar_citations": 9,
+    "google_scholar_i10_index": 0
   },
   {
     "id": "anjali-kiriella",
@@ -528,9 +530,11 @@
     "total_citations": 6,
     "dissertation_count": 0,
     "scholar_id": "so6awh0AAAAJ",
-    "google_scholar_h_index": null,
-    "google_scholar_updated": null,
-    "research_field": "applied"
+    "google_scholar_h_index": 1,
+    "google_scholar_updated": "2026-12-06T07:10:33Z",
+    "research_field": "applied",
+    "google_scholar_citations": 1,
+    "google_scholar_i10_index": 0
   },
   {
     "id": "dilmi-dehigolla",
@@ -581,7 +585,7 @@
     "dissertation_count": 0,
     "scholar_id": "52-PTJkAAAAJ",
     "google_scholar_h_index": 5,
-    "google_scholar_updated": "2026-12-05T19:03:48Z",
+    "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 198,
     "google_scholar_i10_index": 3,
     "research_field": "arts"
@@ -609,7 +613,7 @@
     "dissertation_count": 0,
     "scholar_id": "AntJSAIAAAAJ",
     "google_scholar_h_index": 1,
-    "google_scholar_updated": "2026-12-05T19:03:48Z",
+    "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 10,
     "google_scholar_i10_index": 0,
     "research_field": "arts"
@@ -689,7 +693,7 @@
     "dissertation_count": 0,
     "scholar_id": "pWjQjE8AAAAJ",
     "google_scholar_h_index": 1,
-    "google_scholar_updated": "2026-12-05T19:03:48Z",
+    "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 3,
     "google_scholar_i10_index": 0,
     "research_field": "arts"
@@ -717,7 +721,7 @@
     "dissertation_count": 0,
     "scholar_id": "umLYPxIAAAAJ",
     "google_scholar_h_index": 1,
-    "google_scholar_updated": "2026-12-05T19:03:48Z",
+    "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 1,
     "google_scholar_i10_index": 0,
     "research_field": "arts"
@@ -745,7 +749,7 @@
     "dissertation_count": 0,
     "scholar_id": "e_T9xrUAAAAJ",
     "google_scholar_h_index": 1,
-    "google_scholar_updated": "2026-12-05T19:03:48Z",
+    "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 1,
     "google_scholar_i10_index": 0,
     "research_field": "arts"
@@ -773,7 +777,7 @@
     "dissertation_count": 1,
     "scholar_id": "ZSw-7cQAAAAJ",
     "google_scholar_h_index": 13,
-    "google_scholar_updated": "2026-12-05T19:03:48Z",
+    "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 1592,
     "google_scholar_i10_index": 15,
     "research_field": "arts"
@@ -801,7 +805,7 @@
     "dissertation_count": 0,
     "scholar_id": "ejH_tuAAAAAJ",
     "google_scholar_h_index": 1,
-    "google_scholar_updated": "2026-12-05T19:03:48Z",
+    "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 2,
     "google_scholar_i10_index": 0,
     "research_field": "arts"
@@ -863,7 +867,7 @@
     "total_citations": 680,
     "scholar_id": "tM8K2WAAAAAJ",
     "google_scholar_h_index": 9,
-    "google_scholar_updated": "2026-12-05T19:03:48Z",
+    "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 606,
     "google_scholar_i10_index": 9,
     "research_field": "arts"
@@ -959,7 +963,7 @@
     "total_citations": 1,
     "scholar_id": "ug6P1zoAAAAJ",
     "google_scholar_h_index": 1,
-    "google_scholar_updated": "2026-12-05T19:03:48Z",
+    "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 2,
     "google_scholar_i10_index": 0,
     "research_field": "applied"
