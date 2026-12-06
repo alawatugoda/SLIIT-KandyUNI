@@ -103,10 +103,22 @@ let members = [], byOa = {}, areaCount = [], showAllAreas = false, timer = null,
 
 const initials = n => (n || '?').replace(/^(dr|prof|mr|mrs|ms)\.?\s+/i, '').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
 const words = q => q.toLowerCase().split(/\s+/).filter(Boolean);
-const matchesAll = (text, ws) => { const t = String(text || '').toLowerCase(); return ws.length && ws.every(w => t.includes(w)); };
+const rxEsc = w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// words match at the start of a word, so "ai" finds "AI" but not "sustainability"
+const matchesAll = (text, ws) => { const t = String(text || ''); return ws.length && ws.every(w => new RegExp('(^|[^a-z0-9])' + rxEsc(w), 'i').test(t)); };
+// other names people search with for the method tags the sync adds
+const AREA_ALIASES = {
+  'AI': 'artificial intelligence',
+  'Machine Learning': 'deep learning neural networks ML',
+  'IoT': 'internet of things sensors embedded',
+  'Cybersecurity': 'security cyber security network security',
+  'Data Science': 'big data data mining analytics',
+  'Natural Language Processing': 'NLP text mining language models chatbots',
+};
+const areaText = a => a + (AREA_ALIASES[a] ? ' ' + AREA_ALIASES[a] : '');
 function highlight(text, ws) {
   let out = esc(text);
-  ws.forEach(w => { if (w.length > 1) out = out.replace(new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>'); });
+  ws.forEach(w => { if (w.length > 1) out = out.replace(new RegExp('(^|[^a-z0-9])(' + rxEsc(w) + ')', 'ig'), '$1<mark>$2</mark>'); });
   return out;
 }
 
@@ -162,7 +174,7 @@ async function run() {
   pool.forEach(m => {
     const hits = area
       ? (m.research_areas || []).filter(a => a === area)
-      : [...(m.research_areas || []), ...(m.research_topics || [])].filter(t => matchesAll(t, ws));
+      : [...(m.research_areas || []).filter(a => matchesAll(areaText(a), ws)), ...(m.research_topics || []).filter(t => matchesAll(t, ws))];
     if (hits.length || (!area && matchesAll(m.name, ws))) found.set(m.id, { m, hits, papers: [] });
   });
   render(q, ws, found, area, true);
