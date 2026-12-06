@@ -6,7 +6,9 @@ name: Google Scholar sync
 
 on:
   schedule:
-    - cron: "17 20 1 * *"   # 1st of every month, 20:17 UTC (01:47 on the 2nd, Sri Lanka time)
+    # 1st of every month, 03:17 UTC (08:47 Sri Lanka time) — well away from the
+    # daily OpenAlex sync at 20:30 UTC, so the two never edit members.json at once
+    - cron: "17 3 1 * *"
   workflow_dispatch:         # "Run workflow" button in the Actions tab
     inputs:
       member_id:
@@ -18,12 +20,13 @@ permissions:
   contents: write
 
 concurrency:
-  group: members-json
+  group: members-json   # add the same block to the OpenAlex workflow to queue them
   cancel-in-progress: false
 
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 240   # free SerpApi plan: one request every 75 s → ~2 h for 100 members
     steps:
       - uses: actions/checkout@v4
 
