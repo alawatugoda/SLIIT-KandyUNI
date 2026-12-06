@@ -661,11 +661,21 @@
     "google_scholar_updated": null,
     "research_field": "applied",
     "research_areas": [
-      "Dermatology"
+      "AI",
+      "Machine Learning",
+      "Computer Science Applications"
     ],
     "research_topics": [
       "Hair Growth and Disorders",
       "AI in Service Interactions"
+    ],
+    "research_areas_manual": [
+      "AI",
+      "Machine Learning",
+      "Computer Science Applications"
+    ],
+    "research_areas_auto": [
+      "Dermatology"
     ]
   },
   {
