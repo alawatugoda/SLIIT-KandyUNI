@@ -77,6 +77,7 @@ a{color:var(--accent);text-decoration:none;}a:hover{text-decoration:underline;}
 .pub-venue{font-size:.82rem;color:var(--fg-muted);font-style:italic;}
 .pub-authors{font-size:.8rem;color:var(--fg-muted);}
 .pub-footer{display:flex;justify-content:space-between;align-items:center;padding-top:6px;border-top:1px solid var(--border);flex-wrap:wrap;gap:6px;}
+.cite-src{font-size:.68rem;background:var(--tag-bg);color:var(--fg-muted);padding:1px 6px;border-radius:4px;margin-left:4px;}
 .pub-cite-count{font-size:.8rem;color:var(--fg-muted);}
 .pub-links{display:flex;gap:10px;}
 .pub-link{font-size:.78rem;color:var(--accent);font-weight:500;}
@@ -139,6 +140,7 @@ a{color:var(--accent);text-decoration:none;}a:hover{text-decoration:underline;}
       <div class="hstat"><div class="hstat-val" id="statOther">—</div><div class="hstat-lbl">Books / Theses / Other</div></div>
       <div class="hstat"><div class="hstat-val" id="statCites">—</div><div class="hstat-lbl">Total Citations</div></div>
     </div>
+    <div class="hstat-lbl" id="citeNote" style="margin-top:10px"></div>
   </div>
 </div>
 
@@ -198,6 +200,7 @@ a{color:var(--accent);text-decoration:none;}a:hover{text-decoration:underline;}
   </div>
 </div>
 
+<script src="research-tier.js"></script>
 <script>
 const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -244,6 +247,7 @@ let memberFilter = 'all'; // 'all' or member id
 let currentTab = 'list';
 let currentExportContent = '';
 let currentExportFmt = 'bibtex';
+let scholarIdx = null; // department members' Google Scholar papers (per-paper citations)
 
 async function fetchWithRetry(url) {
   const delays = [3000, 8000, 15000];
@@ -316,6 +320,10 @@ async function init() {
 
   allWorks.sort((a, b) => (b.publication_year || 0) - (a.publication_year || 0));
 
+  // Per-paper citations: Google Scholar where the title matches, otherwise OpenAlex
+  await loadScholarCitations();
+  scholarIdx = buildScholarIndex(withId.map(m => m.id));
+
   buildYearFilter();
   buildMemberChips(withId);
   updateHeroStats();
@@ -345,7 +353,11 @@ function updateHeroStats() {
   const jCount = allWorks.filter(w => classifyWork(w) === 'journal').length;
   const cCount = allWorks.filter(w => classifyWork(w) === 'conference').length;
   const otherCount = allWorks.filter(w => !['journal','conference'].includes(classifyWork(w))).length;
-  const totalCites = allWorks.reduce((s, w) => s + (w.cited_by_count || 0), 0);
+  const totalCites = allWorks.reduce((s, w) => s + citationsFor(w, scholarIdx).n, 0);
+  const gsMatched = allWorks.filter(w => citationsFor(w, scholarIdx).src === 'GS').length;
+  document.getElementById('citeNote').textContent = gsMatched
+    ? `Citations: Google Scholar for ${gsMatched} of ${allWorks.length} papers, OpenAlex for the rest. Paper list: OpenAlex.`
+    : 'Citations and paper list: OpenAlex.';
   document.getElementById('statTotal').textContent = allWorks.length;
   document.getElementById('statJournal').textContent = jCount;
   document.getElementById('statConf').textContent = cCount;
@@ -439,7 +451,7 @@ function pubCard(w) {
     ${venue ? `<div class="pub-venue">${esc(venue)}</div>` : ''}
     ${authors ? `<div class="pub-authors">${esc(authors)}</div>` : ''}
     <div class="pub-footer">
-      <span class="pub-cite-count">${(w.cited_by_count||0).toLocaleString()} citations</span>
+      <span class="pub-cite-count">${(() => { const c = citationsFor(w, scholarIdx); return `${c.n.toLocaleString()} citations ${citeSourceTag(c)}`; })()}</span>
       <div class="pub-links">
         ${doi ? `<a class="pub-link" href="${esc(doi)}" target="_blank" rel="noopener">DOI ↗</a>` : ''}
         ${oaUrl && !doi ? `<a class="pub-link" href="${esc(oaUrl)}" target="_blank" rel="noopener">Link ↗</a>` : ''}
@@ -490,7 +502,7 @@ function renderVenue(cat) {
       const doi = w.doi;
       const link = doi ? ` <a href="${esc(doi)}" target="_blank" rel="noopener" style="font-size:.75rem;color:var(--accent)">DOI ↗</a>` : '';
       const authors = (w.authorships||[]).slice(0,4).map(a=>a.author?.display_name).filter(Boolean).join(', ') + ((w.authorships||[]).length > 4 ? ' et al.' : '');
-      return `<div class="venue-paper"><div class="venue-paper-title">${esc(w.display_name||'Untitled')}${link}</div><div class="venue-paper-meta">${w.publication_year||'—'} · ${esc(authors)} · ${w.cited_by_count||0} citations</div></div>`;
+      return `<div class="venue-paper"><div class="venue-paper-title">${esc(w.display_name||'Untitled')}${link}</div><div class="venue-paper-meta">${w.publication_year||'—'} · ${esc(authors)} · ${citationsFor(w, scholarIdx).n} citations</div></div>`;
     }).join('');
     return `<div class="venue-section">
       <div class="venue-header" onclick="toggleVenue('${id}')">
@@ -571,7 +583,7 @@ function generateIEEE() {
 }
 
 function generateCSV() {
-  const rows = [['Title','Year','Type','Venue','Authors','Citations','DOI']];
+  const rows = [['Title','Year','Type','Venue','Authors','Citations','Citation source','DOI']];
   filteredWorks.forEach(w => {
     const authors = authorList(w.authorships).join('; ');
     const venue = w.primary_location?.source?.display_name||'';
@@ -582,7 +594,8 @@ function generateCSV() {
       classifyWork(w),
       `"${venue.replace(/"/g,'""')}"`,
       `"${authors.replace(/"/g,'""')}"`,
-      w.cited_by_count||0,
+      citationsFor(w, scholarIdx).n,
+      citationsFor(w, scholarIdx).src === 'GS' ? 'Google Scholar' : 'OpenAlex',
       doi
     ]);
   });
