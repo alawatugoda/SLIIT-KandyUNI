@@ -1266,8 +1266,8 @@
     "google_scholar_i10_index": 0,
     "research_field": "arts",
     "research_areas": [
-      "Data Science",
-      "Computer Science Applications"
+      "Business Intelligence",
+      "Analytics"
     ],
     "research_topics": [
       "Online Learning and Analytics"
@@ -1275,6 +1275,10 @@
     "research_areas_auto": [
       "Data Science",
       "Computer Science Applications"
+    ],
+    "research_areas_manual": [
+      "Business Intelligence",
+      "Analytics"
     ]
   },
   {
