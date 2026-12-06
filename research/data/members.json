@@ -1327,54 +1327,6 @@
     ]
   },
   {
-    "id": "athula-ekanayake",
-    "name": "Athula Ekanayake",
-    "openalex_id": "A5044023383",
-    "title": "Professor",
-    "department": "Business Management",
-    "email": "",
-    "orcid": null,
-    "last_synced": "2026-12-06T17:10:07.082734+00:00",
-    "works_count": 47,
-    "cited_by_count": 681,
-    "h_index": 11,
-    "journal_conference_count": 34,
-    "jc_cited_by_count": 612,
-    "journal_count": 26,
-    "conference_count": 8,
-    "book_count": 1,
-    "chapter_count": 7,
-    "preprint_count": 0,
-    "dissertation_count": 3,
-    "total_citations": 681,
-    "scholar_id": "tM8K2WAAAAAJ",
-    "google_scholar_h_index": 9,
-    "google_scholar_updated": "2026-12-06T07:10:33Z",
-    "google_scholar_citations": 606,
-    "google_scholar_i10_index": 9,
-    "research_field": "arts",
-    "research_areas": [
-      "Accounting",
-      "Food Science",
-      "Nutrition and Dietetics",
-      "Economics and Econometrics"
-    ],
-    "research_topics": [
-      "Auditing, Earnings Management, Governance",
-      "Folate and B Vitamins Research",
-      "Accounting and Organizational Management",
-      "Family Business Performance and Succession",
-      "Essential Oils and Antimicrobial Activity",
-      "Corporate Social Responsibility Reporting"
-    ],
-    "research_areas_auto": [
-      "Accounting",
-      "Food Science",
-      "Nutrition and Dietetics",
-      "Economics and Econometrics"
-    ]
-  },
-  {
     "id": "lelani-kandegamage",
     "name": "Lelani Kandegamage",
     "openalex_id": null,
