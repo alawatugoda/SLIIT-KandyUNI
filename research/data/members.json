@@ -850,11 +850,21 @@
     "google_scholar_citations": 1,
     "google_scholar_i10_index": 0,
     "research_areas": [
-      "Plant Science"
+      "AI",
+      "Machine Learning",
+      "Computer Science Applications"
     ],
     "research_topics": [
       "Plant-Microbe Interactions and Immunity",
       "Medical Image Segmentation Techniques"
+    ],
+    "research_areas_manual": [
+      "AI",
+      "Machine Learning",
+      "Computer Science Applications"
+    ],
+    "research_areas_auto": [
+      "Plant Science"
     ]
   },
   {
