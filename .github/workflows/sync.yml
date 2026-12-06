@@ -3,7 +3,12 @@ name: Sync OpenAlex Publications
 on:
   schedule:
       - cron: '30 20 * * *'   # every day, 20:30 UTC (02:00 Sri Lanka time)
-  workflow_dispatch:
+  workflow_dispatch:           # "Sync OpenAlex" button in the admin page, or the Actions tab
+    inputs:
+      member_id:
+        description: "Only this member id (blank = everyone)"
+        required: false
+        default: ""
 
 # Same group as the Google Scholar sync: if both start together, one waits
 concurrency:
@@ -20,6 +25,8 @@ jobs:
           python-version: '3.11'
       - run: pip install requests
       - name: Sync from OpenAlex
+        env:
+          ONLY_ID: ${{ github.event.inputs.member_id }}
         run: python3 sync_openalex.py
       - name: Commit changes
         run: |
