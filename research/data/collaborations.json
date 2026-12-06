@@ -1,25 +1,21 @@
 {
- "updated": "2026-12-06T17:10:07.956064+00:00",
- "works": 182,
- "works_external": 114,
- "works_international": 81,
- "institutions_count": 82,
+ "updated": "2026-12-06T17:21:46.213531+00:00",
+ "works": 137,
+ "works_external": 95,
+ "works_international": 66,
+ "institutions_count": 70,
  "countries": [
   {
    "code": "LK",
-   "works": 63
+   "works": 57
   },
   {
    "code": "AU",
-   "works": 20
+   "works": 18
   },
   {
    "code": "JP",
    "works": 14
-  },
-  {
-   "code": "US",
-   "works": 12
   },
   {
    "code": "CN",
@@ -27,14 +23,10 @@
   },
   {
    "code": "CA",
-   "works": 9
+   "works": 8
   },
   {
    "code": "MY",
-   "works": 7
-  },
-  {
-   "code": "AE",
    "works": 7
   },
   {
@@ -42,12 +34,20 @@
    "works": 7
   },
   {
+   "code": "AE",
+   "works": 7
+  },
+  {
    "code": "IE",
    "works": 6
   },
   {
+   "code": "US",
+   "works": 4
+  },
+  {
    "code": "GB",
-   "works": 6
+   "works": 4
   },
   {
    "code": "NO",
@@ -62,19 +62,11 @@
    "works": 2
   },
   {
-   "code": "CZ",
-   "works": 2
-  },
-  {
    "code": "TT",
    "works": 1
   },
   {
    "code": "ID",
-   "works": 1
-  },
-  {
-   "code": "RO",
    "works": 1
   }
  ],
@@ -82,7 +74,7 @@
   {
    "name": "University of Peradeniya",
    "country": "LK",
-   "works": 34
+   "works": 31
   },
   {
    "name": "Sabaragamuwa University of Sri Lanka",
@@ -115,11 +107,6 @@
    "works": 5
   },
   {
-   "name": "Rajarata University of Sri Lanka",
-   "country": "LK",
-   "works": 5
-  },
-  {
    "name": "Tun Hussein Onn University of Malaysia",
    "country": "MY",
    "works": 5
@@ -135,13 +122,13 @@
    "works": 4
   },
   {
-   "name": "Purdue University West Lafayette",
-   "country": "US",
+   "name": "RMIT University",
+   "country": "AU",
    "works": 4
   },
   {
-   "name": "RMIT University",
-   "country": "AU",
+   "name": "Rajarata University of Sri Lanka",
+   "country": "LK",
    "works": 4
   },
   {
@@ -162,11 +149,6 @@
   {
    "name": "Kochi University of Technology",
    "country": "JP",
-   "works": 3
-  },
-  {
-   "name": "Procter & Gamble (United States)",
-   "country": "US",
    "works": 3
   },
   {
@@ -200,11 +182,6 @@
    "works": 2
   },
   {
-   "name": "Eastern University, Sri Lanka",
-   "country": "LK",
-   "works": 2
-  },
-  {
    "name": "Indian Institute of Technology Madras",
    "country": "IN",
    "works": 2
@@ -215,11 +192,6 @@
    "works": 2
   },
   {
-   "name": "Macquarie University",
-   "country": "AU",
-   "works": 2
-  },
-  {
    "name": "Memorial University of Newfoundland",
    "country": "CA",
    "works": 2
@@ -227,11 +199,6 @@
   {
    "name": "Prince Sultan University",
    "country": "SA",
-   "works": 2
-  },
-  {
-   "name": "Tomas Bata University in Zl\u00edn",
-   "country": "CZ",
    "works": 2
   },
   {
@@ -270,13 +237,38 @@
    "works": 1
   },
   {
-   "name": "Brock University",
-   "country": "CA",
+   "name": "Carnegie Mellon University",
+   "country": "US",
    "works": 1
   },
   {
-   "name": "Carnegie Mellon University",
-   "country": "US",
+   "name": "Dr. B. R. Ambedkar National Institute of Technology Jalandhar",
+   "country": "IN",
+   "works": 1
+  },
+  {
+   "name": "ESOFT Uni",
+   "country": "LK",
+   "works": 1
+  },
+  {
+   "name": "Eastern University, Sri Lanka",
+   "country": "LK",
+   "works": 1
+  },
+  {
+   "name": "Griffith University",
+   "country": "AU",
+   "works": 1
+  },
+  {
+   "name": "Guangxi Academy of Sciences",
+   "country": "CN",
+   "works": 1
+  },
+  {
+   "name": "Huaqiao University",
+   "country": "CN",
    "works": 1
   }
  ],
@@ -350,11 +342,11 @@
      "works": 3
     },
     {
-     "code": "US",
+     "code": "TT",
      "works": 1
     },
     {
-     "code": "TT",
+     "code": "US",
      "works": 1
     },
     {
@@ -595,11 +587,11 @@
    ],
    "countries": [
     {
-     "code": "LK",
+     "code": "CA",
      "works": 1
     },
     {
-     "code": "CA",
+     "code": "LK",
      "works": 1
     }
    ]
@@ -797,81 +789,6 @@
     },
     {
      "code": "AU",
-     "works": 1
-    }
-   ]
-  },
-  "athula-ekanayake": {
-   "staff": [],
-   "institutions": [
-    {
-     "name": "Purdue University West Lafayette",
-     "country": "US",
-     "works": 4
-    },
-    {
-     "name": "University of Peradeniya",
-     "country": "LK",
-     "works": 3
-    },
-    {
-     "name": "Procter & Gamble (United States)",
-     "country": "US",
-     "works": 3
-    },
-    {
-     "name": "Macquarie University",
-     "country": "AU",
-     "works": 2
-    },
-    {
-     "name": "Tomas Bata University in Zl\u00edn",
-     "country": "CZ",
-     "works": 2
-    },
-    {
-     "name": "University of Huddersfield",
-     "country": "GB",
-     "works": 1
-    },
-    {
-     "name": "De Montfort University",
-     "country": "GB",
-     "works": 1
-    },
-    {
-     "name": "University of Essex",
-     "country": "GB",
-     "works": 1
-    }
-   ],
-   "countries": [
-    {
-     "code": "US",
-     "works": 8
-    },
-    {
-     "code": "LK",
-     "works": 6
-    },
-    {
-     "code": "GB",
-     "works": 2
-    },
-    {
-     "code": "AU",
-     "works": 2
-    },
-    {
-     "code": "CZ",
-     "works": 2
-    },
-    {
-     "code": "RO",
-     "works": 1
-    },
-    {
-     "code": "CA",
      "works": 1
     }
    ]
