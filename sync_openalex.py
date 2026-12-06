@@ -114,20 +114,35 @@ def type_counts(works):
 
 
 def research_profile(works):
-    """Top subfields (broad areas) and topics (specific) across the member's papers."""
+    """Top subfields (broad areas) and topics (specific) across the member's papers.
+
+    OpenAlex guesses each paper's topic automatically, and a single paper can
+    land in an unrelated area. So an area or topic is shown only when it comes
+    up in at least 2 papers. Members with only a few papers (1-3) get their
+    most common one even if it appears once, so they are not left blank.
+    """
     areas, topics = Counter(), Counter()
+    papers = 0
     for w in works:
         if classify_work(w) == 'other':
             continue
+        papers += 1
         t = w.get('primary_topic') or {}
         if t.get('display_name'):
             topics[t['display_name']] += 1
         sub = (t.get('subfield') or {}).get('display_name')
         if sub:
             areas[sub] += 1
+
+    def pick(counter, limit, fallback):
+        repeated = [name for name, n in counter.most_common(limit) if n >= 2]
+        if repeated or papers > 3:
+            return repeated
+        return [name for name, _ in counter.most_common(fallback)]
+
     return {
-        'research_areas':  [a for a, _ in areas.most_common(4)],
-        'research_topics': [t for t, _ in topics.most_common(6)],
+        'research_areas':  pick(areas, 4, 1),
+        'research_topics': pick(topics, 6, 2),
     }
 
 
