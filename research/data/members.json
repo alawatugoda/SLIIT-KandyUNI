@@ -342,7 +342,18 @@
     "scholar_id": null,
     "google_scholar_h_index": null,
     "google_scholar_updated": null,
-    "research_field": "applied"
+    "research_field": "applied",
+    "research_areas_manual": [
+      "Machine Learning",
+      "AI",
+      "Software Engineering"
+    ],
+    "research_areas": [
+      "Machine Learning",
+      "AI",
+      "Software Engineering"
+    ],
+    "research_areas_auto": []
   },
   {
     "id": "chaumika-ragunathan",
