@@ -85,10 +85,6 @@ a{color:var(--accent);text-decoration:none;}a:hover{text-decoration:underline;}
 .pub-venue{font-size:.82rem;color:var(--fg-muted);font-style:italic;}
 .pub-authors{font-size:.8rem;color:var(--fg-muted);}
 .pub-footer{display:flex;justify-content:space-between;align-items:center;padding-top:6px;border-top:1px solid var(--border);flex-wrap:wrap;gap:6px;}
-.cite-note{margin-top:10px;font-size:.78rem;color:var(--fg-muted);background:var(--tag-bg);border-radius:8px;padding:7px 11px;line-height:1.5;}
-.cite-note strong{color:var(--fg);}
-.cite-note span[title]{cursor:help;}
-.cite-src{font-size:.68rem;background:var(--tag-bg);color:var(--fg-muted);padding:1px 6px;border-radius:4px;margin-left:4px;}
 .pub-cite-count{font-size:.8rem;color:var(--fg-muted);}
 .pub-links{display:flex;gap:10px;}
 .pub-link{font-size:.78rem;color:var(--accent);font-weight:500;}
@@ -247,13 +243,11 @@ async function init() {
   await loadPublications();
 }
 
-let scholarIdx = null; // this member's Google Scholar papers (per-paper citations)
 
 async function loadPublications() {
   document.getElementById('mainContent').innerHTML = '<div class="spinner"></div>';
   try {
-    const [works] = await Promise.all([fetchAllWorks(member.openalex_id), loadScholarCitations()]);
-    scholarIdx = buildScholarIndex([member.id], works);
+    const works = await fetchAllWorks(member.openalex_id);
     allWorks = works.sort((a,b) => (b.publication_year||0) - (a.publication_year||0));
     jcWorks = allWorks.filter(w => ['journal','conference'].includes(classifyWork(w)));
     buildYearFilter();
@@ -312,28 +306,7 @@ function updateProfileStats() {
   const asOf = tot.updated && tot.citationsSource === 'Google Scholar'
     ? `, updated ${new Date(tot.updated).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : '';
   document.getElementById('statSource').textContent =
-    `Citations & h-index: ${totalsSourceLabel(tot)}${asOf} · Paper list: OpenAlex · `
-    + (scholarIdx && scholarIdx.size
-        ? (() => { const all = allWorks.map(w => citationsFor(w, scholarIdx)); const gs = all.filter(c => c.src === 'GS').length, sim = all.filter(c => c.how === 'similar').length;
-            return `Per-paper citations: Google Scholar (${gs} of ${allWorks.length} papers matched${sim ? `, ${sim} by similar title (≈)` : ''}; the rest from OpenAlex)`; })()
-        : `Per-paper citations: OpenAlex`);
-
-  // Note under the total: how the listed papers' citations add up
-  const note = document.getElementById('statCiteNote');
-  const cb = tot.citationsSource === 'Google Scholar' ? citationBreakdown(allWorks, scholarIdx) : null;
-  const rest = cb ? tot.citations - cb.gs : 0;  // citations of Google Scholar papers not in this list
-  if (cb && (rest > 0 || cb.oaPapers)) {
-    const n = x => `<strong>${x.toLocaleString()}</strong>`;
-    const pl = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
-    const parts = [`${n(cb.gs)} from papers listed below`];
-    if (rest > 0) parts.push(`${n(rest)} from papers on Google Scholar that are not in this list`
-      + ` <span title="Google Scholar papers that OpenAlex does not have (or whose titles differ too much to match), and items such as theses, slides or reports. Their citations count in the Google Scholar total, but they are not listed here.">ⓘ</span>`);
-    let text = `Total ${n(tot.citations)} (Google Scholar profile) — ${parts.join(', ')}.`;
-    if (cb.oaPapers) text += ` ${pl(cb.oaPapers, 'listed paper')} ${cb.oaPapers === 1 ? 'is' : 'are'} not on the Google Scholar profile`
-      + (cb.oa ? ` — ${cb.oaPapers === 1 ? 'its' : 'their'} ${n(cb.oa)} OpenAlex citations are not in the total` : '') + '.';
-    note.innerHTML = text;
-    note.style.display = '';
-  } else note.style.display = 'none';
+    `Citations, h-index${tot.i10 != null ? ', i10' : ''}: ${totalsSourceLabel(tot)}${asOf} · Papers: OpenAlex`;
 
   // Per-type breakdown
   const jCount  = allWorks.filter(w => classifyWork(w) === 'journal').length;
@@ -496,7 +469,7 @@ function pubCard(w) {
     ${venue ? `<div class="pub-venue">${esc(venue)}</div>` : ''}
     ${authors ? `<div class="pub-authors">${esc(authors)}</div>` : ''}
     <div class="pub-footer">
-      <span class="pub-cite-count">${(() => { const c = citationsFor(w, scholarIdx); return `${c.n.toLocaleString()} citations ${citeSourceTag(c)}`; })()}</span>
+      <span></span>
       <div class="pub-links">
         ${doi ? `<a class="pub-link" href="${esc(doi)}" target="_blank" rel="noopener">DOI ↗</a>` : ''}
         ${oaUrl && !doi ? `<a class="pub-link" href="${esc(oaUrl)}" target="_blank" rel="noopener">Link ↗</a>` : ''}
@@ -570,7 +543,7 @@ function renderVenueTab(cat) {
         + ((w.authorships||[]).length > 4 ? ' et al.' : '');
       return `<div class="venue-paper">
         <div class="venue-paper-title">${esc(w.display_name || 'Untitled')}${link}</div>
-        <div class="venue-paper-meta">${w.publication_year || '—'} · ${esc(authors)} · ${citationsFor(w, scholarIdx).n} citations</div>
+        <div class="venue-paper-meta">${w.publication_year || '—'} · ${esc(authors)}</div>
       </div>`;
     }).join('');
     return `<div class="venue-section">
@@ -624,7 +597,6 @@ function renderProfile() {
           <div class="pstat"><div class="pstat-val" id="statH">—</div><div class="pstat-lbl">h-index</div></div>
           <div class="pstat" id="statI10Wrap" style="display:none"><div class="pstat-val" id="statI10">—</div><div class="pstat-lbl">i10-index</div></div>
         </div>
-        <div class="cite-note" id="statCiteNote" style="display:none"></div>
         <div class="pstat-lbl" id="statSource" style="margin-top:6px"></div>
         <div class="stat-breakdown-row" id="statBreakdown"></div>
         <div id="tierBox"></div>
