@@ -1001,13 +1001,31 @@
     "department": "Business Management",
     "email": "",
     "orcid": null,
-    "last_synced": null,
+    "last_synced": "2026-12-06T16:26:43.573097+00:00",
     "scholar_id": "ea4_yi4AAAAJ",
     "research_field": "arts",
     "google_scholar_citations": 1,
     "google_scholar_h_index": 1,
     "google_scholar_i10_index": 0,
-    "google_scholar_updated": "2026-12-06T16:25:24Z"
+    "google_scholar_updated": "2026-12-06T16:25:24Z",
+    "works_count": 1,
+    "cited_by_count": 0,
+    "h_index": 0,
+    "journal_count": 1,
+    "conference_count": 0,
+    "book_count": 0,
+    "chapter_count": 0,
+    "preprint_count": 0,
+    "dissertation_count": 0,
+    "journal_conference_count": 1,
+    "jc_cited_by_count": 0,
+    "total_citations": 0,
+    "research_areas": [
+      "Life-span and Life-course Studies"
+    ],
+    "research_topics": [
+      "Generational Differences and Trends"
+    ]
   },
   {
     "id": "athula-ekanayake",
