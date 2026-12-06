@@ -808,10 +808,18 @@
     "google_scholar_updated": null,
     "research_field": "applied",
     "research_areas": [
-      "Education"
+      "Education",
+      "Computer Science Applications"
     ],
     "research_topics": [
       "Artificial Intelligence in Education"
+    ],
+    "research_areas_manual": [
+      "Education",
+      "Computer Science Applications"
+    ],
+    "research_areas_auto": [
+      "Education"
     ]
   },
   {
