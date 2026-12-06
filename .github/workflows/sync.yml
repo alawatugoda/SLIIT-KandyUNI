@@ -32,7 +32,7 @@ jobs:
         run: |
           git config user.name "GitHub Actions"
           git config user.email "actions@github.com"
-          git add research/data/members.json research/data/sync_meta.json
+          git add research/data   # members.json, sync_meta.json, collaborations.json
           git diff --staged --quiet || git commit -m "Auto-sync OpenAlex data [$(date -u +%Y-%m-%d)]"
           # pick up anything the admin page or the Google Scholar sync saved meanwhile
           git pull --rebase
