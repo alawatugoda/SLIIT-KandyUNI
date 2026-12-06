@@ -28,11 +28,19 @@
     "research_field": "applied",
     "research_areas": [
       "Electrical and Electronic Engineering",
-      "Environmental Engineering"
+      "Computer Science Applications"
     ],
     "research_topics": [
       "Smart Grid Energy Management",
       "Hydrological Forecasting Using AI"
+    ],
+    "research_areas_manual": [
+      "Electrical and Electronic Engineering",
+      "Computer Science Applications"
+    ],
+    "research_areas_auto": [
+      "Electrical and Electronic Engineering",
+      "Environmental Engineering"
     ]
   },
   {
