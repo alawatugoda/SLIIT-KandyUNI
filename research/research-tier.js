@@ -80,6 +80,57 @@ function totalsSourceLabel(t) {
   return `citations: ${t.citationsSource} · h-index: ${t.hSource}`;
 }
 
+// ── Per-paper citations: Google Scholar first, OpenAlex fallback ──
+// data/scholar_citations.json is written monthly by the Google Scholar sync:
+//   { "<member id>": { updated, articles: [{ title, year, cites }] } }
+// OpenAlex papers are matched to it by (normalised) title.
+let SCHOLAR_CITES = null;
+async function loadScholarCitations() {
+  if (SCHOLAR_CITES) return SCHOLAR_CITES;
+  try {
+    const r = await fetch('data/scholar_citations.json?_=' + Date.now());
+    SCHOLAR_CITES = r.ok ? await r.json() : {};
+  } catch { SCHOLAR_CITES = {}; }
+  return SCHOLAR_CITES;
+}
+
+function normTitle(t) {
+  return String(t || '').toLowerCase()
+    .replace(/<[^>]+>/g, ' ')                         // stray HTML tags
+    .normalize('NFKD').replace(/[̀-ͯ]/g, '') // accents
+    .replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+// Lookup table for the given members' Google Scholar papers
+function buildScholarIndex(memberIds) {
+  const exact = new Map(), prefix = new Map();
+  const put = (map, k, v) => map.set(k, Math.max(map.get(k) ?? 0, v));
+  (memberIds || []).forEach(id => (SCHOLAR_CITES?.[id]?.articles || []).forEach(a => {
+    const k = normTitle(a.title);
+    if (!k) return;
+    put(exact, k, a.cites || 0);
+    if (k.length >= 50) put(prefix, k.slice(0, 50), a.cites || 0);
+  }));
+  return { exact, prefix, size: exact.size };
+}
+
+// { n, src: 'GS' | 'OA' } for one OpenAlex work
+function citationsFor(w, idx) {
+  const k = normTitle(w.display_name || w.title);
+  if (idx && idx.size && k) {
+    if (idx.exact.has(k)) return { n: idx.exact.get(k), src: 'GS' };
+    // long titles: Google Scholar sometimes cuts or extends the subtitle
+    if (k.length >= 50 && idx.prefix.has(k.slice(0, 50))) return { n: idx.prefix.get(k.slice(0, 50)), src: 'GS' };
+  }
+  return { n: w.cited_by_count || 0, src: 'OA' };
+}
+
+function citeSourceTag(c) {
+  return c.src === 'GS'
+    ? `<span class="cite-src" title="Citations from Google Scholar">Google Scholar</span>`
+    : `<span class="cite-src" title="No matching Google Scholar paper — citations from OpenAlex">OpenAlex</span>`;
+}
+
 function tierBadge(t) {
   const next = t.nextName ? ` · ${t.nextName} needs h-index ${t.nextMin}` : '';
   return `<span class="tier-badge tier-t${t.idx}" title="UGC Circular 05/2018 (i) — h-index ${t.h} (${t.source})${next}">${t.name}</span>`;
