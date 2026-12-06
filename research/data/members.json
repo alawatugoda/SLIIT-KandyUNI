@@ -124,11 +124,23 @@
     "research_field": "applied",
     "research_areas": [
       "Information Systems",
-      "Mechanical Engineering"
+      "Computer Science Applications",
+      "AI",
+      "Machine Learning"
     ],
     "research_topics": [
       "Service-Oriented Architecture and Web Services",
       "Design Education and Practice"
+    ],
+    "research_areas_manual": [
+      "Information Systems",
+      "Computer Science Applications",
+      "AI",
+      "Machine Learning"
+    ],
+    "research_areas_auto": [
+      "Information Systems",
+      "Mechanical Engineering"
     ]
   },
   {
