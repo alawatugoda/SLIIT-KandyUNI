@@ -26,6 +26,21 @@ a{color:var(--accent);text-decoration:none;} a:hover{text-decoration:underline;}
 .hstat{display:flex;flex-direction:column;}
 .hstat-val{font-size:1.5rem;font-weight:700;line-height:1.1;}
 .hstat-lbl{font-size:.75rem;color:var(--fg-muted);}
+/* co-author split: one ordinal blue ramp, more reach = stronger */
+:root{--s1:#84b9f3;--s2:#257de0;--s3:#0f4a96;}
+@media(prefers-color-scheme:dark){:root{--s1:#1757ac;--s2:#338ced;--s3:#9dc8f7;}}
+.split{margin-top:22px;max-width:720px;}
+.split-title{font-size:.82rem;font-weight:600;margin-bottom:8px;}
+.split-bar{display:flex;gap:2px;height:14px;position:relative;}
+.split-bar .seg{height:100%;min-width:3px;cursor:default;}
+.split-bar .seg:first-child{border-radius:4px 0 0 4px;} .split-bar .seg:last-child{border-radius:0 4px 4px 0;}
+.split-bar .seg:hover{filter:brightness(1.08);outline:2px solid var(--fg);outline-offset:1px;}
+.split-legend{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px;font-size:.8rem;}
+.split-legend li{list-style:none;display:flex;align-items:center;gap:7px;}
+.split-legend i{width:10px;height:10px;border-radius:3px;display:inline-block;}
+.split-legend b{font-variant-numeric:tabular-nums;}
+.split-legend span{color:var(--fg-muted);}
+.split-tip{position:absolute;bottom:22px;transform:translateX(-50%);background:var(--fg);color:var(--bg);font-size:.75rem;padding:5px 9px;border-radius:6px;white-space:nowrap;pointer-events:none;display:none;}
 
 .content{max-width:1100px;margin:0 auto;padding:24px 24px 64px;display:grid;grid-template-columns:1fr 1fr;gap:20px;}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 20px;}
@@ -72,6 +87,7 @@ tr:last-child td{border-bottom:none;}
     <h1>Research Collaborations</h1>
     <p>Who our staff publish with — inside SLIIT KandyUni and at other institutions, from OpenAlex.</p>
     <div class="hero-stats" id="stats"></div>
+    <div class="split" id="split"></div>
   </div>
 </div>
 
@@ -103,12 +119,39 @@ async function init() {
   const abroad = C.countries.filter(c => c.code !== 'LK').length;
   document.getElementById('stats').innerHTML = [
     [C.works, 'Papers'],
-    [`${pct(C.works_external, C.works)}%`, 'With co-authors from other institutions'],
-    [`${pct(C.works_international, C.works)}%`, 'With international co-authors'],
     [C.institutions_count ?? C.institutions.length, 'Partner institutions'],
     [abroad, abroad === 1 ? 'Country abroad' : 'Countries abroad'],
   ].map(([v, l]) => `<div class="hstat"><div class="hstat-val">${v}</div><div class="hstat-lbl">${l}</div></div>`).join('');
+  renderSplit();
   render();
+}
+
+// Every paper falls in exactly one group, so the three shares add up to 100%.
+function renderSplit() {
+  const intl = C.works_international, local = C.works_external - C.works_international, own = C.works - C.works_external;
+  const groups = [
+    { n: own,   label: 'SLIIT co-authors only', col: 'var(--s1)' },
+    { n: local, label: 'With other Sri Lankan institutions', col: 'var(--s2)' },
+    { n: intl,  label: 'With international co-authors', col: 'var(--s3)' },
+  ];
+  // whole-number percentages that still total 100 (largest remainder)
+  const raw = groups.map(g => g.n * 100 / C.works), p = raw.map(Math.floor);
+  raw.map((r, i) => [r - p[i], i]).sort((a, b) => b[0] - a[0]).slice(0, 100 - p.reduce((a, b) => a + b, 0)).forEach(([, i]) => p[i]++);
+  groups.forEach((g, i) => g.p = p[i]);
+  const el = document.getElementById('split');
+  el.innerHTML = `<div class="split-title">Who co-authors our ${C.works} papers</div>
+    <div class="split-bar" role="img" aria-label="${groups.map(g => `${g.label}: ${g.n} papers, ${g.p}%`).join('; ')}">
+      ${groups.filter(g => g.n > 0).map(g => `<div class="seg" style="flex:${g.n};background:${g.col}" data-tip="${esc(g.label)}: ${g.n} papers (${g.p}%)"></div>`).join('')}
+      <div class="split-tip"></div></div>
+    <ul class="split-legend">${groups.map(g => `<li><i style="background:${g.col}"></i>${esc(g.label)} <b>${g.p}%</b> <span>(${g.n})</span></li>`).join('')}</ul>`;
+  const bar = el.querySelector('.split-bar'), tip = el.querySelector('.split-tip');
+  bar.querySelectorAll('.seg').forEach(seg => {
+    seg.addEventListener('mouseenter', () => {
+      tip.textContent = seg.dataset.tip; tip.style.display = 'block';
+      tip.style.left = Math.min(Math.max(seg.offsetLeft + seg.offsetWidth / 2, tip.offsetWidth / 2), bar.offsetWidth - tip.offsetWidth / 2) + 'px';
+    });
+    seg.addEventListener('mouseleave', () => tip.style.display = 'none');
+  });
 }
 
 function render() {
