@@ -483,10 +483,20 @@
     "google_scholar_updated": null,
     "research_field": "applied",
     "research_areas": [
-      "Music"
+      "AI",
+      "Machine Learning",
+      "Computer Science Applications"
     ],
     "research_topics": [
       "Music Technology and Sound Studies"
+    ],
+    "research_areas_manual": [
+      "AI",
+      "Machine Learning",
+      "Computer Science Applications"
+    ],
+    "research_areas_auto": [
+      "Music"
     ]
   },
   {
