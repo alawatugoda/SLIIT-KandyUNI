@@ -28,7 +28,9 @@
     "research_field": "applied",
     "research_areas": [
       "Electrical and Electronic Engineering",
-      "Computer Science Applications"
+      "Computer Science Applications",
+      "AI",
+      "Machine Learning"
     ],
     "research_topics": [
       "Smart Grid Energy Management",
@@ -36,7 +38,9 @@
     ],
     "research_areas_manual": [
       "Electrical and Electronic Engineering",
-      "Computer Science Applications"
+      "Computer Science Applications",
+      "AI",
+      "Machine Learning"
     ],
     "research_areas_auto": [
       "Electrical and Electronic Engineering",
