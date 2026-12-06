@@ -686,7 +686,8 @@
     "research_areas": [
       "AI",
       "Machine Learning",
-      "Computer Science Applications"
+      "Computer Science Applications",
+      "Data Science"
     ],
     "research_topics": [
       "Hair Growth and Disorders",
@@ -695,7 +696,8 @@
     "research_areas_manual": [
       "AI",
       "Machine Learning",
-      "Computer Science Applications"
+      "Computer Science Applications",
+      "Data Science"
     ],
     "research_areas_auto": [
       "Machine Learning",
