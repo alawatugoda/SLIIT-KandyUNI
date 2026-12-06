@@ -1,0 +1,845 @@
+{
+ "updated": "2026-12-06T13:37:44.966968+00:00",
+ "works": 181,
+ "works_external": 113,
+ "works_international": 80,
+ "institutions_count": 81,
+ "countries": [
+  {
+   "code": "LK",
+   "works": 62
+  },
+  {
+   "code": "AU",
+   "works": 19
+  },
+  {
+   "code": "JP",
+   "works": 14
+  },
+  {
+   "code": "US",
+   "works": 12
+  },
+  {
+   "code": "CN",
+   "works": 10
+  },
+  {
+   "code": "CA",
+   "works": 9
+  },
+  {
+   "code": "MY",
+   "works": 7
+  },
+  {
+   "code": "AE",
+   "works": 7
+  },
+  {
+   "code": "IN",
+   "works": 7
+  },
+  {
+   "code": "IE",
+   "works": 6
+  },
+  {
+   "code": "GB",
+   "works": 6
+  },
+  {
+   "code": "NO",
+   "works": 4
+  },
+  {
+   "code": "FI",
+   "works": 2
+  },
+  {
+   "code": "SA",
+   "works": 2
+  },
+  {
+   "code": "CZ",
+   "works": 2
+  },
+  {
+   "code": "TT",
+   "works": 1
+  },
+  {
+   "code": "ID",
+   "works": 1
+  },
+  {
+   "code": "RO",
+   "works": 1
+  }
+ ],
+ "institutions": [
+  {
+   "name": "University of Peradeniya",
+   "country": "LK",
+   "works": 34
+  },
+  {
+   "name": "Sabaragamuwa University of Sri Lanka",
+   "country": "LK",
+   "works": 10
+  },
+  {
+   "name": "University of Aizu",
+   "country": "JP",
+   "works": 10
+  },
+  {
+   "name": "University of Waterloo",
+   "country": "CA",
+   "works": 7
+  },
+  {
+   "name": "Wuhan University of Technology",
+   "country": "CN",
+   "works": 7
+  },
+  {
+   "name": "Atlantic Technological University",
+   "country": "IE",
+   "works": 6
+  },
+  {
+   "name": "Queensland University of Technology",
+   "country": "AU",
+   "works": 5
+  },
+  {
+   "name": "Rajarata University of Sri Lanka",
+   "country": "LK",
+   "works": 5
+  },
+  {
+   "name": "Tun Hussein Onn University of Malaysia",
+   "country": "MY",
+   "works": 5
+  },
+  {
+   "name": "Khalifa University of Science and Technology",
+   "country": "AE",
+   "works": 4
+  },
+  {
+   "name": "Norwegian University of Science and Technology",
+   "country": "NO",
+   "works": 4
+  },
+  {
+   "name": "Purdue University West Lafayette",
+   "country": "US",
+   "works": 4
+  },
+  {
+   "name": "RMIT University",
+   "country": "AU",
+   "works": 4
+  },
+  {
+   "name": "Guangdong University of Science and Technology",
+   "country": "CN",
+   "works": 3
+  },
+  {
+   "name": "Indian Institute of Technology Roorkee",
+   "country": "IN",
+   "works": 3
+  },
+  {
+   "name": "Kochi University of Technology",
+   "country": "JP",
+   "works": 3
+  },
+  {
+   "name": "Procter & Gamble (United States)",
+   "country": "US",
+   "works": 3
+  },
+  {
+   "name": "Rabdan Academy",
+   "country": "AE",
+   "works": 3
+  },
+  {
+   "name": "UNSW Canberra",
+   "country": "AU",
+   "works": 3
+  },
+  {
+   "name": "Uva Wellassa University",
+   "country": "LK",
+   "works": 3
+  },
+  {
+   "name": "ALS (Australia)",
+   "country": "AU",
+   "works": 2
+  },
+  {
+   "name": "Aalto University",
+   "country": "FI",
+   "works": 2
+  },
+  {
+   "name": "Curtin University",
+   "country": "AU",
+   "works": 2
+  },
+  {
+   "name": "Eastern University, Sri Lanka",
+   "country": "LK",
+   "works": 2
+  },
+  {
+   "name": "Indian Institute of Technology Madras",
+   "country": "IN",
+   "works": 2
+  },
+  {
+   "name": "Liverpool John Moores University",
+   "country": "GB",
+   "works": 2
+  },
+  {
+   "name": "Macquarie University",
+   "country": "AU",
+   "works": 2
+  },
+  {
+   "name": "Memorial University of Newfoundland",
+   "country": "CA",
+   "works": 2
+  },
+  {
+   "name": "Prince Sultan University",
+   "country": "SA",
+   "works": 2
+  },
+  {
+   "name": "Tomas Bata University in Zl\u00edn",
+   "country": "CZ",
+   "works": 2
+  },
+  {
+   "name": "University of Sri Jayewardenepura",
+   "country": "LK",
+   "works": 2
+  },
+  {
+   "name": "Western Sydney University",
+   "country": "AU",
+   "works": 2
+  },
+  {
+   "name": "Xiamen University Malaysia",
+   "country": "MY",
+   "works": 2
+  },
+  {
+   "name": "Adelaide University",
+   "country": "AU",
+   "works": 1
+  },
+  {
+   "name": "Akita Prefectural University",
+   "country": "JP",
+   "works": 1
+  },
+  {
+   "name": "Arthur C. Clarke Centre for Modern Technologies",
+   "country": "LK",
+   "works": 1
+  },
+  {
+   "name": "Brock University",
+   "country": "CA",
+   "works": 1
+  },
+  {
+   "name": "Carnegie Mellon University",
+   "country": "US",
+   "works": 1
+  },
+  {
+   "name": "Conagra Brands (United States)",
+   "country": "US",
+   "works": 1
+  },
+  {
+   "name": "De Montfort University",
+   "country": "GB",
+   "works": 1
+  }
+ ],
+ "internal": [
+  {
+   "a": "anjali-kiriella",
+   "b": "oshadi-senevirathna",
+   "works": 1
+  }
+ ],
+ "members": {
+  "madhawa-herath-mw4qkvkp": {
+   "staff": [],
+   "institutions": [
+    {
+     "name": "University of Waterloo",
+     "country": "CA",
+     "works": 7
+    },
+    {
+     "name": "Atlantic Technological University",
+     "country": "IE",
+     "works": 4
+    },
+    {
+     "name": "Kochi University of Technology",
+     "country": "JP",
+     "works": 3
+    },
+    {
+     "name": "Memorial University of Newfoundland",
+     "country": "CA",
+     "works": 2
+    },
+    {
+     "name": "Curtin University",
+     "country": "AU",
+     "works": 2
+    },
+    {
+     "name": "University of the West Indies",
+     "country": "TT",
+     "works": 1
+    },
+    {
+     "name": "Indiana University Bloomington",
+     "country": "US",
+     "works": 1
+    },
+    {
+     "name": "Indiana University",
+     "country": "US",
+     "works": 1
+    }
+   ],
+   "countries": [
+    {
+     "code": "CA",
+     "works": 7
+    },
+    {
+     "code": "IE",
+     "works": 4
+    },
+    {
+     "code": "JP",
+     "works": 3
+    },
+    {
+     "code": "AU",
+     "works": 3
+    },
+    {
+     "code": "TT",
+     "works": 1
+    },
+    {
+     "code": "US",
+     "works": 1
+    },
+    {
+     "code": "LK",
+     "works": 1
+    }
+   ]
+  },
+  "janaka-alawatugoda-mw4qjlh5": {
+   "staff": [],
+   "institutions": [
+    {
+     "name": "University of Peradeniya",
+     "country": "LK",
+     "works": 25
+    },
+    {
+     "name": "Queensland University of Technology",
+     "country": "AU",
+     "works": 5
+    },
+    {
+     "name": "Tun Hussein Onn University of Malaysia",
+     "country": "MY",
+     "works": 5
+    },
+    {
+     "name": "RMIT University",
+     "country": "AU",
+     "works": 4
+    },
+    {
+     "name": "Khalifa University of Science and Technology",
+     "country": "AE",
+     "works": 4
+    },
+    {
+     "name": "Norwegian University of Science and Technology",
+     "country": "NO",
+     "works": 4
+    },
+    {
+     "name": "UNSW Canberra",
+     "country": "AU",
+     "works": 3
+    },
+    {
+     "name": "Indian Institute of Technology Roorkee",
+     "country": "IN",
+     "works": 3
+    }
+   ],
+   "countries": [
+    {
+     "code": "LK",
+     "works": 27
+    },
+    {
+     "code": "AU",
+     "works": 13
+    },
+    {
+     "code": "MY",
+     "works": 7
+    },
+    {
+     "code": "AE",
+     "works": 7
+    },
+    {
+     "code": "IN",
+     "works": 6
+    },
+    {
+     "code": "NO",
+     "works": 4
+    },
+    {
+     "code": "GB",
+     "works": 3
+    },
+    {
+     "code": "CN",
+     "works": 3
+    },
+    {
+     "code": "US",
+     "works": 2
+    },
+    {
+     "code": "IE",
+     "works": 2
+    },
+    {
+     "code": "FI",
+     "works": 2
+    },
+    {
+     "code": "JP",
+     "works": 1
+    },
+    {
+     "code": "ID",
+     "works": 1
+    }
+   ]
+  },
+  "chathurika-koswatte": {
+   "staff": [],
+   "institutions": [
+    {
+     "name": "University of Aizu",
+     "country": "JP",
+     "works": 10
+    },
+    {
+     "name": "Sabaragamuwa University of Sri Lanka",
+     "country": "LK",
+     "works": 5
+    },
+    {
+     "name": "Carnegie Mellon University",
+     "country": "US",
+     "works": 1
+    },
+    {
+     "name": "Akita Prefectural University",
+     "country": "JP",
+     "works": 1
+    }
+   ],
+   "countries": [
+    {
+     "code": "JP",
+     "works": 10
+    },
+    {
+     "code": "LK",
+     "works": 5
+    },
+    {
+     "code": "US",
+     "works": 1
+    }
+   ]
+  },
+  "gihani-gunarathna": {
+   "staff": [],
+   "institutions": [
+    {
+     "name": "University of Peradeniya",
+     "country": "LK",
+     "works": 1
+    }
+   ],
+   "countries": [
+    {
+     "code": "LK",
+     "works": 1
+    }
+   ]
+  },
+  "chathuni-thilakarathne": {
+   "staff": [],
+   "institutions": [
+    {
+     "name": "University of Sri Jayewardenepura",
+     "country": "LK",
+     "works": 1
+    },
+    {
+     "name": "ESOFT Uni",
+     "country": "LK",
+     "works": 1
+    }
+   ],
+   "countries": [
+    {
+     "code": "LK",
+     "works": 2
+    }
+   ]
+  },
+  "kaushalya-premarathne": {
+   "staff": [],
+   "institutions": [
+    {
+     "name": "Adelaide University",
+     "country": "AU",
+     "works": 1
+    },
+    {
+     "name": "The University of Adelaide",
+     "country": "AU",
+     "works": 1
+    }
+   ],
+   "countries": [
+    {
+     "code": "AU",
+     "works": 1
+    }
+   ]
+  },
+  "anjali-kiriella": {
+   "staff": [
+    {
+     "id": "oshadi-senevirathna",
+     "works": 1
+    }
+   ],
+   "institutions": [],
+   "countries": []
+  },
+  "oshadi-senevirathna": {
+   "staff": [
+    {
+     "id": "anjali-kiriella",
+     "works": 1
+    }
+   ],
+   "institutions": [],
+   "countries": []
+  },
+  "ayodya-herath": {
+   "staff": [],
+   "institutions": [
+    {
+     "name": "University of Alberta",
+     "country": "CA",
+     "works": 1
+    },
+    {
+     "name": "University of Vavuniya",
+     "country": "LK",
+     "works": 1
+    }
+   ],
+   "countries": [
+    {
+     "code": "CA",
+     "works": 1
+    },
+    {
+     "code": "LK",
+     "works": 1
+    }
+   ]
+  },
+  "sujeewa-kodithuwakku": {
+   "staff": [],
+   "institutions": [
+    {
+     "name": "Sabaragamuwa University of Sri Lanka",
+     "country": "LK",
+     "works": 3
+    },
+    {
+     "name": "University of Peradeniya",
+     "country": "LK",
+     "works": 1
+    },
+    {
+     "name": "Teaching Hospital Kandy",
+     "country": "LK",
+     "works": 1
+    }
+   ],
+   "countries": [
+    {
+     "code": "LK",
+     "works": 4
+    }
+   ]
+  },
+  "shashini-bulumulla": {
+   "staff": [],
+   "institutions": [
+    {
+     "name": "Sabaragamuwa University of Sri Lanka",
+     "country": "LK",
+     "works": 2
+    }
+   ],
+   "countries": [
+    {
+     "code": "LK",
+     "works": 2
+    }
+   ]
+  },
+  "buddhika-suraweera": {
+   "staff": [],
+   "institutions": [
+    {
+     "name": "University of Kelaniya",
+     "country": "LK",
+     "works": 1
+    },
+    {
+     "name": "Rajarata University of Sri Lanka",
+     "country": "LK",
+     "works": 1
+    }
+   ],
+   "countries": [
+    {
+     "code": "LK",
+     "works": 2
+    }
+   ]
+  },
+  "erandi-de-silva": {
+   "staff": [],
+   "institutions": [
+    {
+     "name": "University of Peradeniya",
+     "country": "LK",
+     "works": 2
+    }
+   ],
+   "countries": [
+    {
+     "code": "LK",
+     "works": 2
+    }
+   ]
+  },
+  "lakshima-mahanayake": {
+   "staff": [],
+   "institutions": [
+    {
+     "name": "University of Peradeniya",
+     "country": "LK",
+     "works": 2
+    }
+   ],
+   "countries": [
+    {
+     "code": "LK",
+     "works": 2
+    }
+   ]
+  },
+  "k-m-m-c-b-kulathunga": {
+   "staff": [],
+   "institutions": [
+    {
+     "name": "Wuhan University of Technology",
+     "country": "CN",
+     "works": 7
+    },
+    {
+     "name": "Rajarata University of Sri Lanka",
+     "country": "LK",
+     "works": 3
+    },
+    {
+     "name": "Uva Wellassa University",
+     "country": "LK",
+     "works": 3
+    },
+    {
+     "name": "Prince Sultan University",
+     "country": "SA",
+     "works": 2
+    },
+    {
+     "name": "Open University of Sri Lanka",
+     "country": "LK",
+     "works": 1
+    },
+    {
+     "name": "Jaipuria Institute of Management",
+     "country": "IN",
+     "works": 1
+    },
+    {
+     "name": "University of Oxford",
+     "country": "GB",
+     "works": 1
+    },
+    {
+     "name": "Sichuan University",
+     "country": "CN",
+     "works": 1
+    }
+   ],
+   "countries": [
+    {
+     "code": "CN",
+     "works": 7
+    },
+    {
+     "code": "LK",
+     "works": 7
+    },
+    {
+     "code": "SA",
+     "works": 2
+    },
+    {
+     "code": "IN",
+     "works": 1
+    },
+    {
+     "code": "GB",
+     "works": 1
+    }
+   ]
+  },
+  "athula-ekanayake": {
+   "staff": [],
+   "institutions": [
+    {
+     "name": "Purdue University West Lafayette",
+     "country": "US",
+     "works": 4
+    },
+    {
+     "name": "University of Peradeniya",
+     "country": "LK",
+     "works": 3
+    },
+    {
+     "name": "Procter & Gamble (United States)",
+     "country": "US",
+     "works": 3
+    },
+    {
+     "name": "Macquarie University",
+     "country": "AU",
+     "works": 2
+    },
+    {
+     "name": "Tomas Bata University in Zl\u00edn",
+     "country": "CZ",
+     "works": 2
+    },
+    {
+     "name": "University of Huddersfield",
+     "country": "GB",
+     "works": 1
+    },
+    {
+     "name": "De Montfort University",
+     "country": "GB",
+     "works": 1
+    },
+    {
+     "name": "University of Essex",
+     "country": "GB",
+     "works": 1
+    }
+   ],
+   "countries": [
+    {
+     "code": "US",
+     "works": 8
+    },
+    {
+     "code": "LK",
+     "works": 6
+    },
+    {
+     "code": "GB",
+     "works": 2
+    },
+    {
+     "code": "AU",
+     "works": 2
+    },
+    {
+     "code": "CZ",
+     "works": 2
+    },
+    {
+     "code": "RO",
+     "works": 1
+    },
+    {
+     "code": "CA",
+     "works": 1
+    }
+   ]
+  }
+ }
+}

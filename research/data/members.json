@@ -7,7 +7,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T01:49:35.612749+00:00",
+    "last_synced": "2026-12-06T13:37:28.835310+00:00",
     "works_count": 15,
     "cited_by_count": 154,
     "h_index": 7,
@@ -25,7 +25,21 @@
     "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 172,
     "google_scholar_i10_index": 5,
-    "research_field": "applied"
+    "research_field": "applied",
+    "research_areas": [
+      "Electrical and Electronic Engineering",
+      "Environmental Engineering",
+      "General Agricultural and Biological Sciences",
+      "Management Science and Operations Research"
+    ],
+    "research_topics": [
+      "Smart Grid Energy Management",
+      "Hydrological Forecasting Using AI",
+      "Agricultural Economics and Practices",
+      "Construction Project Management and Performance",
+      "Image Enhancement Techniques",
+      "Advanced Sensor and Control Systems"
+    ]
   },
   {
     "id": "janaka-alawatugoda-mw4qjlh5",
@@ -35,7 +49,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T01:49:35.760852+00:00",
+    "last_synced": "2026-12-06T13:37:29.663407+00:00",
     "works_count": 52,
     "cited_by_count": 733,
     "h_index": 13,
@@ -53,7 +67,21 @@
     "google_scholar_updated": "2026-12-06T07:10:33Z",
     "research_field": "applied",
     "google_scholar_citations": 819,
-    "google_scholar_i10_index": 21
+    "google_scholar_i10_index": 21,
+    "research_areas": [
+      "Computer Networks and Communications",
+      "Hardware and Architecture",
+      "Water Science and Technology",
+      "Information Systems"
+    ],
+    "research_topics": [
+      "Cryptographic Implementations and Security",
+      "Cryptography and Data Security",
+      "Advanced Authentication Protocols Security",
+      "Blockchain Technology Applications and Security",
+      "Water Quality Monitoring Technologies",
+      "Hydrological Forecasting Using AI"
+    ]
   },
   {
     "id": "chathurika-koswatte",
@@ -63,7 +91,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T01:49:35.904695+00:00",
+    "last_synced": "2026-12-06T13:37:30.341730+00:00",
     "works_count": 13,
     "cited_by_count": 84,
     "h_index": 5,
@@ -81,7 +109,18 @@
     "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 109,
     "google_scholar_i10_index": 3,
-    "research_field": "applied"
+    "research_field": "applied",
+    "research_areas": [
+      "Information Systems",
+      "Mechanical Engineering",
+      "Management Information Systems"
+    ],
+    "research_topics": [
+      "Service-Oriented Architecture and Web Services",
+      "Design Education and Practice",
+      "Business Process Modeling and Analysis",
+      "Recommender Systems and Techniques"
+    ]
   },
   {
     "id": "gihani-gunarathna",
@@ -91,7 +130,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T01:49:36.050581+00:00",
+    "last_synced": "2026-12-06T13:37:30.941942+00:00",
     "works_count": 1,
     "cited_by_count": 10,
     "h_index": 1,
@@ -109,7 +148,13 @@
     "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 11,
     "google_scholar_i10_index": 1,
-    "research_field": "applied"
+    "research_field": "applied",
+    "research_areas": [
+      "Computer Vision and Pattern Recognition"
+    ],
+    "research_topics": [
+      "Handwritten Text Recognition Techniques"
+    ]
   },
   {
     "id": "dinusha-premasiri",
@@ -119,7 +164,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T01:49:36.209457+00:00",
+    "last_synced": "2026-12-06T13:37:31.547992+00:00",
     "works_count": 1,
     "cited_by_count": 2,
     "h_index": 1,
@@ -137,7 +182,13 @@
     "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 10,
     "google_scholar_i10_index": 0,
-    "research_field": "applied"
+    "research_field": "applied",
+    "research_areas": [
+      "Signal Processing"
+    ],
+    "research_topics": [
+      "Music and Audio Processing"
+    ]
   },
   {
     "id": "menaka-moonamaldeniya",
@@ -147,7 +198,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T01:49:36.359650+00:00",
+    "last_synced": "2026-12-06T13:37:32.188085+00:00",
     "works_count": 3,
     "cited_by_count": 1,
     "h_index": 1,
@@ -165,7 +216,17 @@
     "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 1,
     "google_scholar_i10_index": 0,
-    "research_field": "applied"
+    "research_field": "applied",
+    "research_areas": [
+      "Control and Systems Engineering",
+      "Information Systems",
+      "Hardware and Architecture"
+    ],
+    "research_topics": [
+      "Traffic control and management",
+      "User Authentication and Security Systems",
+      "Security and Verification in Computing"
+    ]
   },
   {
     "id": "chathuni-thilakarathne",
@@ -175,7 +236,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T01:49:36.516494+00:00",
+    "last_synced": "2026-12-06T13:37:32.801370+00:00",
     "works_count": 2,
     "cited_by_count": 7,
     "h_index": 2,
@@ -193,7 +254,15 @@
     "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 8,
     "google_scholar_i10_index": 0,
-    "research_field": "applied"
+    "research_field": "applied",
+    "research_areas": [
+      "Ecology",
+      "Strategy and Management"
+    ],
+    "research_topics": [
+      "Wildlife Ecology and Conservation",
+      "Innovation and Knowledge Management"
+    ]
   },
   {
     "id": "shanika-abeysinghe",
@@ -254,7 +323,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T01:49:36.666567+00:00",
+    "last_synced": "2026-12-06T13:37:33.432470+00:00",
     "works_count": 3,
     "cited_by_count": 22,
     "h_index": 2,
@@ -272,7 +341,15 @@
     "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 6,
     "google_scholar_i10_index": 0,
-    "research_field": "applied"
+    "research_field": "applied",
+    "research_areas": [
+      "Occupational Therapy",
+      "Radiology, Nuclear Medicine and Imaging"
+    ],
+    "research_topics": [
+      "Assistive Technology in Communication and Mobility",
+      "Retinal Imaging and Analysis"
+    ]
   },
   {
     "id": "chamod-kodithuwakku",
@@ -282,7 +359,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T01:49:36.825768+00:00",
+    "last_synced": "2026-12-06T13:37:34.023153+00:00",
     "works_count": 1,
     "cited_by_count": 1,
     "h_index": 1,
@@ -298,7 +375,13 @@
     "scholar_id": null,
     "google_scholar_h_index": null,
     "google_scholar_updated": null,
-    "research_field": "applied"
+    "research_field": "applied",
+    "research_areas": [
+      "Music"
+    ],
+    "research_topics": [
+      "Music Technology and Sound Studies"
+    ]
   },
   {
     "id": "rashmika-perera",
@@ -376,7 +459,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T01:49:36.967078+00:00",
+    "last_synced": "2026-12-06T13:37:34.637569+00:00",
     "works_count": 2,
     "cited_by_count": 9,
     "h_index": 2,
@@ -394,7 +477,15 @@
     "google_scholar_updated": "2026-12-06T07:10:33Z",
     "research_field": "applied",
     "google_scholar_citations": 9,
-    "google_scholar_i10_index": 0
+    "google_scholar_i10_index": 0,
+    "research_areas": [
+      "Computer Vision and Pattern Recognition",
+      "Marketing"
+    ],
+    "research_topics": [
+      "Advanced Neural Network Applications",
+      "AI in Service Interactions"
+    ]
   },
   {
     "id": "anjali-kiriella",
@@ -404,7 +495,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T01:49:37.129619+00:00",
+    "last_synced": "2026-12-06T13:37:35.248623+00:00",
     "works_count": 2,
     "cited_by_count": 5,
     "h_index": 2,
@@ -420,7 +511,15 @@
     "scholar_id": null,
     "google_scholar_h_index": null,
     "google_scholar_updated": null,
-    "research_field": "applied"
+    "research_field": "applied",
+    "research_areas": [
+      "Dermatology",
+      "Marketing"
+    ],
+    "research_topics": [
+      "Hair Growth and Disorders",
+      "AI in Service Interactions"
+    ]
   },
   {
     "id": "hiroshika-marassana",
@@ -464,7 +563,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T01:49:37.291271+00:00",
+    "last_synced": "2026-12-06T13:37:35.834873+00:00",
     "works_count": 1,
     "cited_by_count": 0,
     "h_index": 0,
@@ -480,7 +579,13 @@
     "scholar_id": "7SGLVDQAAAAJ",
     "google_scholar_h_index": null,
     "google_scholar_updated": null,
-    "research_field": "applied"
+    "research_field": "applied",
+    "research_areas": [
+      "Social Psychology"
+    ],
+    "research_topics": [
+      "Mental Health via Writing"
+    ]
   },
   {
     "id": "umesha-rathnayake",
@@ -490,7 +595,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T01:49:37.441621+00:00",
+    "last_synced": "2026-12-06T13:37:36.438456+00:00",
     "works_count": 1,
     "cited_by_count": 0,
     "h_index": 0,
@@ -506,7 +611,13 @@
     "scholar_id": null,
     "google_scholar_h_index": null,
     "google_scholar_updated": null,
-    "research_field": "applied"
+    "research_field": "applied",
+    "research_areas": [
+      "Education"
+    ],
+    "research_topics": [
+      "Artificial Intelligence in Education"
+    ]
   },
   {
     "id": "ayodya-herath",
@@ -516,7 +627,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T01:49:37.594123+00:00",
+    "last_synced": "2026-12-06T13:37:37.041557+00:00",
     "works_count": 2,
     "cited_by_count": 6,
     "h_index": 1,
@@ -534,7 +645,15 @@
     "google_scholar_updated": "2026-12-06T07:10:33Z",
     "research_field": "applied",
     "google_scholar_citations": 1,
-    "google_scholar_i10_index": 0
+    "google_scholar_i10_index": 0,
+    "research_areas": [
+      "Plant Science",
+      "Computer Vision and Pattern Recognition"
+    ],
+    "research_topics": [
+      "Plant-Microbe Interactions and Immunity",
+      "Medical Image Segmentation Techniques"
+    ]
   },
   {
     "id": "dilmi-dehigolla",
@@ -544,7 +663,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T01:49:37.748775+00:00",
+    "last_synced": "2026-12-06T13:37:37.620819+00:00",
     "works_count": 1,
     "cited_by_count": 0,
     "h_index": 0,
@@ -560,7 +679,13 @@
     "scholar_id": null,
     "google_scholar_h_index": null,
     "google_scholar_updated": null,
-    "research_field": "applied"
+    "research_field": "applied",
+    "research_areas": [
+      "Plant Science"
+    ],
+    "research_topics": [
+      "Smart Agriculture and AI"
+    ]
   },
   {
     "id": "sujeewa-kodithuwakku",
@@ -570,7 +695,7 @@
     "department": "Business Management",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T01:49:37.896856+00:00",
+    "last_synced": "2026-12-06T13:37:38.247059+00:00",
     "works_count": 7,
     "cited_by_count": 101,
     "h_index": 4,
@@ -588,7 +713,21 @@
     "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 198,
     "google_scholar_i10_index": 3,
-    "research_field": "arts"
+    "research_field": "arts",
+    "research_areas": [
+      "Accounting",
+      "Strategy and Management",
+      "Organizational Behavior and Human Resource Management",
+      "Information Systems and Management"
+    ],
+    "research_topics": [
+      "Intellectual Capital and Performance Analysis",
+      "Banking Sector Performance and Management",
+      "Working Capital and Financial Performance",
+      "Employee Performance and Management",
+      "Technology Adoption and User Behaviour",
+      "Breast Cancer Treatment Studies"
+    ]
   },
   {
     "id": "shashini-bulumulla",
@@ -598,7 +737,7 @@
     "department": "Business Management",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T01:49:38.057904+00:00",
+    "last_synced": "2026-12-06T13:37:38.897318+00:00",
     "works_count": 2,
     "cited_by_count": 9,
     "h_index": 1,
@@ -616,7 +755,15 @@
     "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 10,
     "google_scholar_i10_index": 0,
-    "research_field": "arts"
+    "research_field": "arts",
+    "research_areas": [
+      "Tourism, Leisure and Hospitality Management",
+      "Strategy and Management"
+    ],
+    "research_topics": [
+      "Diverse Aspects of Tourism Research",
+      "Sustainable Supply Chain Management"
+    ]
   },
   {
     "id": "oshani-dissanayake",
@@ -626,7 +773,7 @@
     "department": "Business Management",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T01:49:38.219615+00:00",
+    "last_synced": "2026-12-06T13:37:39.503111+00:00",
     "works_count": 1,
     "cited_by_count": 0,
     "h_index": 0,
@@ -642,7 +789,13 @@
     "scholar_id": "hQBEB9Z3BGIC",
     "google_scholar_h_index": null,
     "google_scholar_updated": null,
-    "research_field": "arts"
+    "research_field": "arts",
+    "research_areas": [
+      "Management of Technology and Innovation"
+    ],
+    "research_topics": [
+      "Entrepreneurship Studies and Influences"
+    ]
   },
   {
     "id": "buddhika-suraweera",
@@ -652,7 +805,7 @@
     "department": "Business Management",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T01:49:38.361363+00:00",
+    "last_synced": "2026-12-06T13:37:40.149868+00:00",
     "works_count": 5,
     "cited_by_count": 53,
     "h_index": 3,
@@ -668,7 +821,20 @@
     "scholar_id": null,
     "google_scholar_h_index": null,
     "google_scholar_updated": null,
-    "research_field": "arts"
+    "research_field": "arts",
+    "research_areas": [
+      "Education",
+      "Marketing",
+      "Library and Information Sciences",
+      "Organizational Behavior and Human Resource Management"
+    ],
+    "research_topics": [
+      "Higher Education and Employability",
+      "Digital Marketing and Social Media",
+      "Web and Library Services",
+      "Employee Performance and Management",
+      "Educational Outcomes and Influences"
+    ]
   },
   {
     "id": "erandi-de-silva",
@@ -678,7 +844,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T01:49:38.523716+00:00",
+    "last_synced": "2026-12-06T13:37:40.807389+00:00",
     "works_count": 2,
     "cited_by_count": 3,
     "h_index": 1,
@@ -696,7 +862,15 @@
     "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 3,
     "google_scholar_i10_index": 0,
-    "research_field": "arts"
+    "research_field": "arts",
+    "research_areas": [
+      "Modeling and Simulation",
+      "Management Science and Operations Research"
+    ],
+    "research_topics": [
+      "COVID-19 epidemiological studies",
+      "Complex Systems and Decision Making"
+    ]
   },
   {
     "id": "anuththara-ekanayake",
@@ -706,7 +880,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T01:49:38.674133+00:00",
+    "last_synced": "2026-12-06T13:37:41.400977+00:00",
     "works_count": 3,
     "cited_by_count": 0,
     "h_index": 0,
@@ -724,7 +898,15 @@
     "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 1,
     "google_scholar_i10_index": 0,
-    "research_field": "arts"
+    "research_field": "arts",
+    "research_areas": [
+      "Linguistics and Language",
+      "Language and Linguistics"
+    ],
+    "research_topics": [
+      "Linguistic Variation and Morphology",
+      "EFL/ESL Teaching and Learning"
+    ]
   },
   {
     "id": "lakshima-mahanayake",
@@ -734,7 +916,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T01:49:38.853490+00:00",
+    "last_synced": "2026-12-06T13:37:42.035451+00:00",
     "works_count": 2,
     "cited_by_count": 1,
     "h_index": 1,
@@ -752,7 +934,15 @@
     "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 1,
     "google_scholar_i10_index": 0,
-    "research_field": "arts"
+    "research_field": "arts",
+    "research_areas": [
+      "Archeology (arts and humanities)",
+      "Signal Processing"
+    ],
+    "research_topics": [
+      "Forensic Anthropology and Bioarchaeology Studies",
+      "Music and Audio Processing"
+    ]
   },
   {
     "id": "k-m-m-c-b-kulathunga",
@@ -762,7 +952,7 @@
     "department": "Business Management",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T01:49:39.021289+00:00",
+    "last_synced": "2026-12-06T13:37:42.714137+00:00",
     "works_count": 16,
     "cited_by_count": 1353,
     "h_index": 7,
@@ -780,7 +970,21 @@
     "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 1592,
     "google_scholar_i10_index": 15,
-    "research_field": "arts"
+    "research_field": "arts",
+    "research_areas": [
+      "Accounting",
+      "Marketing",
+      "Strategy and Management",
+      "Information Systems and Management"
+    ],
+    "research_topics": [
+      "Financial Literacy and Behavior",
+      "Accounting and Financial Management",
+      "Environmental Sustainability in Business",
+      "Innovation and Knowledge Management",
+      "Technology Adoption and User Behaviour",
+      "Corporate Social Responsibility Reporting"
+    ]
   },
   {
     "id": "yamuna-wickramasinghe",
@@ -790,7 +994,7 @@
     "department": "Business Management",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T01:49:39.175257+00:00",
+    "last_synced": "2026-12-06T13:37:43.311310+00:00",
     "works_count": 1,
     "cited_by_count": 0,
     "h_index": 0,
@@ -808,7 +1012,13 @@
     "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 2,
     "google_scholar_i10_index": 0,
-    "research_field": "arts"
+    "research_field": "arts",
+    "research_areas": [
+      "Computer Science Applications"
+    ],
+    "research_topics": [
+      "Online Learning and Analytics"
+    ]
   },
   {
     "id": "nilusha-ariyasena",
@@ -852,7 +1062,7 @@
     "department": "Business Management",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T01:49:39.472350+00:00",
+    "last_synced": "2026-12-06T13:37:44.056097+00:00",
     "works_count": 47,
     "cited_by_count": 680,
     "h_index": 11,
@@ -870,7 +1080,21 @@
     "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 606,
     "google_scholar_i10_index": 9,
-    "research_field": "arts"
+    "research_field": "arts",
+    "research_areas": [
+      "Accounting",
+      "Food Science",
+      "Nutrition and Dietetics",
+      "Economics and Econometrics"
+    ],
+    "research_topics": [
+      "Auditing, Earnings Management, Governance",
+      "Folate and B Vitamins Research",
+      "Accounting and Organizational Management",
+      "Family Business Performance and Succession",
+      "Essential Oils and Antimicrobial Activity",
+      "Corporate Social Responsibility Reporting"
+    ]
   },
   {
     "id": "lelani-kandegamage",
@@ -948,7 +1172,7 @@
     "department": "Computing",
     "email": "",
     "orcid": null,
-    "last_synced": "2026-12-06T01:49:39.626339+00:00",
+    "last_synced": "2026-12-06T13:37:44.662585+00:00",
     "works_count": 1,
     "cited_by_count": 1,
     "h_index": 1,
@@ -966,6 +1190,12 @@
     "google_scholar_updated": "2026-12-06T07:10:33Z",
     "google_scholar_citations": 2,
     "google_scholar_i10_index": 0,
-    "research_field": "applied"
+    "research_field": "applied",
+    "research_areas": [
+      "Water Science and Technology"
+    ],
+    "research_topics": [
+      "Water Quality Monitoring Technologies"
+    ]
   }
 ]
