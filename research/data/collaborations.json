@@ -1,17 +1,17 @@
 {
- "updated": "2026-12-06T14:17:34.616407+00:00",
- "works": 181,
- "works_external": 113,
- "works_international": 80,
- "institutions_count": 81,
+ "updated": "2026-12-06T16:35:02.143943+00:00",
+ "works": 182,
+ "works_external": 114,
+ "works_international": 81,
+ "institutions_count": 82,
  "countries": [
   {
    "code": "LK",
-   "works": 62
+   "works": 63
   },
   {
    "code": "AU",
-   "works": 19
+   "works": 20
   },
   {
    "code": "JP",
@@ -34,11 +34,11 @@
    "works": 7
   },
   {
-   "code": "IN",
+   "code": "AE",
    "works": 7
   },
   {
-   "code": "AE",
+   "code": "IN",
    "works": 7
   },
   {
@@ -145,6 +145,11 @@
    "works": 4
   },
   {
+   "name": "UNSW Canberra",
+   "country": "AU",
+   "works": 4
+  },
+  {
    "name": "Guangdong University of Science and Technology",
    "country": "CN",
    "works": 3
@@ -170,8 +175,8 @@
    "works": 3
   },
   {
-   "name": "UNSW Canberra",
-   "country": "AU",
+   "name": "University of Sri Jayewardenepura",
+   "country": "LK",
    "works": 3
   },
   {
@@ -230,7 +235,7 @@
    "works": 2
   },
   {
-   "name": "University of Sri Jayewardenepura",
+   "name": "University of Colombo",
    "country": "LK",
    "works": 2
   },
@@ -260,6 +265,11 @@
    "works": 1
   },
   {
+   "name": "Australian Defence Force Academy",
+   "country": "AU",
+   "works": 1
+  },
+  {
    "name": "Brock University",
    "country": "CA",
    "works": 1
@@ -267,16 +277,6 @@
   {
    "name": "Carnegie Mellon University",
    "country": "US",
-   "works": 1
-  },
-  {
-   "name": "Conagra Brands (United States)",
-   "country": "US",
-   "works": 1
-  },
-  {
-   "name": "De Montfort University",
-   "country": "GB",
    "works": 1
   }
  ],
@@ -595,11 +595,11 @@
    ],
    "countries": [
     {
-     "code": "CA",
+     "code": "LK",
      "works": 1
     },
     {
-     "code": "LK",
+     "code": "CA",
      "works": 1
     }
    ]
@@ -762,6 +762,41 @@
     },
     {
      "code": "GB",
+     "works": 1
+    }
+   ]
+  },
+  "chamitha-rathnayake": {
+   "staff": [],
+   "institutions": [
+    {
+     "name": "University of Sri Jayewardenepura",
+     "country": "LK",
+     "works": 1
+    },
+    {
+     "name": "Australian Defence Force Academy",
+     "country": "AU",
+     "works": 1
+    },
+    {
+     "name": "UNSW Canberra",
+     "country": "AU",
+     "works": 1
+    },
+    {
+     "name": "University of Colombo",
+     "country": "LK",
+     "works": 1
+    }
+   ],
+   "countries": [
+    {
+     "code": "AU",
+     "works": 1
+    },
+    {
+     "code": "LK",
      "works": 1
     }
    ]
