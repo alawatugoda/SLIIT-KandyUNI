@@ -154,20 +154,25 @@ async function run() {
   if (q.length < 2) { out.innerHTML = ''; renderAreas(); return; }
   const ws = words(q);
   const pool = members.filter(m => !dept || m.department === dept);
+  // A research-area name (clicked or typed) lists the staff in that area;
+  // any other text matches areas, topics and names word by word.
+  const area = (areaCount.find(([a]) => a.toLowerCase() === q.toLowerCase()) || [])[0];
 
-  // staff whose research areas / topics / name match — instant
   const found = new Map();
   pool.forEach(m => {
-    const hits = [...(m.research_areas || []), ...(m.research_topics || [])].filter(t => matchesAll(t, ws));
-    if (hits.length || matchesAll(m.name, ws)) found.set(m.id, { m, hits, papers: [] });
+    const hits = area
+      ? (m.research_areas || []).filter(a => a === area)
+      : [...(m.research_areas || []), ...(m.research_topics || [])].filter(t => matchesAll(t, ws));
+    if (hits.length || (!area && matchesAll(m.name, ws))) found.set(m.id, { m, hits, papers: [] });
   });
-  render(q, ws, found, true);
+  render(q, ws, found, area, true);
 
-  // staff whose papers match — one OpenAlex search over all staff papers
+  // papers whose TITLE or ABSTRACT mention the search (not the full text,
+  // which would match papers that mention the word only in passing)
   if (abort) abort.abort(); abort = new AbortController();
   try {
-    const url = 'https://api.openalex.org/works?search=' + encodeURIComponent(q)
-      + '&filter=' + encodeURIComponent('author.id:' + pool.map(m => m.openalex_id).join('|'))
+    const url = 'https://api.openalex.org/works?filter=' + encodeURIComponent(
+        'author.id:' + pool.map(m => m.openalex_id).join('|') + ',title_and_abstract.search:' + q.replace(/[,|:]/g, ' '))
       + '&per-page=100&select=id,display_name,publication_year,type,doi,authorships&api_key=' + OA_KEY;
     const r = await fetch(url, { signal: abort.signal });
     if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -180,41 +185,54 @@ async function run() {
         e.papers.push(w); found.set(m.id, e);
       });
     });
-    render(q, ws, found, false);
+    render(q, ws, found, area, false);
   } catch (e) {
-    if (e.name !== 'AbortError') render(q, ws, found, false, true);
+    if (e.name !== 'AbortError') render(q, ws, found, area, false, true);
   }
 }
 
-function render(q, ws, found, searching, failed) {
+function cardHtml({ m, hits, papers }, q, ws) {
+  const areas = m.research_areas || [];
+  const recent = papers.slice().sort((a, b) => (b.publication_year || 0) - (a.publication_year || 0)).slice(0, 2);
+  const why = [hits.length ? 'Research area match' : '', papers.length ? `${papers.length} related paper${papers.length === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ');
+  return `<article class="card">
+    <div class="card-head"><div class="avatar">${initials(m.name)}</div>
+      <div><div class="name">${esc(m.name)}</div><div class="role">${esc([m.title, m.department].filter(Boolean).join(' · '))}</div>
+      <div class="match">${why}</div></div></div>
+    ${areas.length ? `<div class="chips">${areas.map(a => `<button class="chip ${hits.includes(a) ? 'hit' : ''}" data-q="${esc(a)}" title="Find staff in ${esc(a)}">${esc(a)}</button>`).join('')}</div>` : ''}
+    ${recent.length ? `<ul class="papers">${recent.map(w => `<li>${w.doi ? `<a href="${esc(w.doi)}" target="_blank" rel="noopener">${highlight(w.display_name, ws)}</a>` : highlight(w.display_name, ws)} <span>(${w.publication_year || '—'})</span></li>`).join('')}</ul>` : ''}
+    <div class="actions">
+      <a class="btn btn-ghost" href="member.html?id=${encodeURIComponent(m.id)}">View profile</a>
+      ${m.email ? `<a class="btn btn-primary" href="mailto:${esc(m.email)}?subject=${encodeURIComponent('Research supervision — ' + q)}">✉ Email</a>` : ''}
+    </div>
+  </article>`;
+}
+
+function render(q, ws, found, area, searching, failed) {
   const out = document.getElementById('results');
-  const list = [...found.values()].map(e => ({ ...e, score: e.hits.length * 3 + e.papers.length }))
-    .sort((a, b) => b.score - a.score || (b.m.works_count || 0) - (a.m.works_count || 0));
-  if (!list.length) {
+  const all = [...found.values()];
+  // main list: staff who work in the area / whose areas or topics match
+  const main = all.filter(e => e.hits.length || (!area && matchesAll(e.m.name, ws)))
+    .sort((a, b) => b.hits.length - a.hits.length || b.papers.length - a.papers.length || (b.m.works_count || 0) - (a.m.works_count || 0));
+  // second list: others who have published on it
+  const also = all.filter(e => !main.includes(e) && e.papers.length)
+    .sort((a, b) => b.papers.length - a.papers.length || (b.m.works_count || 0) - (a.m.works_count || 0));
+  const spin = searching ? ' <span class="spinner"></span>' : '';
+  if (!main.length && !also.length) {
     out.innerHTML = searching
       ? `<div class="empty"><span class="spinner"></span>Searching staff and their papers…</div>`
       : `<div class="empty">No staff found for “${esc(q)}”.<br>Try a broader word (e.g. “security” instead of “intrusion detection”), or browse the research areas.</div>
          <p style="margin-top:12px"><button class="more" onclick="setQuery('')">← Browse research areas</button></p>`;
     return;
   }
+  const n = main.length;
   out.innerHTML = `
-    <div class="summary"><b>${list.length}</b> staff member${list.length === 1 ? '' : 's'} work${list.length === 1 ? 's' : ''} on “${esc(q)}”${searching ? ' <span class="spinner"></span>' : ''}${failed ? ' · paper search not available right now' : ''}</div>
-    <div class="cards">${list.map(({ m, hits, papers }) => {
-      const areas = m.research_areas || [];
-      const recent = papers.slice().sort((a, b) => (b.publication_year || 0) - (a.publication_year || 0)).slice(0, 2);
-      const why = [hits.length ? 'Research area match' : '', papers.length ? `${papers.length} related paper${papers.length === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ');
-      return `<article class="card">
-        <div class="card-head"><div class="avatar">${initials(m.name)}</div>
-          <div><div class="name">${esc(m.name)}</div><div class="role">${esc([m.title, m.department].filter(Boolean).join(' · '))}</div>
-          <div class="match">${why}</div></div></div>
-        ${areas.length ? `<div class="chips">${areas.map(a => `<button class="chip ${hits.includes(a) ? 'hit' : ''}" data-q="${esc(a)}" title="Find staff in ${esc(a)}">${esc(a)}</button>`).join('')}</div>` : ''}
-        ${recent.length ? `<ul class="papers">${recent.map(w => `<li>${w.doi ? `<a href="${esc(w.doi)}" target="_blank" rel="noopener">${highlight(w.display_name, ws)}</a>` : highlight(w.display_name, ws)} <span>(${w.publication_year || '—'})</span></li>`).join('')}</ul>` : ''}
-        <div class="actions">
-          <a class="btn btn-ghost" href="member.html?id=${encodeURIComponent(m.id)}">View profile</a>
-          ${m.email ? `<a class="btn btn-primary" href="mailto:${esc(m.email)}?subject=${encodeURIComponent('Research supervision — ' + q)}">✉ Email</a>` : ''}
-        </div>
-      </article>`;
-    }).join('')}</div>`;
+    <div class="summary">${n
+      ? `<b>${n}</b> staff member${n === 1 ? '' : 's'} ${area ? `work${n === 1 ? 's' : ''} in <b>${esc(area)}</b>` : `work${n === 1 ? 's' : ''} on “${esc(q)}”`}`
+      : `No staff list “${esc(q)}” as a research area.`}${spin}${failed ? ' · paper search not available right now' : ''}</div>
+    ${n ? `<div class="cards">${main.map(e => cardHtml(e, q, ws)).join('')}</div>` : ''}
+    ${also.length ? `<div class="section-title" style="margin-top:${n ? 28 : 4}px">${n ? 'Also' : 'These staff have'} published on “${esc(q)}” (${also.length})</div>
+      <div class="cards">${also.map(e => cardHtml(e, q, ws)).join('')}</div>` : ''}`;
 }
 
 document.getElementById('q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 400); });
