@@ -6,7 +6,8 @@ For every member with an openalex_id it updates:
   - per-type counts: journal_count, conference_count, book_count,
                      chapter_count, preprint_count, dissertation_count,
                      journal_conference_count, jc_cited_by_count, total_citations
-  - research_areas (top subfields) and research_topics (top topics) of their papers;
+  - research_areas (top subfields) and research_topics (top topics) of their papers,
+    plus method tags such as "Machine Learning & AI" found in paper titles/keywords;
     research_areas_manual (set in the admin page) replaces the automatic areas
   - last_synced
 It also writes research/data/collaborations.json: which staff write together,
@@ -81,7 +82,7 @@ def member_works(oa_id):
     while page <= 20:
         d = get('/works', {
             'filter': f'author.id:{oa_id}',
-            'select': 'id,type,type_crossref,primary_location,cited_by_count,authorships,primary_topic',
+            'select': 'id,display_name,type,type_crossref,primary_location,cited_by_count,authorships,primary_topic,keywords',
             'per-page': 200,
             'page': page,
         })
@@ -114,6 +115,51 @@ def type_counts(works):
     }
 
 
+# OpenAlex files a paper under the problem it solves ("AI for flood forecasting"
+# -> Environmental Engineering), so methods like machine learning never show up
+# as an area. These tags are added when the words appear in the paper's title,
+# keywords or topic. (?i:...) parts ignore case; short ones like AI, ML, NLP must be capitals.
+METHOD_TAGS = [
+    ('Machine Learning & AI', re.compile(
+        r'(?i:machine[- ]learning|deep[- ]learning|neural network|artificial intelligence'
+        r'|reinforcement learning|large language model|convolutional|random forest'
+        r'|support vector machine|xgboost|federated learning|transfer learning|chatgpt|\bgpt-?\d'
+        r'|\bai[- ](?:driven|based|powered|enabled|assisted))'
+        r'|\bA\.?I\b|\bML\b|\bLLMs?\b|\bCNNs?\b|\bLSTM\b|\bGenAI\b')),
+    ('Internet of Things', re.compile(r'(?i:internet of things|\biot\b|wireless sensor network)')),
+    ('Blockchain', re.compile(r'(?i:blockchain|smart contracts?|cryptocurrenc|distributed ledger)')),
+    ('Cybersecurity', re.compile(
+        r'(?i:cyber[- ]?security|cyber[- ]?attacks?|intrusion detection|malware|phishing'
+        r'|ransomware|network security|information security)')),
+    ('Data Science & Analytics', re.compile(
+        r'(?i:data science|data analytics|big data|data mining|predictive analytics|business intelligence)')),
+    ('Natural Language Processing', re.compile(
+        r'(?i:natural language processing|sentiment analysis|text classification|chatbot'
+        r'|speech recognition|machine translation)|\bNLP\b|\bBERT\b')),
+]
+
+
+def work_text(w):
+    t = w.get('primary_topic') or {}
+    kws = [k.get('display_name') or '' for k in (w.get('keywords') or [])]
+    return ' | '.join([w.get('display_name') or '', t.get('display_name') or ''] + kws)
+
+
+def method_tags(works):
+    """Method tags found in at least 2 papers (1 for members with 1-3 papers)."""
+    hits, papers = Counter(), 0
+    for w in works:
+        if classify_work(w) == 'other':
+            continue
+        papers += 1
+        text = work_text(w)
+        for name, rx in METHOD_TAGS:
+            if rx.search(text):
+                hits[name] += 1
+    need = 1 if papers <= 3 else 2
+    return [name for name, n in hits.most_common() if n >= need][:3]
+
+
 def research_profile(works):
     """Top subfields (broad areas) and topics (specific) across the member's papers.
 
@@ -141,8 +187,12 @@ def research_profile(works):
             return repeated
         return [name for name, _ in counter.most_common(fallback)]
 
+    methods = method_tags(works)
+    domain = pick(areas, 4, 1)
+    if 'Machine Learning & AI' in methods:  # same thing, keep one name
+        domain = [a for a in domain if a != 'Artificial Intelligence']
     return {
-        'research_areas':  pick(areas, 4, 1),
+        'research_areas':  methods + domain,
         'research_topics': pick(topics, 6, 2),
     }
 
