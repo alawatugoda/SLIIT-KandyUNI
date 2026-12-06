@@ -441,10 +441,20 @@
     "google_scholar_i10_index": 0,
     "research_field": "applied",
     "research_areas": [
-      "Occupational Therapy"
+      "Computer Science Applications",
+      "AI",
+      "Machine Learning"
     ],
     "research_topics": [
       "Assistive Technology in Communication and Mobility"
+    ],
+    "research_areas_manual": [
+      "Computer Science Applications",
+      "AI",
+      "Machine Learning"
+    ],
+    "research_areas_auto": [
+      "Occupational Therapy"
     ]
   },
   {
