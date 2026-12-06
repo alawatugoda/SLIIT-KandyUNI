@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 """
-Sync Google Scholar totals (citations, h-index, i10-index) into members.json.
+Sync Google Scholar data for every member that has a "scholar_id".
 
-For every member that has a "scholar_id", this calls SerpApi's
-Google Scholar Author API once and writes:
-    google_scholar_citations, google_scholar_h_index,
-    google_scholar_i10_index, google_scholar_updated
+1) Profile totals → members.json:
+       google_scholar_citations, google_scholar_h_index,
+       google_scholar_i10_index, google_scholar_updated
+2) Per-paper citations → scholar_citations.json (next to members.json):
+       { "<member id>": { "updated": "...",
+                          "articles": [ {"title", "year", "cites"}, ... ] } }
+   The web pages match these to the OpenAlex paper list by title, and fall
+   back to the OpenAlex citation count when no match is found.
+
 Members without a scholar_id are left untouched (a manually entered
 google_scholar_h_index from the admin page is kept).
-
-The publication list itself still comes from OpenAlex — this script only
-adds the profile totals.
+One SerpApi search per 100 papers of a member (most members need one).
 
 Usage:
     SERPAPI_KEY=... python scripts/sync_google_scholar.py [path/to/members.json]
@@ -31,6 +34,9 @@ MEMBERS_PATH = sys.argv[1] if len(sys.argv) > 1 else "research/data/members.json
 API_URL = os.environ.get("SERPAPI_URL", "https://serpapi.com/search.json")
 API_KEY = os.environ.get("SERPAPI_KEY", "")
 ONLY_ID = os.environ.get("ONLY_ID", "").strip()
+CITES_PATH = os.path.join(os.path.dirname(MEMBERS_PATH), "scholar_citations.json")
+PAGE_SIZE = 100      # SerpApi maximum per request
+MAX_PAGES = 5        # at most 500 papers per member
 # Seconds between requests. SerpApi's free plan allows 50 searches per hour,
 # so 75 s keeps a run of any size under that limit (100 members ≈ 2 hours).
 DELAY = float(os.environ.get("SERPAPI_DELAY", "75"))
@@ -44,12 +50,13 @@ KEY_ALIASES = {
 }
 
 
-def fetch_author(scholar_id):
+def fetch_author(scholar_id, start=0):
     params = urllib.parse.urlencode({
         "engine": "google_scholar_author",
         "author_id": scholar_id,
         "hl": "en",
-        "num": 1,            # only the totals are needed, not the article list
+        "num": PAGE_SIZE,
+        "start": start,
         "api_key": API_KEY,
     })
     last_err = None
@@ -89,12 +96,33 @@ def parse_totals(data):
     return out
 
 
+def parse_articles(data):
+    out = []
+    for a in data.get("articles") or []:
+        title = (a.get("title") or "").strip()
+        if not title:
+            continue
+        try:
+            cites = int(str((a.get("cited_by") or {}).get("value") or 0).replace(",", ""))
+        except ValueError:
+            cites = 0
+        year = str(a.get("year") or "").strip()
+        out.append({"title": title, "year": int(year) if year.isdigit() else None, "cites": cites})
+    return out
+
+
 def main():
     if not API_KEY:
         sys.exit("SERPAPI_KEY is not set")
 
     with open(MEMBERS_PATH, encoding="utf-8") as f:
         members = json.load(f)
+
+    try:
+        with open(CITES_PATH, encoding="utf-8") as f:
+            scholar_cites = json.load(f)
+    except (FileNotFoundError, ValueError):
+        scholar_cites = {}
 
     targets = [m for m in members if m.get("scholar_id") and (not ONLY_ID or m.get("id") == ONLY_ID)]
     print(f"{len(targets)} member(s) with a Google Scholar ID")
@@ -104,16 +132,29 @@ def main():
     for i, m in enumerate(targets, 1):
         name = m.get("name", m.get("id"))
         try:
-            totals = parse_totals(fetch_author(m["scholar_id"]))
+            first = fetch_author(m["scholar_id"])
+            totals = parse_totals(first)
             if "h_index" not in totals:
                 raise RuntimeError("no h-index in response (check the scholar_id)")
+            # per-paper citations: first page came with the totals
+            articles = parse_articles(first)
+            page_len = len(first.get("articles") or [])
+            pages = 1
+            while page_len >= PAGE_SIZE and pages < MAX_PAGES:
+                time.sleep(DELAY)  # stay under the hourly search limit
+                more = fetch_author(m["scholar_id"], start=pages * PAGE_SIZE)
+                page_len = len(more.get("articles") or [])
+                articles += parse_articles(more)
+                pages += 1
+            scholar_cites[m["id"]] = {"updated": now, "articles": articles}
             m["google_scholar_citations"] = totals.get("citations")
             m["google_scholar_h_index"] = totals["h_index"]
             m["google_scholar_i10_index"] = totals.get("i10_index")
             m["google_scholar_updated"] = now
             updated += 1
             print(f"[{i}/{len(targets)}] {name}: h={totals['h_index']} "
-                  f"citations={totals.get('citations')} i10={totals.get('i10_index')}")
+                  f"citations={totals.get('citations')} i10={totals.get('i10_index')} "
+                  f"papers={len(articles)} ({pages} search{'es' if pages > 1 else ''})")
         except Exception as e:  # keep the old values for this member
             failed.append(name)
             print(f"[{i}/{len(targets)}] {name}: FAILED — {e}", file=sys.stderr)
@@ -124,6 +165,12 @@ def main():
         # same format as sync_openalex.py, so the two syncs don't
         # rewrite each other's lines in git
         json.dump(members, f, indent=2)
+
+    # drop per-paper data of members who no longer have a scholar_id
+    keep = {m["id"] for m in members if m.get("scholar_id")}
+    scholar_cites = {k: v for k, v in scholar_cites.items() if k in keep}
+    with open(CITES_PATH, "w", encoding="utf-8") as f:
+        json.dump(scholar_cites, f, indent=1, ensure_ascii=False)
 
     print(f"Updated {updated}, failed {len(failed)}")
     if failed:
