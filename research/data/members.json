@@ -1381,7 +1381,14 @@
     "scholar_id": null,
     "google_scholar_h_index": null,
     "google_scholar_updated": null,
-    "research_field": "arts"
+    "research_field": "arts",
+    "research_areas_manual": [
+      "Marketing"
+    ],
+    "research_areas": [
+      "Marketing"
+    ],
+    "research_areas_auto": []
   },
   {
     "id": "maheshi-jayasinghe",
