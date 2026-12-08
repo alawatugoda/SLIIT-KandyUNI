@@ -118,7 +118,12 @@ def main():
     for i, m in enumerate(targets, 1):
         name = m.get("name", m.get("id"))
         try:
-            totals = parse_totals(fetch_author(m["scholar_id"]))
+            data = fetch_author(m["scholar_id"])
+            totals = parse_totals(data)
+            if not totals and data.get("author"):
+                # The profile exists but has no citations yet, so Google shows
+                # no "Cited by" table. Record zeros instead of failing.
+                totals = {"citations": 0, "h_index": 0, "i10_index": 0}
             if "h_index" not in totals:
                 raise RuntimeError("no h-index in response (check the scholar_id)")
             m["google_scholar_citations"] = totals.get("citations")
