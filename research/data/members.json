@@ -1586,7 +1586,7 @@
   },
   {
     "id": "dilmi-dehigolla-mxee36vr",
-    "last_synced": null,
+    "last_synced": "2026-12-08T07:20:46.182418+00:00",
     "name": "Dilmi Dehigolla",
     "title": "Instructor",
     "department": "Computing",
@@ -1603,6 +1603,32 @@
       "AI",
       "Computer Science Applications"
     ],
-    "research_areas_auto": []
+    "research_areas_auto": [
+      "AI",
+      "IoT",
+      "Blockchain",
+      "Plant Science"
+    ],
+    "works_count": 1,
+    "cited_by_count": 0,
+    "h_index": 0,
+    "journal_count": 0,
+    "conference_count": 1,
+    "book_count": 0,
+    "chapter_count": 0,
+    "preprint_count": 0,
+    "dissertation_count": 0,
+    "journal_conference_count": 1,
+    "jc_cited_by_count": 0,
+    "total_citations": 0,
+    "research_topics": [
+      "Smart Agriculture and AI"
+    ],
+    "journal_quartiles": {
+      "Q1": 0,
+      "Q2": 0,
+      "Q3": 0,
+      "Q4": 0
+    }
   }
 ]
