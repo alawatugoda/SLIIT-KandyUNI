@@ -1583,5 +1583,26 @@
       "Q3": 0,
       "Q4": 0
     }
+  },
+  {
+    "id": "dilmi-dehigolla-mxee36vr",
+    "last_synced": null,
+    "name": "Dilmi Dehigolla",
+    "title": "Instructor",
+    "department": "Computing",
+    "email": "",
+    "orcid": null,
+    "openalex_id": "A5153274678",
+    "scholar_id": null,
+    "research_field": "applied",
+    "research_areas_manual": [
+      "AI",
+      "Computer Science Applications"
+    ],
+    "research_areas": [
+      "AI",
+      "Computer Science Applications"
+    ],
+    "research_areas_auto": []
   }
 ]
