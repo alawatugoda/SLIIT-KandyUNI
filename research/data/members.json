@@ -982,57 +982,6 @@
     }
   },
   {
-    "id": "dilmi-dehigolla",
-    "name": "Dilmi Dehigolla",
-    "openalex_id": "A5153274678",
-    "title": "Instructor",
-    "department": "Computing",
-    "email": "",
-    "orcid": null,
-    "last_synced": "2026-12-08T06:49:13.567689+00:00",
-    "works_count": 1,
-    "cited_by_count": 0,
-    "h_index": 0,
-    "journal_conference_count": 1,
-    "jc_cited_by_count": 0,
-    "journal_count": 0,
-    "conference_count": 1,
-    "book_count": 0,
-    "chapter_count": 0,
-    "preprint_count": 0,
-    "total_citations": 0,
-    "dissertation_count": 0,
-    "scholar_id": "85dFNqAAAAAJ",
-    "research_field": "applied",
-    "research_areas": [
-      "Computer Science Applications",
-      "Machine Learning"
-    ],
-    "research_topics": [
-      "Smart Agriculture and AI"
-    ],
-    "research_areas_manual": [
-      "Computer Science Applications",
-      "Machine Learning"
-    ],
-    "research_areas_auto": [
-      "AI",
-      "IoT",
-      "Blockchain",
-      "Plant Science"
-    ],
-    "journal_quartiles": {
-      "Q1": 0,
-      "Q2": 0,
-      "Q3": 0,
-      "Q4": 0
-    },
-    "google_scholar_citations": 0,
-    "google_scholar_h_index": 0,
-    "google_scholar_i10_index": 0,
-    "google_scholar_updated": "2026-12-08T06:14:55Z"
-  },
-  {
     "id": "sujeewa-kodithuwakku",
     "name": "Sujeewa Kodithuwakku",
     "openalex_id": "A5113406983",
