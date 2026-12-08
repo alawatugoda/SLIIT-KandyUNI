@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-07T01:57:46.394081+00:00",
+ "updated": "2026-12-08T06:49:18.754544+00:00",
  "works": 136,
- "works_external": 95,
- "works_international": 66,
- "institutions_count": 70,
+ "works_external": 96,
+ "works_international": 67,
+ "institutions_count": 71,
  "countries": [
   {
    "code": "LK",
@@ -26,15 +26,15 @@
    "works": 8
   },
   {
+   "code": "AE",
+   "works": 8
+  },
+  {
    "code": "MY",
    "works": 7
   },
   {
    "code": "IN",
-   "works": 7
-  },
-  {
-   "code": "AE",
    "works": 7
   },
   {
@@ -342,11 +342,11 @@
      "works": 3
     },
     {
-     "code": "US",
+     "code": "TT",
      "works": 1
     },
     {
-     "code": "TT",
+     "code": "US",
      "works": 1
     },
     {
@@ -409,11 +409,11 @@
      "works": 13
     },
     {
-     "code": "MY",
-     "works": 7
+     "code": "AE",
+     "works": 8
     },
     {
-     "code": "AE",
+     "code": "MY",
      "works": 7
     },
     {
@@ -587,11 +587,11 @@
    ],
    "countries": [
     {
-     "code": "LK",
+     "code": "CA",
      "works": 1
     },
     {
-     "code": "CA",
+     "code": "LK",
      "works": 1
     }
    ]
