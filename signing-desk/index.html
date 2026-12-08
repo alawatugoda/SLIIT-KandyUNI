@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document Signing Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm office tool for a head of department; formal, exact, quiet.
+   IDEA: a signing desk: the signature card on the left, the pile of letters on the right.
+   PICTURE: the live signature on a ruled signing line, plus the signed page preview.
+   COLOUR and TYPE: white paper, deep navy #14306e dominant, gold accent #c9a227 (deep gold #8a6a0e for text); red only for errors; Public Sans.
+   LAYOUT: two columns (signature setup | documents); stacked below 860px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1220);--ink:light-dark(#141a2e,#e7eaf3);--mute:light-dark(#5b6380,#9aa3c0);
+--line:light-dark(#dde1ec,#28304a);--card:light-dark(#f6f7fb,#151b2e);--pen:light-dark(#14306e,#9db4ff);--gold:light-dark(#c9a227,#e3c25a);--goldtx:light-dark(#8a6a0e,#e3c25a);--seal:light-dark(#b3261e,#ff8a73);--ok:light-dark(#1d7a46,#6fd39a);--paper:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:linear-gradient(135deg,#0f2558,#1c3d86);color:#fff;padding:22px max(5vw,16px) 18px;border-bottom:4px solid #c9a227}
+header h1::after{content:"";display:block;width:56px;height:3px;background:#e3c25a;margin-top:10px;border-radius:2px}
+h2{color:var(--pen)}h2::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-right:8px;vertical-align:middle}
+header h1{margin:0;font-size:clamp(26px,4vw,36px);line-height:1.1;text-wrap:balance}
+header p{margin:6px 0 0;max-width:70ch;opacity:.9}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-10px 0 4px;color:#fff;font-size:14px;font-weight:600;text-decoration:none;opacity:.9}
+.back:hover{opacity:1;text-decoration:underline}.back:focus-visible{outline:3px solid #e3c25a;outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;padding:28px max(5vw,16px) 48px;max-width:1240px;margin:0 auto}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:18px;margin:0 0 12px}
+.card{align-self:start;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:14px;padding:18px}
+.sheet{background:var(--paper);border-radius:10px;height:150px;position:relative;display:grid;place-items:center;border:1px solid var(--line);margin-bottom:12px;overflow:hidden}
+.sheet img{max-width:70%;max-height:90px;position:relative;z-index:1}
+.sheet .rule{position:absolute;left:15%;right:15%;bottom:38px;border-bottom:1.5px dotted #888}
+.sheet .nm{position:absolute;bottom:12px;left:0;right:0;text-align:center;font:13px "Times New Roman",serif;color:#111}
+.sheet .dt{position:absolute;right:4%;bottom:48px;font:13px "Times New Roman",serif;color:#111;z-index:2}.sheet .dt.l{right:auto;left:4%}
+.sheet .empty{color:#6b7390;font-size:14px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+input[type=text],input[type=date],textarea,select{min-height:44px;width:100%;font:16px "Public Sans",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+textarea{min-height:120px;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--pen);height:32px}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.chk{display:flex;gap:10px;align-items:center;font-weight:400;font-size:15px;margin:12px 0 0;min-height:32px}
+.chk input{width:20px;height:20px;accent-color:var(--pen)}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;font:600 15px "Public Sans",sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--pen);background:var(--pen);color:light-dark(#fff,#0b1530);cursor:pointer}
+button.ghost,.btn.ghost{background:transparent;color:var(--pen)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.drop{border:2px dashed var(--gold);border-radius:16px;padding:34px 18px;text-align:center;cursor:pointer;background:color-mix(in srgb,var(--pen) 6%,transparent);transition:background .15s}
+.drop.over{background:color-mix(in srgb,var(--pen) 16%,transparent)}
+.drop strong{display:block;font-size:20px;color:var(--pen)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.bar .sp{flex:1}
+.prog{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:6px 0 12px}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pen),var(--gold));transition:width .2s}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.f{overflow-wrap:anywhere}
+.st{font-size:14px}.st.ok{color:var(--ok)}.st.warn{color:var(--goldtx);font-weight:600}.st.bad{color:var(--seal)}.st.wait{color:var(--mute)}
+td button{min-height:36px;padding:6px 12px;font-size:14px}
+.pv{margin-top:22px;display:none;scroll-margin-top:12px}.pv.on{display:block}
+.pv .bar{margin:10px 0}
+.stage{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.stage canvas{width:100%;height:auto;display:block}
+.blk{position:absolute;cursor:grab;outline:2px dashed #c9a227;outline-offset:0;border-radius:4px;touch-action:none;background:rgba(201,162,39,.08)}
+.blk:hover,.blk:focus-visible{outline-style:solid}.blk.drag{cursor:grabbing;outline-style:solid;background:rgba(201,162,39,.16)}
+.blk img,.blk span{position:absolute;pointer-events:none;user-select:none}
+.blk span{font-family:"Times New Roman",Times,"Liberation Serif",serif;color:#000;line-height:1;white-space:nowrap}
+tr.cur td{background:color-mix(in srgb,var(--pen) 7%,transparent)}
+.msg{padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--gold) 16%,transparent);border-left:4px solid var(--gold);color:var(--ink);font-size:14px;margin:10px 0;display:none}.msg.on{display:block}
+.allbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.allbox .bar{margin:8px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;min-width:40px;padding:4px 10px;font-size:14px}
+.chips button.off{background:transparent;color:var(--mute);border-color:var(--line);text-decoration:line-through}
+.chips button.cur{outline:3px solid var(--gold);outline-offset:1px}
+.chips button.mv::after{content:"•";margin-left:3px}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 6px}
+.tools .lbl{font-weight:600;font-size:14px;margin-right:2px}
+.tools button{min-height:40px;padding:6px 14px}
+.tools button[aria-pressed=true]{background:var(--pen);color:light-dark(#fff,#0b1530)}
+.stage.placing canvas{cursor:crosshair}
+.ann{position:absolute;cursor:grab;touch-action:none;border-radius:3px;outline:1px dashed transparent;outline-offset:2px;z-index:4}
+.blk{z-index:3}
+.stage .fld{position:absolute;z-index:2;margin:0;min-height:0;padding:0 2px;border:0;border-radius:0;font-family:"Times New Roman",Times,"Liberation Serif",serif;color:#000;line-height:1.15;resize:none;outline:1px solid rgba(43,108,255,.35);outline-offset:0}
+.stage .fld:hover{outline-color:rgba(43,108,255,.7)}.stage .fld:focus{outline:2px solid #2b6cff}
+.stage.placing .fld{pointer-events:none}
+.ann:hover{outline-color:#7d8cc4}.ann.sel,.ann:focus-visible{outline:2px solid #2b6cff}
+.ann.drag{cursor:grabbing}
+.ann span{display:block;font-family:Helvetica,Arial,"Liberation Sans",sans-serif;color:#000;line-height:1;white-space:pre;pointer-events:none;user-select:none}
+.ann svg{display:block;pointer-events:none}
+#annSel input{flex:1 1 220px;width:auto}
+#annSel button{min-height:40px;padding:6px 12px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../index.html">← Staff Portal</a>
+  <h1>Document Signing Desk</h1>
+</header>
+<main>
+  <section class="card" aria-labelledby="h-sig">
+    <h2 id="h-sig">1 · Your signature</h2>
+    <div class="sheet" id="sheet"><span class="empty" id="sigEmpty">Upload a photo or scan of your signature</span><img id="sigImg" alt="Your signature" hidden><div class="rule"></div><div class="dt" id="sheetDate"></div><div class="nm" id="sheetName"></div></div>
+    <div class="row"><label class="btn ghost" for="sigFile" style="text-align:center;margin:0">Upload signature</label><button class="ghost" id="sigClear" type="button">Remove</button></div>
+    <input type="file" id="sigFile" accept="image/png,image/jpeg,image/webp" hidden>
+    <label class="chk"><input type="checkbox" id="sigBg" checked> Remove white background</label>
+    <p class="hint">Sign in dark ink on white paper and photograph it. The signature is kept in this browser for next time.</p>
+
+    <label for="name">Name</label>
+    <input type="text" id="name" value="Janaka Alawatugoda">
+    <label for="nameMode">Write the name under the signature</label>
+    <select id="nameMode">
+      <option value="auto">Only when the name isn’t already printed</option>
+      <option value="always">Always</option>
+      <option value="never">Never</option>
+    </select>
+
+    <label for="phr">Sign above (first match wins)</label>
+    <textarea id="phr" spellcheck="false"></textarea>
+    <p class="hint">One phrase per line. Your name is always tried first. Case, spaces and punctuation are ignored.</p>
+
+    <div class="row">
+      <div><label for="w">Signature width <span id="wv"></span></label><input type="range" id="w" min="50" max="220" value="110"></div>
+      <div><label for="gap">Lift above text <span id="gv"></span></label><input type="range" id="gap" min="-6" max="30" value="3"></div>
+    </div>
+    <label for="pages">Pages to sign</label>
+    <select id="pages">
+      <option value="found">Only where the text is found</option>
+      <option value="all">Every page (choose pages and positions)</option>
+    </select>
+    <p class="hint">With “Every page”, you can turn pages off and move the signature page by page in “Adjust”. PDFs only; Word files are signed once, above the anchor.</p>
+    <label for="align">Alignment</label>
+    <select id="align"><option value="center">Centered on the text</option><option value="left">Left edge of the text</option></select>
+    <label class="chk"><input type="checkbox" id="dateOn" checked> Add the date beside the signature</label>
+    <div class="row" id="dateBox">
+      <div><label for="date">Date</label><input type="date" id="date"></div>
+      <div><label for="dfmt">Format</label><select id="dfmt">
+        <option value="dmy/">01/12/2026</option><option value="ymd-">2026-12-01</option><option value="dmy.">01.12.2026</option><option value="long">1 December 2026</option></select></div>
+      <div><label for="dside">Side</label><select id="dside"><option value="right">Right of signature</option><option value="left">Left of signature</option></select></div>
+    </div>
+    <p class="hint">The date defaults to today each time you open the page.</p>
+    <label class="chk"><input type="checkbox" id="fallback"> If nothing is found, sign bottom-right of the last page</label>
+  </section>
+
+  <section aria-labelledby="h-docs">
+    <h2 id="h-docs">2 · Documents</h2>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose PDF, Word or ZIP files">
+      <strong>Drop PDFs, Word files or a ZIP here</strong>
+      <span>or click to choose · many files at once is fine</span>
+    </div>
+    <input type="file" id="docs" accept=".pdf,.docx,.zip,application/pdf,application/zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
+    <div class="msg" id="msg" role="status"></div>
+    <div class="bar">
+      <button id="go" disabled>Sign documents</button>
+      <button class="ghost" id="dl" disabled>Download</button>
+      <span class="sp"></span>
+      <button class="ghost" id="reset" disabled>Clear list</button>
+    </div>
+    <div class="prog" aria-hidden="true"><i id="pbar"></i></div>
+    <table class="stack"><thead><tr><th>File</th><th>Result</th><th></th></tr></thead><tbody id="rows"><tr><td colspan="3" class="st wait">No documents yet.</td></tr></tbody></table>
+    <div class="pv" id="pv">
+      <h2 id="pvT">Adjust</h2>
+      <p class="hint" style="margin:0">Drag the signature to move it, or select it and use the arrow keys (Shift for bigger steps). “Similar” means the same anchor text in the same spot, e.g. letters from one template.</p>
+      <label class="chk"><input type="checkbox" id="same" checked> <span id="sameL">Move similar documents the same way</span></label>
+      <div class="bar"><button class="ghost" id="pgPrev">‹ Page</button><span id="pgL"></span><button class="ghost" id="pgNext">Page ›</button><span class="sp"></span><button class="ghost" id="rst">Reset position</button></div>
+      <div class="allbox" id="allBox" hidden>
+        <div class="chips" id="chips" role="group" aria-label="Go to page"></div>
+        <p class="hint" style="margin:6px 0 0">Filled = signed · crossed out = not signed · click a number to view that page.</p>
+        <label class="chk"><input type="checkbox" id="pgOn"> <span id="pgOnL">Sign this page</span></label>
+        <div class="bar"><button class="ghost" id="pgAll" type="button">Sign all pages</button><button class="ghost" id="pgOnly" type="button">Sign only this page</button></div>
+        <div class="row">
+          <div><label for="mvScope">When I move the signature, move it on</label>
+            <select id="mvScope"><option value="all">All pages</option><option value="this">This page only</option><option value="sel">These pages…</option></select></div>
+          <div id="selBox" hidden><label for="mvPages">Pages</label><input type="text" id="mvPages" placeholder="e.g. 1-3, 5" inputmode="numeric"></div>
+        </div>
+      </div>
+      <div class="msg on" id="elseMsg" hidden><span id="elseT"></span>
+        <div class="bar" style="margin:8px 0 0"><button class="ghost" id="goSig" type="button"></button><button class="ghost" id="moveHere" type="button">Move the signature to this page</button></div></div>
+      <div class="msg on" id="offMsg" hidden>This page won’t be signed. Tick “Sign this page” to add the signature here.</div>
+      <div class="tools" role="toolbar" aria-label="Add to this page">
+        <span class="lbl">Add to the page:</span>
+        <button class="ghost" type="button" data-tool="text" aria-pressed="false">Aa&nbsp;Text</button>
+        <button class="ghost" type="button" data-tool="tick" aria-pressed="false">✓&nbsp;Tick</button>
+        <button class="ghost" type="button" data-tool="cross" aria-pressed="false">✗&nbsp;Cross</button>
+        <button class="ghost" type="button" data-tool="date" aria-pressed="false">Date</button>
+      </div>
+      <p class="hint" id="annHint" style="margin:0 0 8px">Pick one, then click on the page where it goes (you can keep clicking to add more). Click the button again or press Esc to stop. Drag to move; select and press Delete to remove.</p>
+      <div class="bar" id="annSel" style="visibility:hidden">
+        <input type="text" id="annText" placeholder="Type the text" aria-label="Text">
+        <button class="ghost" id="annSm" type="button" aria-label="Smaller">A−</button><span id="annSz"></span><button class="ghost" id="annBg" type="button" aria-label="Bigger">A+</button>
+        <button class="ghost" id="annDel" type="button">Delete</button>
+      </div>
+      <div class="msg" id="annWarn" role="status"></div>
+      <p class="hint" id="fldHint" style="margin:0 0 8px" hidden><strong>This PDF is a form:</strong> click a box on the page and type. Empty boxes that were locked are unlocked in the downloaded file; boxes someone already filled in and locked stay as they are.</p>
+      <div class="stage" id="stage"><canvas id="cv"></canvas><div id="flds"></div><div class="blk" id="blk" tabindex="0" role="button" aria-label="Signature: drag or use arrow keys to move"></div><div id="anns"></div></div>
+      <div class="bar"><button class="ghost" id="edPrev">‹ Previous document</button><span class="sp"></span><button class="ghost" id="edNext">Next document ›</button></div>
+    </div>
+    <p class="note">When you add files they open for editing straight away (text, ticks); the signature only appears after you press “Sign”. The signed files are made when you press Download, so every move you make is included. A PDF with only text or ticks and no signature can be downloaded too. A ZIP comes back as a ZIP with the same folders; signed files end in “_signed.pdf”. Word files come back as Word files with the signature added as a picture in a new line above the anchor; to fine-tune those, open them in Word. Old .doc files and password-protected files aren’t supported. Text, ticks, crosses and dates can be added to PDFs on any page in “Adjust”; added text uses English letters, numbers and common symbols only. For PDF forms, empty boxes locked by whoever filled the form are unlocked automatically, and you can type into the boxes in “Adjust”.</p>
+  </section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+/* ---- core: find anchor text, lay out and stamp the signature (shared by page and tests) ---- */
+const SignCore = (() => {
+  const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+  async function readLines(pdfjsDoc) {
+    const pages = [];
+    for (let p = 1; p <= pdfjsDoc.numPages; p++) {
+      const page = await pdfjsDoc.getPage(p);
+      const tc = await page.getTextContent();
+      const items = tc.items.filter(i => i.str && i.str.trim()).map(i => ({
+        str: i.str, x: i.transform[4], y: i.transform[5],
+        w: i.width || 0, h: i.height || Math.abs(i.transform[3]) || 10
+      }));
+      items.sort((a, b) => b.y - a.y || a.x - b.x);
+      const lines = [];
+      for (const it of items) {
+        const ln = lines.find(l => Math.abs(l.y - it.y) < Math.max(2, Math.min(l.h, it.h) * 0.45));
+        if (ln) { ln.items.push(it); ln.h = Math.max(ln.h, it.h); } else lines.push({ y: it.y, h: it.h, items: [it] });
+      }
+      for (const ln of lines) {
+        ln.items.sort((a, b) => a.x - b.x);
+        let ns = ''; const map = [];
+        for (const it of ln.items) {
+          const n = it.str.length;
+          for (let k = 0; k < n; k++) {
+            const ch = it.str[k];
+            if (/[a-z0-9]/i.test(ch)) { ns += ch.toLowerCase(); map.push({ it, k, n }); }
+          }
+        }
+        ln.ns = ns; ln.map = map; ln.raw = ln.items.map(i => i.str).join(' ');
+        ln.x0 = ln.items[0].x; ln.x1 = Math.max(...ln.items.map(i => i.x + i.w));
+      }
+      pages.push(lines);
+    }
+    return pages;
+  }
+
+  // phrases: ordered list of {text, isName}; first phrase found (anywhere) wins
+  function findAnchor(pages, phrases) {
+    const xAt = (m, end) => m.it.x + ((m.k + (end ? 1 : 0)) / m.n) * m.it.w;
+    for (const ph of phrases) {
+      const t = norm(ph.text);
+      if (!t) continue;
+      const hits = [];
+      pages.forEach((lines, pi) => lines.forEach(ln => {
+        let idx = ln.ns.indexOf(t);
+        while (idx >= 0) {
+          const a = ln.map[idx], b = ln.map[idx + t.length - 1];
+          // whole words only: "art" must not match inside "department"
+          const before = a.it.str[a.k - 1], after = b.it.str[b.k + 1];
+          if ((before && /[a-z0-9]/i.test(before)) || (after && /[a-z0-9]/i.test(after))) { idx = ln.ns.indexOf(t, idx + 1); continue; }
+          hits.push({ page: pi, x0: xAt(a, false), x1: xAt(b, true), y: ln.y, h: ln.h,
+            short: ln.ns.length <= t.length + 14, kind: ph.isName ? 'name' : 'title', phrase: ph.text });
+          idx = ln.ns.indexOf(t, idx + 1);
+        }
+      }));
+      if (!hits.length) continue;
+      // prefer a line that is mostly the phrase (a signature block), then the last one in the document
+      const pool = hits.some(h => h.short) ? hits.filter(h => h.short) : hits;
+      pool.sort((a, b) => a.page - b.page || b.y - a.y);
+      const hit = pool[pool.length - 1];
+      // a dotted / underscored signature line just above? sign above that instead
+      const dots = pages[hit.page].find(l => l.y > hit.y && l.y - hit.y < hit.h * 2.4 &&
+        /^[\s._\-–—…:]{4,}$/.test(l.raw) && l.x1 > hit.x0 - 20 && l.x0 < hit.x1 + 20);
+      if (dots) { hit.y = dots.y; hit.h = dots.h; hit.dots = true; }
+      hit.body = !hit.short && !hit.dots;   // found inside running text, not a signature block
+      return hit;
+    }
+    return null;
+  }
+
+  /* Where everything goes, in PDF points (y up).
+     o: sigW, gap, align, name, nameMode, nameSize, date, dateSide, dx, dy
+     m: iw, ih (signature image size), nameW, dateW (text widths at their size), box {x,y,width,height} */
+  function layout(anchor, o, m) {
+    const box = m.box, w = o.sigW, h = w * m.ih / m.iw;
+    const cx = (anchor.x0 + anchor.x1) / 2;
+    const dx = o.dx || 0, dy = o.dy || 0;
+    let base = anchor.y + anchor.h * 0.8 + o.gap;
+    const L = { img: null, name: null, date: null };
+    const addName = o.name && (o.nameMode === 'always' || (o.nameMode === 'auto' && anchor.kind !== 'name'));
+    if (addName) {
+      let nx = o.align === 'left' ? anchor.x0 : cx - m.nameW / 2;
+      nx = Math.min(Math.max(nx, box.x + 4), box.x + box.width - m.nameW - 4);
+      L.name = { text: o.name, x: nx + dx, y: base + 1 + dy, size: o.nameSize, w: m.nameW };
+      base += o.nameSize + 3;
+    }
+    let x = o.align === 'left' ? anchor.x0 : cx - w / 2;
+    x = Math.min(Math.max(x, box.x + 4), box.x + box.width - w - 4);
+    L.img = { x: x + dx, y: base + dy, w, h };
+    if (o.date) {
+      const ds = o.nameSize, dw = m.dateW;
+      const right = x + w + 8, left = x - 8 - dw;
+      let qx = o.dateSide === 'left' ? left : right;
+      if (qx + dw > box.x + box.width - 4) qx = left;
+      if (qx < box.x + 4) qx = right;
+      L.date = { text: o.date, x: qx + dx, y: base + Math.min(h, 40) * 0.35 + dy, size: ds, w: dw };
+    }
+    return L;
+  }
+
+  // Some PDFs (template / mail-merge letters) let several pages share one content list.
+  // Drawing into it would put the signature on all of them, so give this page its own copy first.
+  function ownContents(PDFLib, pdf, page) {
+    const key = PDFLib.PDFName.of('Contents'), raw = page.node.get(key);
+    if (raw instanceof PDFLib.PDFRef) {
+      const v = pdf.context.lookup(raw);
+      if (v instanceof PDFLib.PDFArray) page.node.set(key, pdf.context.obj(v.asArray()));
+    } else if (raw instanceof PDFLib.PDFArray) page.node.set(key, pdf.context.obj(raw.asArray()));
+  }
+
+  // o.pages: [{page, dx, dy}] to sign several pages, each with its own offset; otherwise only the anchor's page
+  async function stamp(PDFLib, bytes, anchor, o) {
+    const pdf = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
+    const black = PDFLib.rgb(0, 0, 0);
+    const n = pdf.getPageCount();
+    await fillForm(PDFLib, pdf, o.fill || {});
+    // no anchor = not signed, only the added text / ticks go in
+    const targets = !anchor ? [] : (o.pages || [{ page: anchor.page, dx: o.dx, dy: o.dy }]).filter(t => t.page >= 0 && t.page < n);
+    const img = targets.length ? await pdf.embedPng(o.sig) : null;
+    const font = targets.length ? await pdf.embedFont(PDFLib.StandardFonts.TimesRoman) : null;
+    for (const t of targets) {
+      const page = pdf.getPage(t.page);
+      ownContents(PDFLib, pdf, page);
+      const L = layout(anchor, { ...o, dx: t.dx, dy: t.dy }, { iw: img.width, ih: img.height, box: page.getMediaBox(),
+        nameW: o.name ? font.widthOfTextAtSize(o.name, o.nameSize) : 0,
+        dateW: o.date ? font.widthOfTextAtSize(o.date, o.nameSize) : 0 });
+      if (L.name) page.drawText(L.name.text, { x: L.name.x, y: L.name.y, size: L.name.size, font, color: black });
+      page.drawImage(img, { x: L.img.x, y: L.img.y, width: L.img.w, height: L.img.h });
+      if (L.date) page.drawText(L.date.text, { x: L.date.x, y: L.date.y, size: L.date.size, font, color: black });
+    }
+    // added text / ticks / crosses, on any page
+    if (o.notes && o.notes.length) {
+      const hf = await pdf.embedFont(PDFLib.StandardFonts.Helvetica), own = new Set(targets.map(t => t.page));
+      for (const a of o.notes) {
+        if (!(a.page >= 0 && a.page < n)) continue;
+        const page = pdf.getPage(a.page);
+        if (!own.has(a.page)) { ownContents(PDFLib, pdf, page); own.add(a.page); }
+        drawNote(PDFLib, page, a, hf, black);
+      }
+    }
+    return pdf.save();
+  }
+
+  /* Form boxes: unlock every empty box (and any box we fill), then write the typed values.
+     Boxes someone filled in and locked keep their value and their lock. */
+  async function fillForm(PDFLib, pdf, values) {
+    let fields;
+    try { fields = pdf.getForm().getFields(); } catch (e) { return 0; }
+    if (!fields.length) return 0;
+    const N = PDFLib.PDFName, font = await pdf.embedFont(PDFLib.StandardFonts.TimesRoman);
+    let changed = false, n = 0;
+    for (const f of fields) {
+      if (!(f instanceof PDFLib.PDFTextField)) continue;
+      try {
+        const name = f.getName(), cur = f.getText() || '';
+        const want = Object.prototype.hasOwnProperty.call(values, name) ? encodable(font, values[name] || '') : cur;
+        if (cur.trim() && want === cur) continue;          // filled by someone else: leave it alone
+        f.disableReadOnly();
+        for (const w of f.acroField.getWidgets()) w.setFlags(w.getFlags() & ~(64 | 128));   // annotation ReadOnly + Locked
+        n++;
+        if (want !== cur) {
+          const ml = f.getMaxLength();
+          // no border colour = no border in Acrobat, but pdf-lib would draw it black: make the width 0
+          for (const w of f.acroField.getWidgets()) {
+            const mk = w.getAppearanceCharacteristics(), bs = w.dict.lookup(N.of('BS'));
+            if ((!mk || !mk.getBorderColor()) && bs instanceof PDFLib.PDFDict) bs.set(N.of('W'), PDFLib.PDFNumber.of(0));
+          }
+          f.setText(want ? (ml ? want.slice(0, ml) : want) : undefined); changed = true;
+        }
+      } catch (e) { /* odd field: skip it */ }
+    }
+    if (changed) { try { pdf.getForm().updateFieldAppearances(font); } catch (e) {} }
+    return n;
+  }
+
+  /* Added marks. Shapes are polylines in a 0–100 box, y down (same numbers draw the on-screen preview).
+     a: {type:'text'|'tick'|'cross', page, x, y, size, text}; text: (x,y) is the baseline start; shapes: (x,y) is the bottom-left of a size×size box */
+  const SHAPES = { tick: [[[8, 50], [38, 82], [92, 14]]], cross: [[[15, 15], [85, 85]], [[15, 85], [85, 15]]] };
+  // standard PDF fonts only cover Western characters: drop anything they can't write
+  const encodable = (font, s) => Array.from(s).filter(ch => { try { font.widthOfTextAtSize(ch, 10); return true; } catch (e) { return false; } }).join('');
+  function drawNote(PDFLib, page, a, font, color) {
+    if (a.type === 'text') { const t = encodable(font, a.text || ''); if (t.trim()) page.drawText(t, { x: a.x, y: a.y, size: a.size, font, color }); return; }
+    const s = a.size, pt = ([u, v]) => ({ x: a.x + u / 100 * s, y: a.y + (100 - v) / 100 * s });
+    for (const l of SHAPES[a.type] || []) for (let k = 1; k < l.length; k++)
+      page.drawLine({ start: pt(l[k - 1]), end: pt(l[k]), thickness: s * 0.12, color, lineCap: PDFLib.LineCapStyle.Round });
+  }
+
+  // nothing found: bottom-right of the last page (user can drag it from there)
+  async function fallbackAnchor(PDFLib, bytes) {
+    const pdf = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
+    const i = pdf.getPageCount() - 1, b = pdf.getPage(i).getMediaBox();
+    return { page: i, x0: b.x + b.width - 220, x1: b.x + b.width - 60, y: b.y + 60, h: 10, kind: 'title', phrase: 'manual' };
+  }
+
+  /* ---- Word (.docx): insert a paragraph with the signature (and date / name) above the anchor paragraph ----
+     env: { JSZip, DOMParser, XMLSerializer }  o: same as stamp() plus iw/ih (signature pixel size), fallback */
+  const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const NS = 'xmlns:w="' + W + '" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' +
+    'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" ' +
+    'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
+  const xesc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const kids = (el, name) => Array.from(el.childNodes).filter(n => n.nodeType === 1 && n.namespaceURI === W && n.localName === name);
+  const pText = p => Array.from(p.getElementsByTagNameNS(W, 't')).map(t => t.textContent).join('');
+
+  async function signDocx(env, bytes, phrases, o) {
+    const zip = await env.JSZip.loadAsync(bytes);
+    const docF = zip.file('word/document.xml');
+    if (!docF) throw new Error('not a Word document');
+    const xml = new env.DOMParser().parseFromString(await docF.async('string'), 'application/xml');
+    const body = xml.getElementsByTagNameNS(W, 'body')[0];
+    const paras = Array.from(xml.getElementsByTagNameNS(W, 'p'));
+    // whole words only: the phrase must not start or end in the middle of a word
+    const wordHit = (raw, t) => {
+      let ns = ''; const pos = [];
+      for (let i = 0; i < raw.length; i++) if (/[a-z0-9]/i.test(raw[i])) { ns += raw[i].toLowerCase(); pos.push(i); }
+      for (let idx = ns.indexOf(t); idx >= 0; idx = ns.indexOf(t, idx + 1)) {
+        const b = raw[pos[idx] - 1], a = raw[pos[idx + t.length - 1] + 1];
+        if (!(b && /[a-z0-9]/i.test(b)) && !(a && /[a-z0-9]/i.test(a))) return true;
+      }
+      return false;
+    };
+    let target = null, kind = 'title', phrase = null, inPara = false;
+    for (const ph of phrases) {
+      const t = norm(ph.text); if (!t) continue;
+      const hits = paras.filter(p => wordHit(pText(p), t));
+      if (!hits.length) continue;
+      const short = hits.filter(p => norm(pText(p)).length <= t.length + 14);
+      target = (short.length ? short : hits).pop(); inPara = !short.length; kind = ph.isName ? 'name' : 'title'; phrase = ph.text; break;
+    }
+    let atEnd = false;
+    if (!target) { if (!o.fallback) return null; atEnd = true; phrase = 'manual'; }
+    // a dotted signature line just above? go above that
+    if (target) {
+      let prev = target.previousSibling; while (prev && prev.nodeType !== 1) prev = prev.previousSibling;
+      if (prev && prev.namespaceURI === W && prev.localName === 'p' && /^[\s._\-–—…:]{4,}$/.test(pText(prev))) { target = prev; inPara = false; }
+    }
+    // copy the anchor paragraph's alignment / indent and its first run's font, so the block lines up
+    let pPr = { style: '', rest: '' }, rPr = '';
+    if (target) {
+      const ser = el => Array.from(el.childNodes).filter(n => n.nodeType === 1 && n.namespaceURI === W)
+        .map(n => { const c = n.cloneNode(true); for (const a of Array.from(c.attributes)) if (a.namespaceURI && a.namespaceURI !== W) c.removeAttributeNode(a);
+          for (const d of Array.from(c.getElementsByTagName('*'))) if (d.namespaceURI !== W) d.parentNode.removeChild(d);
+          return new env.XMLSerializer().serializeToString(c).replace(/ xmlns(:\w+)?="[^"]*"/g, ''); });
+      const pp = kids(target, 'pPr')[0];
+      // keep only style, indent and alignment, written in the order Word's schema wants (spacing goes between)
+      if (pp) { const parts = ser(pp), pick = t => parts.filter(s => new RegExp('^<w:' + t + '\\b').test(s)).join('');
+        pPr = { style: pick('pStyle'), rest: pick('ind') + pick('jc') }; }
+      const r = target.getElementsByTagNameNS(W, 'r')[0], rp = r && kids(r, 'rPr')[0];
+      if (rp) rPr = '<w:rPr>' + ser(rp).filter(s => !/^<w:rPrChange\b/.test(s)).join('') + '</w:rPr>';
+    } else pPr = { style: '', rest: '<w:jc w:val="right"/>' };
+    const sp = '<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>';
+    // media + relationship + content type
+    const n = Date.now().toString(36), rid = 'rIdSig' + n, media = 'media/signature_' + n + '.png';
+    zip.file('word/' + media, o.sig);
+    const relF = 'word/_rels/document.xml.rels';
+    let rels = zip.file(relF) ? await zip.file(relF).async('string') :
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>';
+    rels = rels.replace('</Relationships>', `<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="${media}"/></Relationships>`);
+    zip.file(relF, rels);
+    let ct = await zip.file('[Content_Types].xml').async('string');
+    if (!/Extension="png"/i.test(ct)) ct = ct.replace('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">', m => m + '<Default Extension="png" ContentType="image/png"/>');
+    zip.file('[Content_Types].xml', ct);
+    // paragraphs to insert
+    const cx = Math.round(o.sigW * 12700), cy = Math.round(o.sigW * o.ih / o.iw * 12700), id = 9000 + Math.floor(Math.random() * 999);
+    const pic = `<w:r>${rPr}<w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${id}" name="Signature"/>` +
+      `<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${id}" name="signature.png"/><pic:cNvPicPr/></pic:nvPicPr>` +
+      `<pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>` +
+      `</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+    const txt = s => `<w:r>${rPr}<w:t xml:space="preserve">${xesc(s)}</w:t></w:r>`;
+    const date = o.date ? txt(o.dateSide === 'left' ? o.date + '   ' : '   ' + o.date) : '';
+    let frag = `<w:p><w:pPr>${pPr.style}${sp}${pPr.rest}</w:pPr>${o.dateSide === 'left' ? date + pic : pic + date}</w:p>`;
+    const addName = o.name && (o.nameMode === 'always' || (o.nameMode === 'auto' && kind !== 'name'));
+    if (addName) frag += `<w:p><w:pPr>${pPr.style}${sp}${pPr.rest}</w:pPr>${txt(o.name)}</w:p>`;
+    const holder = new env.DOMParser().parseFromString(`<root ${NS}>${frag}</root>`, 'application/xml').documentElement;
+    const nodes = Array.from(holder.childNodes).map(nd => xml.importNode(nd, true));
+    if (atEnd) { const sect = kids(body, 'sectPr')[0]; for (const nd of nodes) body.insertBefore(nd, sect || null); }
+    else for (const nd of nodes) target.parentNode.insertBefore(nd, target);
+    zip.file('word/document.xml', new env.XMLSerializer().serializeToString(xml));
+    const out = await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
+    return { out, phrase, body: inPara };
+  }
+
+  return { norm, readLines, findAnchor, layout, stamp, fallbackAnchor, signDocx, SHAPES, encodable };
+})();
+if (typeof module !== 'undefined') module.exports = SignCore;
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const store = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}} };
+const DEF_PHR = ['Head of the Department', 'Head of Department', 'Head, Department of Computing', 'Department of Computing'];
+let sigPng = null, rawSigUrl = null, jobs = [], output = null, downloads = null, ed = null;
+try { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; } catch (e) {}
+if (window.claude && claude.use) claude.use('downloads').then(d => { downloads = d; }).catch(() => {});
+
+function msg(t){ $('msg').textContent = t || ''; $('msg').classList.toggle('on', !!t); }
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---- settings ---- */
+const fields = ['name','nameMode','w','gap','align','dfmt','dside','pages'];
+for (const f of fields) { const v = store.get('sd_'+f); if (v != null) $(f).value = v; }
+$('phr').value = store.get('sd_phr') ?? DEF_PHR.join('\n');
+$('fallback').checked = store.get('sd_fb') === '1';
+$('dateOn').checked = store.get('sd_dt') !== '0';
+{ const t = new Date(); $('date').value = t.getFullYear() + '-' + String(t.getMonth()+1).padStart(2,'0') + '-' + String(t.getDate()).padStart(2,'0'); }
+const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+function dateText(force){
+  if ((!force && !$('dateOn').checked) || !$('date').value) return '';
+  const [y, m, d] = $('date').value.split('-'), f = $('dfmt').value;
+  if (f === 'ymd-') return `${y}-${m}-${d}`;
+  if (f === 'long') return `${+d} ${MON[+m-1]} ${y}`;
+  return [d, m, y].join(f[3]);
+}
+$('dateOn').addEventListener('change', () => { store.set('sd_dt', $('dateOn').checked ? '1' : '0'); syncLabels(); });
+$('date').addEventListener('input', () => syncLabels());
+$('sigBg').checked = store.get('sd_bg') !== '0';
+function syncLabels(){ $('wv').textContent = $('w').value + ' pt'; $('gv').textContent = $('gap').value + ' pt'; $('sheetName').textContent = $('name').value;
+  if (typeof dateText === 'function') { $('sheetDate').textContent = dateText(); $('sheetDate').classList.toggle('l', $('dside').value === 'left'); $('dateBox').style.display = $('dateOn').checked ? '' : 'none'; } }
+for (const f of fields) $(f).addEventListener('input', () => { store.set('sd_'+f, $(f).value); syncLabels(); });
+$('pages').addEventListener('change', () => { if (!jobs.length) return; render(); updateBtns(); if (ed) { const a = jobs[ed.i].anchor; if (a) ed.pg = a.page; showPage(); } });
+$('phr').addEventListener('input', () => store.set('sd_phr', $('phr').value));
+$('fallback').addEventListener('change', () => store.set('sd_fb', $('fallback').checked ? '1' : '0'));
+syncLabels();
+
+/* ---- signature: clean background, trim margins, keep as PNG ---- */
+async function buildSig(url){
+  const img = new Image(); img.src = url; await img.decode();
+  const sc = Math.min(1, 1400 / img.width), W = Math.round(img.width*sc), H = Math.round(img.height*sc);
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0, W, H);
+  const d = x.getImageData(0, 0, W, H), p = d.data;
+  let x0=W, y0=H, x1=-1, y1=-1;
+  for (let i = 0; i < p.length; i += 4) {
+    if ($('sigBg').checked) {
+      const l = 0.299*p[i] + 0.587*p[i+1] + 0.114*p[i+2];
+      if (l > 200) p[i+3] = 0; else if (l > 140) p[i+3] = Math.round(p[i+3] * (200 - l) / 60);
+    }
+    if (p[i+3] > 24) { const k = i/4, px = k % W, py = (k - px) / W; if (px<x0)x0=px; if (px>x1)x1=px; if (py<y0)y0=py; if (py>y1)y1=py; }
+  }
+  if (x1 < 0) throw new Error('empty');
+  x.putImageData(d, 0, 0);
+  const pad = 6, cw = x1-x0+1+pad*2, ch = y1-y0+1+pad*2, o = document.createElement('canvas');
+  o.width = cw; o.height = ch; o.getContext('2d').drawImage(c, x0-pad, y0-pad, cw, ch, 0, 0, cw, ch);
+  return o.toDataURL('image/png');
+}
+async function setSig(url){
+  rawSigUrl = url;
+  if (!url) { sigPng = null; $('sigImg').hidden = true; $('sigEmpty').hidden = false; store.set('sd_sig', null); updateBtns(); return; }
+  try {
+    const png = await buildSig(url);
+    sigPng = Uint8Array.from(atob(png.split(',')[1]), c => c.charCodeAt(0));
+    $('sigImg').src = png; $('sigImg').hidden = false; $('sigEmpty').hidden = true;
+    store.set('sd_sig', url);
+  } catch (e) { msg('That image looks empty after removing the background. Try turning “Remove white background” off.'); }
+  updateBtns();
+}
+$('sigFile').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => setSig(r.result); r.readAsDataURL(f); e.target.value=''; });
+$('sigClear').addEventListener('click', () => setSig(null));
+$('sigBg').addEventListener('change', () => { store.set('sd_bg', $('sigBg').checked ? '1' : '0'); if (rawSigUrl) setSig(rawSigUrl); });
+const saved = store.get('sd_sig'); if (saved) setSig(saved);
+
+/* ---- collecting files ---- */
+async function addFiles(list){
+  msg('');
+  for (const f of list) {
+    const n = f.name.toLowerCase();
+    if (n.endsWith('.zip')) {
+      try {
+        const z = await JSZip.loadAsync(f);
+        const ents = Object.values(z.files).filter(e => !e.dir && /\.(pdf|docx)$/i.test(e.name) && !e.name.startsWith('__MACOSX/') && !/^(\._|~\$)/.test(e.name.split('/').pop()));
+        if (!ents.length) msg(`No PDF or Word files found inside ${f.name}.`);
+        for (const e of ents) jobs.push({ path: e.name, zip: f.name, word: /\.docx$/i.test(e.name), bytes: await e.async('uint8array'), st: 'wait', note: 'Not signed yet' });
+      } catch (e) { msg(`Couldn’t open ${f.name} as a ZIP.`); }
+    } else if (n.endsWith('.pdf') || n.endsWith('.docx')) {
+      jobs.push({ path: f.name, zip: null, word: n.endsWith('.docx'), bytes: new Uint8Array(await f.arrayBuffer()), st: 'wait', note: 'Not signed yet' });
+    } else msg(`Skipped ${f.name}: ${n.endsWith('.doc') ? 'old .doc files aren’t supported, save it as .docx first' : 'only PDF, Word (.docx) and ZIP files are accepted'}.`);
+  }
+  const fresh = jobs.filter(j => !j.off);
+  for (const j of fresh) { j.off = { dx: 0, dy: 0 }; if (!j.word) await scanForm(j); }
+  render(); updateBtns();
+  if (!ed) { const first = jobs.indexOf(fresh.find(canEdit)); if (first >= 0) openEditor(first); }
+}
+const drop = $('drop');
+drop.addEventListener('click', () => $('docs').click());
+drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('docs').click(); } });
+$('docs').addEventListener('change', e => { addFiles([...e.target.files]); e.target.value=''; });
+['dragenter','dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => addFiles([...e.dataTransfer.files]));
+
+/* form boxes: what each one held when loaded, and how many empty ones are locked */
+async function scanForm(j){
+  try {
+    const doc = await pdfjsLib.getDocument({ data: j.bytes.slice() }).promise;
+    const orig = {}, ro = {};
+    for (let p = 1; p <= doc.numPages; p++)
+      for (const w of await (await doc.getPage(p)).getAnnotations())
+        if (w.subtype === 'Widget' && w.fieldType === 'Tx' && w.fieldName) { orig[w.fieldName] = String(w.fieldValue ?? ''); if (w.readOnly) ro[w.fieldName] = 1; }
+    j.nPages = doc.numPages; doc.destroy(); j.readable = true;
+    j.orig = orig; j.formLocked = Object.keys(ro).filter(k => !orig[k].trim()).length;
+  } catch (e) { j.readable = false; j.st = 'bad'; j.note = 'Could not read this PDF' + (/password|encrypt/i.test(e && e.message) ? ' (password-protected)' : ''); }
+}
+const changedFields = j => Object.keys(j.fill || {}).filter(k => (j.fill[k] || '') !== ((j.orig || {})[k] || '')).length;
+const formWork = j => (j.formLocked || 0) > 0 || changedFields(j) > 0;
+const liveNotes = j => (j.notes || []).filter(a => a.type !== 'text' || (a.text || '').trim());
+function noteOf(j){
+  if (j.word) return baseNote(j);
+  const k = liveNotes(j).length, f = changedFields(j), u = j.formLocked || 0, x = [baseNote(j)];
+  if (k) x.push(`${k} addition${k > 1 ? 's' : ''}`);
+  if (f) x.push(`${f} box${f > 1 ? 'es' : ''} filled`);
+  if (u) x.push(`${u} locked empty box${u > 1 ? 'es' : ''} unlocked`);
+  return x.join(' · ');
+}
+function baseNote(j){
+  if (j.word) return j.found ? (j.found === 'manual' ? 'Word · added at the end' : `Word · signed above “${j.found}”` +
+    (j.wbody ? ' · ⚠ found inside a paragraph, not a signature block: open the signed file in Word and check' : '')) : j.note;
+  if (!j.anchor) return j.note;
+  const where = j.anchor.phrase === 'manual' ? 'Placed by hand' : `Signed above “${j.anchor.phrase}”`;
+  const pg = ensurePg(j);
+  if (pg) { const on = pg.filter(p => p.on).length;
+    return where + (on ? ` · signing ${on === pg.length ? 'all' : on + ' of'} ${pg.length} page${pg.length > 1 ? 's' : ''}` : ' · no pages selected'); }
+  return where + ` · page ${j.anchor.page + 1}` + (j.off.dx || j.off.dy ? ' · moved' : '') +
+    (j.anchor.body && !(j.off.dx || j.off.dy) ? ' · ⚠ found inside a paragraph, not a signature block: check the position' : '');
+}
+/* "Every page" mode: one entry per page, {on, dx, dy}; made on first use */
+const allMode = () => $('pages').value === 'all';
+function ensurePg(j){
+  if (!allMode() || j.word || !j.anchor || !j.nPages) return null;
+  if (!j.pg || j.pg.length !== j.nPages) j.pg = Array.from({ length: j.nPages }, () => ({ on: true, dx: j.off.dx, dy: j.off.dy }));
+  return j.pg;
+}
+const canEdit = j => !j.word && j.readable !== false;
+const needsSig = j => !!(j.word || j.anchor);
+const ready = j => { if (j.word) return !!j.found; if (!j.anchor) return liveNotes(j).length > 0 || formWork(j); const pg = ensurePg(j); return !pg || pg.some(p => p.on); };
+function render(){
+  if (!jobs.length) { $('rows').innerHTML = '<tr><td colspan="3" class="st wait">No documents yet.</td></tr>'; return; }
+  $('rows').innerHTML = jobs.map((j, i) => `<tr${ed && ed.i === i ? ' class="cur"' : ''}><td class="f">${esc(j.path)}${j.zip ? `<div class="hint">from ${esc(j.zip)}</div>` : ''}</td>
+    <td class="st ${ready(j) ? ((j.word ? j.found !== 'manual' && j.wbody : j.anchor && j.anchor.body && !(j.off.dx || j.off.dy) && !ensurePg(j)) ? 'warn' : 'ok') : j.st}">${esc(noteOf(j))}</td>
+    <td>${canEdit(j) ? `<button class="ghost" data-pv="${i}">${j.anchor ? 'Adjust' : 'Edit'}</button> ` : ''}${j.st === 'bad' && j.readable ? `<button class="ghost" data-man="${i}">${j.word ? 'Add at end' : 'Place by hand'}</button>` : ''}</td></tr>`).join('');
+}
+$('rows').addEventListener('click', e => {
+  const b = e.target.closest('[data-pv]'); if (b) openEditor(+b.dataset.pv);
+  const m = e.target.closest('[data-man]'); if (m) manual(+m.dataset.man);
+});
+function updateBtns(){
+  const n = jobs.filter(ready).length;
+  $('go').disabled = !jobs.length || !sigPng || busy > 0;
+  $('go').textContent = busy ? 'Signing…' : jobs.length ? `Sign ${jobs.length} document${jobs.length>1?'s':''}` : 'Sign documents';
+  $('reset').disabled = !jobs.length;
+  $('dl').disabled = !n || (!sigPng && jobs.filter(ready).some(needsSig));
+  $('dl').textContent = n === 1 && jobs.length === 1 && !jobs[0].zip ? `Download signed ${jobs[0].word ? 'Word file' : 'PDF'}` : n ? `Download ${n} as ZIP` : 'Download';
+  const need = 'Upload your signature (step 1), then press Sign. You can already add text and ticks.';
+  if (jobs.length && !sigPng) msg(need); else if ($('msg').textContent === need) msg('');
+}
+$('reset').addEventListener('click', () => { jobs = []; closeEditor(); $('pbar').style.width = '0'; render(); updateBtns(); msg(''); });
+
+/* ---- finding positions ---- */
+function phrases(){
+  const list = [];
+  if ($('name').value.trim()) list.push({ text: $('name').value.trim(), isName: true });
+  for (const l of $('phr').value.split('\n')) if (l.trim()) list.push({ text: l.trim(), isName: false });
+  return list;
+}
+function opts(j){
+  return { sig: sigPng, sigW: +$('w').value, gap: +$('gap').value, align: $('align').value,
+    name: $('name').value.trim(), nameMode: $('nameMode').value, nameSize: 10.5,
+    date: dateText(), dateSide: $('dside').value, dx: j.off.dx, dy: j.off.dy,
+    iw: sigDims.iw, ih: sigDims.ih, fallback: !!j.end || $('fallback').checked, notes: liveNotes(j), fill: j.fill || {},
+    pages: ensurePg(j) ? j.pg.map((p, i) => p.on ? { page: i, dx: p.dx, dy: p.dy } : null).filter(Boolean) : undefined };
+}
+// look for the signing place in each file; runs by itself when files are added, and again from the button
+let finding = Promise.resolve(), busy = 0;
+function findAll(list, again){ busy++; updateBtns(); finding = finding.then(() => findRun(list, again)).finally(() => { busy--; updateBtns(); }); return finding; }
+async function findRun(list, again){
+  if (!list.length) return;
+  msg('');
+  const ph = phrases(); let done = 0;
+  for (const j of list) {
+    j.anchor = null; j.found = null; j.end = false; j.off = { dx: 0, dy: 0 }; j.pg = null; j.st = 'wait'; j.note = 'Looking…'; render();
+    if (j.word) {
+      try {
+        const r = await SignCore.signDocx(ENV, j.bytes, ph, { ...opts(j), sig: sigPng || new Uint8Array(0) }); j.readable = true;
+        if (r) { j.found = r.phrase; j.wbody = r.body; j.st = 'ok'; } else { j.st = 'bad'; j.note = 'Word · none of the phrases were found'; }
+      } catch (e) { j.readable = false; j.st = 'bad'; j.note = 'Could not open this Word file'; }
+      $('pbar').style.width = (++done / list.length * 100) + '%'; continue;
+    }
+    try {
+      const doc = await pdfjsLib.getDocument({ data: j.bytes.slice() }).promise;
+      const pages = await SignCore.readLines(doc); j.nPages = doc.numPages; doc.destroy(); j.readable = true;
+      let a = SignCore.findAnchor(pages, ph);
+      if (!a && $('fallback').checked) a = await SignCore.fallbackAnchor(PDFLib, j.bytes);
+      if (a) { j.anchor = a; j.st = 'ok'; }
+      else { j.st = 'bad'; j.note = 'Not found: none of the phrases are in this PDF (scanned?)'; }
+    } catch (e) { j.readable = false; j.st = 'bad'; j.note = 'Could not read this PDF' + (/password|encrypt/i.test(e && e.message) ? ' (password-protected)' : ''); }
+    $('pbar').style.width = (++done / list.length * 100) + '%';
+  }
+  render(); updateBtns();
+  const ok = jobs.filter(ready).length, warn = jobs.filter(j => (j.anchor && j.anchor.body) || (j.word && j.found && j.found !== 'manual' && j.wbody)).length;
+  msg((ok === jobs.length ? '' : `${ok} of ${jobs.length} placed. For the ones in red, use the “Place by hand” (PDF) or “Add at end” (Word) button at the right of the row. `) +
+    (warn ? `${warn} found the text inside a paragraph (marked ⚠). Check the position (“Adjust” for PDFs, Word for .docx), or remove that word from “Sign above”.` : ''));
+  // keep the open document and show its signature; otherwise open the first signed one
+  if (ed && jobs[ed.i]) { const a = jobs[ed.i].anchor; if (a) ed.pg = a.page; await showPage(); }
+  else { const first = jobs.findIndex(j => j.anchor); if (first >= 0) openEditor(first); }
+}
+$('go').addEventListener('click', () => { if (sigPng) findAll(jobs, true); });
+async function manual(i){
+  const j = jobs[i];
+  if (j.word) { j.end = true; j.found = 'manual'; j.wbody = false; j.st = 'ok'; render(); updateBtns(); return; }
+  j.anchor = await SignCore.fallbackAnchor(PDFLib, j.bytes); j.nPages = j.anchor.page + 1; j.off = { dx: 0, dy: 0 }; j.pg = null; j.st = 'ok';
+  render(); updateBtns(); openEditor(i);
+}
+
+/* ---- adjusting by hand ---- */
+let fontM = null, sigDims = { iw: 1, ih: 1 }, drag = null;
+async function metricsFont(){
+  if (!fontM) { const d = await PDFLib.PDFDocument.create(); fontM = await d.embedFont(PDFLib.StandardFonts.TimesRoman); }
+  return fontM;
+}
+$('sigImg').addEventListener('load', () => { sigDims = { iw: $('sigImg').naturalWidth || 1, ih: $('sigImg').naturalHeight || 1 }; drawBlock(); });
+$('same').checked = store.get('sd_same') !== '0';
+$('same').addEventListener('change', () => { store.set('sd_same', $('same').checked ? '1' : '0'); drawBlock(); });
+function similar(j){
+  if (j.anchor.phrase === 'manual') return [];
+  return jobs.filter(k => k.anchor && k.anchor.phrase !== 'manual').filter(k => k !== j && k.anchor && k.anchor.phrase === j.anchor.phrase &&
+    Math.abs(k.anchor.x0 - j.anchor.x0) < 12 && Math.abs(k.anchor.y - j.anchor.y) < 12);
+}
+function closeEditor(){ if (ed && ed.doc) ed.doc.destroy(); ed = null; $('pv').classList.remove('on'); }
+async function openEditor(i){
+  const j = jobs[i]; if (!j || !canEdit(j)) return;
+  if (!ed || ed.i !== i) {
+    let doc;
+    try { doc = await pdfjsLib.getDocument({ data: j.bytes.slice() }).promise; }
+    catch (e) { j.readable = false; j.st = 'bad'; j.note = 'Could not read this PDF' + (/password|encrypt/i.test(e && e.message) ? ' (password-protected)' : ''); render(); updateBtns(); return; }
+    if (ed && ed.doc) ed.doc.destroy();
+    ed = { i, pg: j.anchor ? j.anchor.page : 0, doc };
+  }
+  $('pv').classList.add('on'); render();
+  await showPage();
+  $('pv').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+async function showPage(){
+  const j = jobs[ed.i], n = ed.doc.numPages, clamp = v => Math.min(Math.max(v, 0), n - 1);
+  if (!j.nPages) j.nPages = n;
+  if (j.anchor) j.anchor.page = clamp(j.anchor.page); ed.pg = clamp(ed.pg);
+  // "only where found": the page shown is where it signs; "every page": just the page being viewed
+  const p = ed.pg; ed.p = p;
+  const page = await ed.doc.getPage(p + 1);
+  const vp1 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: Math.min(2.5, 1600 / vp1.width) });
+  const cv = $('cv'); cv.width = vp.width; cv.height = vp.height;
+  await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+  let widgets = [];
+  try { widgets = (await page.getAnnotations()).filter(w => w.subtype === 'Widget' && w.fieldType === 'Tx' && w.fieldName && !w.hidden); } catch (e) {}
+  Object.assign(ed, { vp1, view: page.view, n, widgets });
+  drawFields();
+  $('pvT').textContent = `Adjust · ${j.path.split('/').pop()}`;
+  $('pgL').textContent = `Page ${p + 1} of ${n}` + (!j.anchor ? ' · not signed yet' : allMode() ? '' : ` · signature on page ${j.anchor.page + 1}`);
+  $('pgPrev').disabled = p === 0; $('pgNext').disabled = p === n - 1;
+  $('rst').textContent = allMode() ? 'Reset position (as above)' : 'Reset position';
+  $('edPrev').disabled = !jobs.slice(0, ed.i).some(canEdit);
+  $('edNext').disabled = !jobs.slice(ed.i + 1).some(canEdit);
+  await drawBlock();
+  if (ed.sel && (j.notes || []).some(a => a.id === ed.sel && a.page === ed.p)) drawNotes(); else selectAnn(null);
+}
+async function drawBlock(){
+  if (!ed || !ed.vp1) return;
+  const j = jobs[ed.i], has = !!(j && j.anchor && sigPng);
+  $('rst').hidden = !has; $('same').closest('label').hidden = !has;
+  if (!has) { $('blk').hidden = true; $('elseMsg').hidden = true; $('offMsg').hidden = true; $('allBox').hidden = true; return; }
+  const pg = ensurePg(j), cur = pg && pg[ed.p];
+  syncAllBox(j);
+  const away = !pg && ed.p !== j.anchor.page;   // "only where found": looking at a page without the signature
+  $('elseMsg').hidden = !away;
+  if (away) { $('elseT').textContent = `The signature is on page ${j.anchor.page + 1}, not on this page.`; $('goSig').textContent = `Go to page ${j.anchor.page + 1}`; }
+  $('blk').hidden = !!(pg && !cur.on) || away; $('offMsg').hidden = !(pg && !cur.on);
+  if ((pg && !cur.on) || away) return;
+  const f = await metricsFont(), o = cur ? { ...opts(j), dx: cur.dx, dy: cur.dy } : opts(j), v = ed.view;
+  const L = SignCore.layout(j.anchor, o, { iw: sigDims.iw, ih: sigDims.ih, box: { x: v[0], y: v[1], width: v[2]-v[0], height: v[3]-v[1] },
+    nameW: o.name ? f.widthOfTextAtSize(o.name, o.nameSize) : 0, dateW: o.date ? f.widthOfTextAtSize(o.date, o.nameSize) : 0 });
+  const s = $('stage').clientWidth / ed.vp1.width;
+  const P = (x, y) => { const [a, b] = ed.vp1.convertToViewportPoint(x, y); return [a * s, b * s]; };
+  const parts = [];
+  { const [x, y] = P(L.img.x, L.img.y + L.img.h); parts.push({ img: true, l: x, t: y, w: L.img.w * s, h: L.img.h * s }); }
+  for (const k of ['name', 'date']) if (L[k]) {
+    const [x, y] = P(L[k].x, L[k].y), fs = L[k].size * s;
+    parts.push({ text: L[k].text, l: x, t: y - fs * 0.86, w: L[k].w * s, h: fs * 1.1, fs });
+  }
+  const l0 = Math.min(...parts.map(p => p.l)) - 4, t0 = Math.min(...parts.map(p => p.t)) - 4;
+  const r0 = Math.max(...parts.map(p => p.l + p.w)) + 4, b0 = Math.max(...parts.map(p => p.t + p.h)) + 4;
+  const blk = $('blk');
+  Object.assign(blk.style, { left: l0 + 'px', top: t0 + 'px', width: (r0 - l0) + 'px', height: (b0 - t0) + 'px' });
+  blk.replaceChildren(...parts.map(p => {
+    const el = p.img ? Object.assign(document.createElement('img'), { src: $('sigImg').src, alt: '' }) : document.createElement('span');
+    if (!p.img) { el.textContent = p.text; el.style.fontSize = p.fs + 'px'; }
+    Object.assign(el.style, { left: (p.l - l0) + 'px', top: (p.t - t0) + 'px', width: p.img ? p.w + 'px' : '', height: p.img ? p.h + 'px' : '' });
+    return el;
+  }));
+  const n = similar(j).length;
+  $('sameL').textContent = n ? `Move the ${n} similar document${n > 1 ? 's' : ''} the same way` : 'Move similar documents the same way (none found)';
+}
+// pages a move applies to in "every page" mode (0-based)
+function parsePages(txt, n){
+  const out = new Set();
+  for (const part of txt.split(/[,\s]+/)) {
+    const m = part.match(/^(\d+)(?:-(\d+))?$/); if (!m) continue;
+    let a = +m[1], b = m[2] ? +m[2] : a; if (a > b) [a, b] = [b, a];
+    for (let k = Math.max(1, a); k <= Math.min(n, b); k++) out.add(k - 1);
+  }
+  return [...out];
+}
+function scope(j){
+  const n = j.pg.length, v = $('mvScope').value;
+  if (v === 'all') return [...Array(n).keys()];
+  if (v === 'sel') { const l = parsePages($('mvPages').value, n); if (l.length) return l; }
+  return [ed.p];
+}
+function eachTarget(fn){
+  const j = jobs[ed.i], docs = $('same').checked ? [j, ...similar(j)] : [j];
+  if (!ensurePg(j)) { for (const t of docs) fn(t.off); return; }
+  const idx = scope(j);
+  for (const t of docs) { const pg = ensurePg(t); if (pg) for (const i of idx) if (pg[i]) fn(pg[i]); }
+}
+function moveBy(dx, dy){ eachTarget(o => { o.dx += dx; o.dy += dy; }); render(); drawBlock(); }
+function syncAllBox(j){
+  const pg = ensurePg(j); $('allBox').hidden = !pg; if (!pg) return;
+  $('chips').replaceChildren(...pg.map((p, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = i + 1; b.dataset.pg = i;
+    b.className = (p.on ? '' : 'off') + (i === ed.p ? ' cur' : '');
+    b.setAttribute('aria-label', `Page ${i + 1}, ${p.on ? 'signed' : 'not signed'}`); if (i === ed.p) b.setAttribute('aria-current', 'page');
+    return b;
+  }));
+  $('pgOn').checked = pg[ed.p].on; $('pgOnL').textContent = `Sign page ${ed.p + 1}`;
+  $('selBox').hidden = $('mvScope').value !== 'sel';
+}
+function setOn(fn){ const pg = ensurePg(jobs[ed.i]); pg.forEach((p, i) => p.on = fn(i, p)); render(); updateBtns(); drawBlock(); }
+$('pgOn').addEventListener('change', () => { const c = $('pgOn').checked; setOn((i, p) => i === ed.p ? c : p.on); });
+$('pgAll').addEventListener('click', () => setOn(() => true));
+$('pgOnly').addEventListener('click', () => setOn(i => i === ed.p));
+$('chips').addEventListener('click', e => { const b = e.target.closest('[data-pg]'); if (b) { ed.pg = +b.dataset.pg; showPage(); } });
+$('mvScope').value = store.get('sd_mv') || 'all';
+$('mvScope').addEventListener('change', () => { store.set('sd_mv', $('mvScope').value); $('selBox').hidden = $('mvScope').value !== 'sel'; if ($('mvScope').value === 'sel') $('mvPages').focus(); });
+function pxToPt(px, py){
+  const s = $('stage').clientWidth / ed.vp1.width;
+  const a = ed.vp1.convertToPdfPoint(0, 0), b = ed.vp1.convertToPdfPoint(px / s, py / s);
+  return [b[0] - a[0], b[1] - a[1]];
+}
+const blk = $('blk');
+blk.addEventListener('pointerdown', e => { e.preventDefault(); blk.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY }; blk.classList.add('drag'); blk.focus(); });
+blk.addEventListener('pointermove', e => { if (drag) blk.style.transform = `translate(${e.clientX - drag.x}px,${e.clientY - drag.y}px)`; });
+const endDrag = e => {
+  if (!drag) return;
+  const px = e.clientX - drag.x, py = e.clientY - drag.y; drag = null;
+  blk.style.transform = ''; blk.classList.remove('drag');
+  if (px || py) moveBy(...pxToPt(px, py));
+};
+blk.addEventListener('pointerup', endDrag); blk.addEventListener('pointercancel', endDrag); blk.addEventListener('lostpointercapture', endDrag);
+blk.addEventListener('keydown', e => {
+  const st = e.shiftKey ? 10 : 1, k = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key];
+  if (k) { e.preventDefault(); moveBy(...pxToPt(...k.map(v => v * $('stage').clientWidth / ed.vp1.width))); }
+});
+$('rst').addEventListener('click', () => {
+  eachTarget(o => { o.dx = 0; o.dy = 0; });
+  render(); drawBlock();
+});
+const turn = d => { ed.pg = ed.p + d; showPage(); };
+$('goSig').addEventListener('click', () => { ed.pg = jobs[ed.i].anchor.page; showPage(); });
+$('moveHere').addEventListener('click', () => { jobs[ed.i].anchor.page = ed.p; render(); showPage(); });
+$('pgPrev').addEventListener('click', () => turn(-1));
+$('pgNext').addEventListener('click', () => turn(1));
+$('edPrev').addEventListener('click', () => { for (let x = ed.i - 1; x >= 0; x--) if (canEdit(jobs[x])) return openEditor(x); });
+$('edNext').addEventListener('click', () => { for (let x = ed.i + 1; x < jobs.length; x++) if (canEdit(jobs[x])) return openEditor(x); });
+const ro = new ResizeObserver(() => { drawBlock(); drawNotes(); drawFields(); }); ro.observe($('stage'));
+
+/* ---- form boxes: type straight into them ---- */
+// a box can be typed in unless someone filled it in and locked it
+const editableBox = (j, w) => !w.readOnly || !String((j.orig || {})[w.fieldName] ?? w.fieldValue ?? '').trim();
+function drawFields(){
+  const box = $('flds');
+  if (!ed || !ed.vp1 || !ed.widgets || !jobs[ed.i]) { box.replaceChildren(); $('fldHint').hidden = true; return; }
+  const j = jobs[ed.i], vals = j.fill || {}, s = scaleS();
+  const fid = document.activeElement && document.activeElement.classList.contains('fld') ? document.activeElement.dataset.name : null;
+  const P = (x, y) => { const [a, b] = ed.vp1.convertToViewportPoint(x, y); return [a * s, b * s]; };
+  const els = ed.widgets.filter(w => editableBox(j, w)).map(w => {
+    const [x1, y1, x2, y2] = w.rect, [l, t] = P(x1, y2), [r, b] = P(x2, y1);
+    const el = document.createElement(w.multiLine ? 'textarea' : 'input');
+    if (!w.multiLine) el.type = 'text';
+    el.className = 'fld'; el.dataset.name = w.fieldName; el.spellcheck = false;
+    el.value = vals[w.fieldName] ?? String(w.fieldValue ?? '');
+    if (w.maxLen) el.maxLength = w.maxLen;
+    const hPt = Math.abs(y2 - y1), fsz = (w.defaultAppearanceData && w.defaultAppearanceData.fontSize) || Math.min(12, hPt * 0.7);
+    const bg = w.backgroundColor && w.backgroundColor.length >= 3 ? `rgb(${w.backgroundColor[0]},${w.backgroundColor[1]},${w.backgroundColor[2]})` : '#fff';
+    Object.assign(el.style, { left: Math.min(l, r) + 'px', top: Math.min(t, b) + 'px', width: Math.abs(r - l) + 'px', height: Math.abs(b - t) + 'px',
+      fontSize: fsz * s + 'px', background: bg, textAlign: ['left', 'center', 'right'][w.textAlignment || 0] });
+    el.setAttribute('aria-label', w.alternativeText || w.fieldName);
+    return el;
+  });
+  box.replaceChildren(...els);
+  $('fldHint').hidden = !els.length;
+  if (fid) { const f = box.querySelector(`[data-name="${CSS.escape(fid)}"]`); if (f) f.focus({ preventScroll: true }); }
+}
+$('flds').addEventListener('input', e => {
+  const el = e.target.closest('.fld'); if (!el || !ed) return;
+  const j = jobs[ed.i], name = el.dataset.name; (j.fill || (j.fill = {}))[name] = el.value;
+  $('flds').querySelectorAll('.fld').forEach(o => { if (o !== el && o.dataset.name === name) o.value = el.value; });   // same box shown twice
+  checkText({ type: 'text', text: el.value }); render(); updateBtns();
+});
+$('flds').addEventListener('focusin', () => { if (ed && ed.sel) selectAnn(null); });
+
+/* ---- additions: text, ticks, crosses and dates on any page (PDFs) ---- */
+const ANN = { text: { size: 11, min: 6, max: 48, step: 1 }, tick: { size: 14, min: 6, max: 60, step: 2 }, cross: { size: 14, min: 6, max: 60, step: 2 } };
+let tool = null, annSeq = 0, annDrag = null, helvM = null;
+const notesOf = j => j.notes || (j.notes = []);
+const selAnn = () => ed && ed.sel ? notesOf(jobs[ed.i]).find(a => a.id === ed.sel) : null;
+async function helv(){ if (!helvM) { const d = await PDFLib.PDFDocument.create(); helvM = await d.embedFont(PDFLib.StandardFonts.Helvetica); } return helvM; }
+function setTool(t){
+  tool = tool === t ? null : t;
+  document.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === tool)));
+  $('stage').classList.toggle('placing', !!tool);
+}
+document.querySelector('.tools').addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (b) setTool(b.dataset.tool); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && tool) setTool(null); });
+const scaleS = () => $('stage').clientWidth / ed.vp1.width;
+function drawNotes(){
+  const box = $('anns');
+  if (!ed || !ed.vp1 || !jobs[ed.i]) { box.replaceChildren(); return; }
+  const fid = document.activeElement && document.activeElement.closest && document.activeElement.closest('.ann') ? +document.activeElement.dataset.id : null;
+  const s = scaleS(), P = (x, y) => { const [a, b] = ed.vp1.convertToViewportPoint(x, y); return [a * s, b * s]; };
+  box.replaceChildren(...notesOf(jobs[ed.i]).filter(a => a.page === ed.p).map(a => {
+    const el = document.createElement('div'), fs = a.size * s;
+    el.className = 'ann' + (a.id === ed.sel ? ' sel' : ''); el.dataset.id = a.id; el.tabIndex = 0; el.setAttribute('role', 'button');
+    if (a.type === 'text') {
+      const [x, y] = P(a.x, a.y), sp = document.createElement('span');
+      sp.textContent = a.text || 'Type here…'; sp.style.fontSize = fs + 'px'; if (!a.text) sp.style.opacity = '.45';
+      el.append(sp); Object.assign(el.style, { left: x + 'px', top: (y - fs * 0.85) + 'px' });
+      el.setAttribute('aria-label', `Text “${a.text || 'empty'}”: drag or use arrow keys to move, Delete to remove`);
+    } else {
+      const [x, y] = P(a.x, a.y + a.size);
+      el.innerHTML = `<svg viewBox="0 0 100 100" width="${fs}" height="${fs}" aria-hidden="true">` + SignCore.SHAPES[a.type].map(l =>
+        `<polyline points="${l.map(p => p.join(',')).join(' ')}" fill="none" stroke="#000" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>`).join('') + '</svg>';
+      Object.assign(el.style, { left: x + 'px', top: y + 'px' });
+      el.setAttribute('aria-label', `${a.type === 'tick' ? 'Tick' : 'Cross'}: drag or use arrow keys to move, Delete to remove`);
+    }
+    return el;
+  }));
+  if (fid) { const f = box.querySelector(`[data-id="${fid}"]`); if (f) f.focus({ preventScroll: true }); }
+}
+async function checkText(a){
+  const w = $('annWarn');
+  if (!a || a.type !== 'text' || !a.text) { w.classList.remove('on'); return; }
+  const f = await helv(), bad = [...new Set(Array.from(a.text).filter(ch => !SignCore.encodable(f, ch)))];
+  w.textContent = bad.length ? `These characters can’t be written into the PDF and will be left out: ${bad.join(' ')} (English letters, numbers and common symbols work).` : '';
+  w.classList.toggle('on', !!bad.length);
+}
+function selectAnn(id, focusText){
+  if (!ed) return;
+  ed.sel = id || null; const a = selAnn();
+  $('annSel').style.visibility = a ? '' : 'hidden';
+  if (a) { $('annText').hidden = a.type !== 'text'; $('annText').value = a.text || ''; $('annSz').textContent = a.size + ' pt'; }
+  drawNotes(); checkText(a);
+  if (a && focusText) $('annText').focus();
+  else if (a) { const el = $('anns').querySelector(`[data-id="${a.id}"]`); if (el) el.focus({ preventScroll: true }); }
+}
+function moveAnn(id, dx, dy){ const a = notesOf(jobs[ed.i]).find(n => n.id === id); if (!a) return; a.x += dx; a.y += dy; drawNotes(); }
+function delAnn(id){ const j = jobs[ed.i]; j.notes = notesOf(j).filter(a => a.id !== id); selectAnn(null); render(); updateBtns(); }
+$('stage').addEventListener('click', e => {
+  if (!ed || !ed.vp1 || e.target.closest('.blk, .ann, .fld')) return;
+  if (!tool) { if (ed.sel) selectAnn(null); return; }
+  const st = $('stage'), r = st.getBoundingClientRect(), s = scaleS();
+  const [X, Y] = ed.vp1.convertToPdfPoint((e.clientX - r.left - st.clientLeft) / s, (e.clientY - r.top - st.clientTop) / s);
+  const type = tool === 'date' ? 'text' : tool, size = ANN[type].size;
+  const a = { id: ++annSeq, type, page: ed.p, size, text: tool === 'date' ? dateText(true) : '' };
+  if (type === 'text') { a.x = X; a.y = Y - size * 0.35; } else { a.x = X - size / 2; a.y = Y - size / 2; }
+  notesOf(jobs[ed.i]).push(a); render(); updateBtns();
+  selectAnn(a.id, tool === 'text');
+});
+$('anns').addEventListener('pointerdown', e => {
+  const el = e.target.closest('.ann'); if (!el) return;
+  e.preventDefault(); const id = +el.dataset.id;
+  if (ed.sel !== id) selectAnn(id);
+  const cur = $('anns').querySelector(`[data-id="${id}"]`); if (!cur) return;
+  cur.focus({ preventScroll: true }); cur.setPointerCapture(e.pointerId); cur.classList.add('drag');
+  annDrag = { id, el: cur, x: e.clientX, y: e.clientY };
+});
+$('anns').addEventListener('pointermove', e => { if (annDrag) annDrag.el.style.transform = `translate(${e.clientX - annDrag.x}px,${e.clientY - annDrag.y}px)`; });
+const endAnn = e => {
+  if (!annDrag) return; const d = annDrag; annDrag = null;
+  const px = e.clientX - d.x, py = e.clientY - d.y;
+  d.el.style.transform = ''; d.el.classList.remove('drag');
+  if (px || py) moveAnn(d.id, ...pxToPt(px, py));
+};
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => $('anns').addEventListener(t, endAnn));
+$('anns').addEventListener('focusin', e => { const el = e.target.closest('.ann'); if (el && ed.sel !== +el.dataset.id) selectAnn(+el.dataset.id); });
+$('anns').addEventListener('keydown', e => {
+  const el = e.target.closest('.ann'); if (!el) return; const id = +el.dataset.id;
+  if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); delAnn(id); return; }
+  if (e.key === 'Enter') { const a = selAnn(); if (a && a.type === 'text') { e.preventDefault(); $('annText').focus(); } return; }
+  const st = e.shiftKey ? 10 : 1, k = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key];
+  if (k) { e.preventDefault(); moveAnn(id, ...pxToPt(...k.map(v => v * scaleS()))); }
+});
+$('annText').addEventListener('input', () => { const a = selAnn(); if (!a) return; a.text = $('annText').value; drawNotes(); checkText(a); render(); updateBtns(); });
+$('annText').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); const a = selAnn(); const el = a && $('anns').querySelector(`[data-id="${a.id}"]`); if (el) el.focus(); } });
+function resizeAnn(d){
+  const a = selAnn(); if (!a) return; const c = ANN[a.type], ns = Math.min(c.max, Math.max(c.min, a.size + d * c.step));
+  if (a.type !== 'text') { a.x -= (ns - a.size) / 2; a.y -= (ns - a.size) / 2; }
+  a.size = ns; $('annSz').textContent = ns + ' pt'; drawNotes();
+}
+$('annSm').addEventListener('click', () => resizeAnn(-1));
+$('annBg').addEventListener('click', () => resizeAnn(1));
+$('annDel').addEventListener('click', () => { const a = selAnn(); if (a) delAnn(a.id); });
+for (const id of ['name','nameMode','w','gap','align','dfmt','dside','date','dateOn']) $(id).addEventListener('input', () => drawBlock());
+
+/* ---- download: stamp everything now, with any hand adjustments ---- */
+const signedName = p => p.replace(/\.(pdf|docx)$/i, m => '_signed' + m.toLowerCase());
+const ENV = { JSZip, DOMParser, XMLSerializer };
+$('dl').addEventListener('click', async () => {
+  const done = jobs.filter(ready);
+  if (!done.length || (!sigPng && done.some(needsSig))) return;
+  $('dl').disabled = true; msg('');
+  let filename, data, c = 0;
+  try {
+    for (const j of done) { j.out = j.word ? (await SignCore.signDocx(ENV, j.bytes, phrases(), opts(j))).out : await SignCore.stamp(PDFLib, j.bytes, j.anchor, opts(j)); $('pbar').style.width = (++c / done.length * 100) + '%'; }
+    if (done.length === 1 && jobs.length === 1 && !done[0].zip) { filename = signedName(done[0].path); data = new Blob([done[0].out]); }
+    else {
+      const z = new JSZip(), zips = new Set(done.map(j => j.zip).filter(Boolean));
+      for (const j of done) z.file(signedName(j.path), j.out);
+      data = await z.generateAsync({ type: 'blob' });
+      filename = zips.size === 1 && done.every(j => j.zip) ? [...zips][0].replace(/\.zip$/i, '') + '_signed.zip' : 'signed_documents.zip';
+    }
+  } catch (e) { msg('Something went wrong while signing. Try a smaller batch.'); $('dl').disabled = false; return; }
+  $('dl').disabled = false;
+  if (!downloads) {   // opened as a normal file / website: plain browser download
+    const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return;
+  }
+  try { await downloads.save({ filename, data }); }
+  catch (e) { if (e && e.code !== 'declined') msg('The download didn’t go through' + (e.code === 'rate_limited' ? '. Try again in a moment.' : '.')); }
+});
+
+}
+</script>
+</body>
+</html>
