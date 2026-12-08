@@ -112,7 +112,7 @@ tr.cur td{background:color-mix(in srgb,var(--pen) 7%,transparent)}
     <p class="hint">Sign in dark ink on white paper and photograph it. The signature is kept in this browser for next time.</p>
 
     <label for="name">Name</label>
-    <input type="text" id="name" value="Janaka Alawatugoda">
+    <input type="text" id="name" value="">
     <label for="nameMode">Write the name under the signature</label>
     <select id="nameMode">
       <option value="auto">Only when the name isn’t already printed</option>
@@ -500,7 +500,7 @@ if (typeof module !== 'undefined') module.exports = SignCore;
 {
 const $ = id => document.getElementById(id);
 const store = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}} };
-const DEF_PHR = ['Head of the Department', 'Head of Department', 'Head, Department of Computing', 'Department of Computing'];
+const DEF_PHR = ['Head of the Department', 'Head of Department', 'Head, Department of Computing', 'Department of Computing', 'Head, Department of Business Management', 'Department of Business Management', 'Coordinator'];
 let sigPng = null, rawSigUrl = null, jobs = [], output = null, downloads = null, ed = null;
 try { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; } catch (e) {}
 if (window.claude && claude.use) claude.use('downloads').then(d => { downloads = d; }).catch(() => {});
