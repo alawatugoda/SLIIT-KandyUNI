@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-08T06:49:18.754544+00:00",
- "works": 136,
- "works_external": 96,
- "works_international": 67,
+ "updated": "2026-12-09T04:56:32.077586+00:00",
+ "works": 135,
+ "works_external": 97,
+ "works_international": 68,
  "institutions_count": 71,
  "countries": [
   {
@@ -68,6 +68,10 @@
   {
    "code": "ID",
    "works": 1
+  },
+  {
+   "code": "NZ",
+   "works": 1
   }
  ],
  "institutions": [
@@ -127,6 +131,11 @@
    "works": 4
   },
   {
+   "name": "Rabdan Academy",
+   "country": "AE",
+   "works": 4
+  },
+  {
    "name": "Rajarata University of Sri Lanka",
    "country": "LK",
    "works": 4
@@ -149,11 +158,6 @@
   {
    "name": "Kochi University of Technology",
    "country": "JP",
-   "works": 3
-  },
-  {
-   "name": "Rabdan Academy",
-   "country": "AE",
    "works": 3
   },
   {
@@ -202,6 +206,11 @@
    "works": 2
   },
   {
+   "name": "UNSW Sydney",
+   "country": "AU",
+   "works": 2
+  },
+  {
    "name": "University of Colombo",
    "country": "LK",
    "works": 2
@@ -232,6 +241,11 @@
    "works": 1
   },
   {
+   "name": "Auckland University of Technology",
+   "country": "NZ",
+   "works": 1
+  },
+  {
    "name": "Australian Defence Force Academy",
    "country": "AU",
    "works": 1
@@ -259,16 +273,6 @@
   {
    "name": "Griffith University",
    "country": "AU",
-   "works": 1
-  },
-  {
-   "name": "Guangxi Academy of Sciences",
-   "country": "CN",
-   "works": 1
-  },
-  {
-   "name": "Huaqiao University",
-   "country": "CN",
    "works": 1
   }
  ],
@@ -342,11 +346,11 @@
      "works": 3
     },
     {
-     "code": "TT",
+     "code": "US",
      "works": 1
     },
     {
-     "code": "US",
+     "code": "TT",
      "works": 1
     },
     {
@@ -389,13 +393,13 @@
      "works": 4
     },
     {
-     "name": "UNSW Canberra",
-     "country": "AU",
-     "works": 3
+     "name": "Rabdan Academy",
+     "country": "AE",
+     "works": 4
     },
     {
-     "name": "Indian Institute of Technology Roorkee",
-     "country": "IN",
+     "name": "UNSW Canberra",
+     "country": "AU",
      "works": 3
     }
    ],
@@ -537,11 +541,6 @@
      "name": "Adelaide University",
      "country": "AU",
      "works": 1
-    },
-    {
-     "name": "The University of Adelaide",
-     "country": "AU",
-     "works": 1
     }
    ],
    "countries": [
@@ -571,6 +570,22 @@
    "institutions": [],
    "countries": []
   },
+  "umesha-rathnayake": {
+   "staff": [],
+   "institutions": [
+    {
+     "name": "Auckland University of Technology",
+     "country": "NZ",
+     "works": 1
+    }
+   ],
+   "countries": [
+    {
+     "code": "NZ",
+     "works": 1
+    }
+   ]
+  },
   "ayodya-herath": {
    "staff": [],
    "institutions": [
@@ -587,11 +602,11 @@
    ],
    "countries": [
     {
-     "code": "CA",
+     "code": "LK",
      "works": 1
     },
     {
-     "code": "LK",
+     "code": "CA",
      "works": 1
     }
    ]
@@ -784,11 +799,11 @@
    ],
    "countries": [
     {
-     "code": "LK",
+     "code": "AU",
      "works": 1
     },
     {
-     "code": "AU",
+     "code": "LK",
      "works": 1
     }
    ]
