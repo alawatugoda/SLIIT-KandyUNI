@@ -99,7 +99,7 @@ tr.cur td{background:color-mix(in srgb,var(--pen) 7%,transparent)}
 </head>
 <body>
 <header>
-  <a class="back" href="../index.html">← Portal</a>
+  <a class="back" href="../index.html">← Staff Portal</a>
   <h1>Document Signing Desk</h1>
 </header>
 <main>
@@ -112,7 +112,7 @@ tr.cur td{background:color-mix(in srgb,var(--pen) 7%,transparent)}
     <p class="hint">Sign in dark ink on white paper and photograph it. The signature is kept in this browser for next time.</p>
 
     <label for="name">Name</label>
-    <input type="text" id="name" value="">
+    <input type="text" id="name" value="Janaka Alawatugoda">
     <label for="nameMode">Write the name under the signature</label>
     <select id="nameMode">
       <option value="auto">Only when the name isn’t already printed</option>
@@ -145,6 +145,8 @@ tr.cur td{background:color-mix(in srgb,var(--pen) 7%,transparent)}
     </div>
     <p class="hint">The date defaults to today each time you open the page.</p>
     <label class="chk"><input type="checkbox" id="fallback"> If nothing is found, sign bottom-right of the last page</label>
+    <label class="chk"><input type="checkbox" id="protOn"> Also sign e-signed / protected PDFs (Acrobat Sign)</label>
+    <p class="hint">Opens PDFs that Acrobat Sign or a similar service has sealed against changes, so you can sign them. In Acrobat their e-signature check will then show as broken; everything on the page, including the earlier signatures, still shows as before.</p>
   </section>
 
   <section aria-labelledby="h-docs">
@@ -200,7 +202,7 @@ tr.cur td{background:color-mix(in srgb,var(--pen) 7%,transparent)}
       <div class="stage" id="stage"><canvas id="cv"></canvas><div id="flds"></div><div class="blk" id="blk" tabindex="0" role="button" aria-label="Signature: drag or use arrow keys to move"></div><div id="anns"></div></div>
       <div class="bar"><button class="ghost" id="edPrev">‹ Previous document</button><span class="sp"></span><button class="ghost" id="edNext">Next document ›</button></div>
     </div>
-    <p class="note">When you add files they open for editing straight away (text, ticks); the signature only appears after you press “Sign”. The signed files are made when you press Download, so every move you make is included. A PDF with only text or ticks and no signature can be downloaded too. A ZIP comes back as a ZIP with the same folders; signed files end in “_signed.pdf”. Word files come back as Word files with the signature added as a picture in a new line above the anchor; to fine-tune those, open them in Word. Old .doc files and password-protected files aren’t supported. Text, ticks, crosses and dates can be added to PDFs on any page in “Adjust”; added text uses English letters, numbers and common symbols only. For PDF forms, empty boxes locked by whoever filled the form are unlocked automatically, and you can type into the boxes in “Adjust”.</p>
+    <p class="note">When you add files they open for editing straight away (text, ticks); the signature only appears after you press “Sign”. The signed files are made when you press Download, so every move you make is included. A PDF with only text or ticks and no signature can be downloaded too. A ZIP comes back as a ZIP with the same folders; signed files end in “_signed.pdf”. Word files come back as Word files with the signature added as a picture in a new line above the anchor; to fine-tune those, open them in Word. Old .doc files and password-protected files aren’t supported. PDFs that were e-signed with Acrobat Sign (or another e-signature service) are certified and locked against changes: they are marked “Protected” and left out, because any change would break the e-signature. Tick “Also sign e-signed / protected PDFs” to sign them anyway (their e-signature check in Acrobat will then show as broken), or ask the sender to add you as a signer in Acrobat Sign. Text, ticks, crosses and dates can be added to PDFs on any page in “Adjust”; added text uses English letters, numbers and common symbols only. For PDF forms, empty boxes locked by whoever filled the form are unlocked automatically, and you can type into the boxes in “Adjust”.</p>
   </section>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
@@ -500,7 +502,7 @@ if (typeof module !== 'undefined') module.exports = SignCore;
 {
 const $ = id => document.getElementById(id);
 const store = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}} };
-const DEF_PHR = ['Head of the Department', 'Head of Department', 'Head, Department of Computing', 'Department of Computing', 'Head, Department of Business Management', 'Department of Business Management', 'Coordinator'];
+const DEF_PHR = ['Head of the Department', 'Head of Department', 'Head, Department of Computing', 'Department of Computing'];
 let sigPng = null, rawSigUrl = null, jobs = [], output = null, downloads = null, ed = null;
 try { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; } catch (e) {}
 if (window.claude && claude.use) claude.use('downloads').then(d => { downloads = d; }).catch(() => {});
@@ -601,8 +603,50 @@ $('docs').addEventListener('change', e => { addFiles([...e.target.files]); e.tar
 drop.addEventListener('drop', e => addFiles([...e.dataTransfer.files]));
 
 /* form boxes: what each one held when loaded, and how many empty ones are locked */
+const PROT = 'Protected: sealed by Acrobat Sign or locked against changes. Tick “Also sign e-signed / protected PDFs” (step 1) to sign it anyway';
+/* Sealed PDFs (encrypted, e.g. finished Acrobat Sign documents): the standard library can't open them,
+   so a fork that can decrypt is loaded only when needed and used to write an unlocked copy. */
+const DECRYPT_URL = 'https://cdn.jsdelivr.net/npm/@cantoo/pdf-lib@2.11.1/dist/pdf-lib.min.js';
+let decLib = null;
+function loadDecryptor(){
+  if (decLib) return decLib;
+  decLib = new Promise((res, rej) => {
+    const keep = window.PDFLib, sc = document.createElement('script');
+    sc.src = DECRYPT_URL;
+    sc.onload = () => { const L = window.PDFLib; window.PDFLib = keep; L && L !== keep ? res(L) : rej(new Error('load')); };
+    sc.onerror = () => { window.PDFLib = keep; decLib = null; rej(new Error('load')); };
+    document.head.appendChild(sc);
+  });
+  return decLib;
+}
+async function unprotect(j){
+  const L = await loadDecryptor();
+  const d = await L.PDFDocument.load(j.bytes, { password: '', updateMetadata: false });
+  // default save (object streams on) writes a plain, unencrypted file; with them off this library keeps the encryption
+  const out = new Uint8Array(await d.save());
+  if ((await PDFLib.PDFDocument.load(out, { ignoreEncryption: true, updateMetadata: false })).isEncrypted) throw new Error('still sealed');
+  j.bytes = out;
+  j.enc = false; j.unsealed = true;
+}
+$('protOn').checked = store.get('sd_prot') === '1';
+$('protOn').addEventListener('change', async () => {
+  store.set('sd_prot', $('protOn').checked ? '1' : '0');
+  if (!$('protOn').checked) return;
+  const list = jobs.filter(j => j.enc);
+  for (const j of list) { j.note = 'Opening…'; render(); await scanForm(j); }
+  render(); updateBtns();
+  if (list.length && !ed) { const i = jobs.indexOf(list.find(canEdit)); if (i >= 0) openEditor(i); }
+});
 async function scanForm(j){
   try {
+    // encrypted / certified PDFs (e.g. finished Acrobat Sign documents) can't be changed without breaking their seal
+    const lib = await PDFLib.PDFDocument.load(j.bytes, { ignoreEncryption: true, updateMetadata: false });
+    if (lib.isEncrypted) {
+      j.enc = true; j.readable = true; j.st = 'bad'; j.note = PROT;
+      if (!$('protOn').checked) return;
+      try { await unprotect(j); j.st = 'wait'; j.note = 'Not signed yet'; }
+      catch (e) { j.note = /load/.test(e && e.message) ? 'Protected: couldn’t load the unlocking part (check the internet connection) and try again' : 'Protected with a password: can’t be opened here'; return; }
+    }
     const doc = await pdfjsLib.getDocument({ data: j.bytes.slice() }).promise;
     const orig = {}, ro = {};
     for (let p = 1; p <= doc.numPages; p++)
@@ -621,6 +665,7 @@ function noteOf(j){
   if (k) x.push(`${k} addition${k > 1 ? 's' : ''}`);
   if (f) x.push(`${f} box${f > 1 ? 'es' : ''} filled`);
   if (u) x.push(`${u} locked empty box${u > 1 ? 'es' : ''} unlocked`);
+  if (j.unsealed) x.push('⚠ Acrobat Sign seal removed: its e-signature check will show as broken');
   return x.join(' · ');
 }
 function baseNote(j){
@@ -641,14 +686,14 @@ function ensurePg(j){
   if (!j.pg || j.pg.length !== j.nPages) j.pg = Array.from({ length: j.nPages }, () => ({ on: true, dx: j.off.dx, dy: j.off.dy }));
   return j.pg;
 }
-const canEdit = j => !j.word && j.readable !== false;
+const canEdit = j => !j.word && j.readable !== false && !j.enc;
 const needsSig = j => !!(j.word || j.anchor);
 const ready = j => { if (j.word) return !!j.found; if (!j.anchor) return liveNotes(j).length > 0 || formWork(j); const pg = ensurePg(j); return !pg || pg.some(p => p.on); };
 function render(){
   if (!jobs.length) { $('rows').innerHTML = '<tr><td colspan="3" class="st wait">No documents yet.</td></tr>'; return; }
   $('rows').innerHTML = jobs.map((j, i) => `<tr${ed && ed.i === i ? ' class="cur"' : ''}><td class="f">${esc(j.path)}${j.zip ? `<div class="hint">from ${esc(j.zip)}</div>` : ''}</td>
     <td class="st ${ready(j) ? ((j.word ? j.found !== 'manual' && j.wbody : j.anchor && j.anchor.body && !(j.off.dx || j.off.dy) && !ensurePg(j)) ? 'warn' : 'ok') : j.st}">${esc(noteOf(j))}</td>
-    <td>${canEdit(j) ? `<button class="ghost" data-pv="${i}">${j.anchor ? 'Adjust' : 'Edit'}</button> ` : ''}${j.st === 'bad' && j.readable ? `<button class="ghost" data-man="${i}">${j.word ? 'Add at end' : 'Place by hand'}</button>` : ''}</td></tr>`).join('');
+    <td>${canEdit(j) ? `<button class="ghost" data-pv="${i}">${j.anchor ? 'Adjust' : 'Edit'}</button> ` : ''}${j.st === 'bad' && j.readable && !j.enc ? `<button class="ghost" data-man="${i}">${j.word ? 'Add at end' : 'Place by hand'}</button>` : ''}</td></tr>`).join('');
 }
 $('rows').addEventListener('click', e => {
   const b = e.target.closest('[data-pv]'); if (b) openEditor(+b.dataset.pv);
@@ -688,6 +733,7 @@ async function findRun(list, again){
   msg('');
   const ph = phrases(); let done = 0;
   for (const j of list) {
+    if (j.enc) { $('pbar').style.width = (++done / list.length * 100) + '%'; continue; }
     j.anchor = null; j.found = null; j.end = false; j.off = { dx: 0, dy: 0 }; j.pg = null; j.st = 'wait'; j.note = 'Looking…'; render();
     if (j.word) {
       try {
@@ -707,8 +753,10 @@ async function findRun(list, again){
     $('pbar').style.width = (++done / list.length * 100) + '%';
   }
   render(); updateBtns();
+  const prot = jobs.filter(j => j.enc).length;
   const ok = jobs.filter(ready).length, warn = jobs.filter(j => (j.anchor && j.anchor.body) || (j.word && j.found && j.found !== 'manual' && j.wbody)).length;
-  msg((ok === jobs.length ? '' : `${ok} of ${jobs.length} placed. For the ones in red, use the “Place by hand” (PDF) or “Add at end” (Word) button at the right of the row. `) +
+  msg((ok === jobs.length ? '' : `${ok} of ${jobs.length} placed. ` + (jobs.length - ok - prot > 0 ? 'For the other ones in red, use the “Place by hand” (PDF) or “Add at end” (Word) button at the right of the row. ' : '')) +
+    (prot ? `${prot} ${prot > 1 ? 'are' : 'is'} protected (Acrobat Sign or locked) and will be left out of the download. ` : '') +
     (warn ? `${warn} found the text inside a paragraph (marked ⚠). Check the position (“Adjust” for PDFs, Word for .docx), or remove that word from “Sign above”.` : ''));
   // keep the open document and show its signature; otherwise open the first signed one
   if (ed && jobs[ed.i]) { const a = jobs[ed.i].anchor; if (a) ed.pg = a.page; await showPage(); }
@@ -1028,16 +1076,24 @@ $('dl').addEventListener('click', async () => {
   if (!done.length || (!sigPng && done.some(needsSig))) return;
   $('dl').disabled = true; msg('');
   let filename, data, c = 0;
+  const failed = [];
   try {
-    for (const j of done) { j.out = j.word ? (await SignCore.signDocx(ENV, j.bytes, phrases(), opts(j))).out : await SignCore.stamp(PDFLib, j.bytes, j.anchor, opts(j)); $('pbar').style.width = (++c / done.length * 100) + '%'; }
-    if (done.length === 1 && jobs.length === 1 && !done[0].zip) { filename = signedName(done[0].path); data = new Blob([done[0].out]); }
-    else {
-      const z = new JSZip(), zips = new Set(done.map(j => j.zip).filter(Boolean));
-      for (const j of done) z.file(signedName(j.path), j.out);
-      data = await z.generateAsync({ type: 'blob' });
-      filename = zips.size === 1 && done.every(j => j.zip) ? [...zips][0].replace(/\.zip$/i, '') + '_signed.zip' : 'signed_documents.zip';
+    for (const j of done) {
+      try { j.out = j.word ? (await SignCore.signDocx(ENV, j.bytes, phrases(), opts(j))).out : await SignCore.stamp(PDFLib, j.bytes, j.anchor, opts(j)); }
+      catch (e) { j.out = null; failed.push(j); }
+      $('pbar').style.width = (++c / done.length * 100) + '%';
     }
-  } catch (e) { msg('Something went wrong while signing. Try a smaller batch.'); $('dl').disabled = false; return; }
+    const good = done.filter(j => j.out);
+    if (!good.length) { msg(`Couldn’t sign ${failed.length > 1 ? 'any of these files' : failed[0].path.split('/').pop()}: the PDF may be damaged or protected.`); $('dl').disabled = false; return; }
+    if (failed.length) msg(`Left out ${failed.length} file${failed.length > 1 ? 's' : ''} that couldn’t be signed (damaged or protected): ${failed.map(j => j.path.split('/').pop()).join(', ')}. The rest are in the download.`);
+    if (good.length === 1 && jobs.length === 1 && !good[0].zip) { filename = signedName(good[0].path); data = new Blob([good[0].out]); }
+    else {
+      const z = new JSZip(), zips = new Set(good.map(j => j.zip).filter(Boolean));
+      for (const j of good) z.file(signedName(j.path), j.out);
+      data = await z.generateAsync({ type: 'blob' });
+      filename = zips.size === 1 && good.every(j => j.zip) ? [...zips][0].replace(/\.zip$/i, '') + '_signed.zip' : 'signed_documents.zip';
+    }
+  } catch (e) { msg('Something went wrong while making the download. Try a smaller batch.'); $('dl').disabled = false; return; }
   $('dl').disabled = false;
   if (!downloads) {   // opened as a normal file / website: plain browser download
     const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename;
