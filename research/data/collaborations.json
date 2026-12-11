@@ -1,17 +1,17 @@
 {
- "updated": "2026-12-10T08:57:08.908795+00:00",
+ "updated": "2026-12-11T10:28:54.840091+00:00",
  "works": 135,
- "works_external": 97,
- "works_international": 68,
+ "works_external": 98,
+ "works_international": 69,
  "institutions_count": 71,
  "countries": [
   {
    "code": "LK",
-   "works": 57
+   "works": 58
   },
   {
    "code": "AU",
-   "works": 18
+   "works": 19
   },
   {
    "code": "JP",
@@ -111,6 +111,11 @@
    "works": 5
   },
   {
+   "name": "RMIT University",
+   "country": "AU",
+   "works": 5
+  },
+  {
    "name": "Tun Hussein Onn University of Malaysia",
    "country": "MY",
    "works": 5
@@ -123,11 +128,6 @@
   {
    "name": "Norwegian University of Science and Technology",
    "country": "NO",
-   "works": 4
-  },
-  {
-   "name": "RMIT University",
-   "country": "AU",
    "works": 4
   },
   {
@@ -346,11 +346,11 @@
      "works": 3
     },
     {
-     "code": "TT",
+     "code": "US",
      "works": 1
     },
     {
-     "code": "US",
+     "code": "TT",
      "works": 1
     },
     {
@@ -368,6 +368,11 @@
      "works": 25
     },
     {
+     "name": "RMIT University",
+     "country": "AU",
+     "works": 5
+    },
+    {
      "name": "Queensland University of Technology",
      "country": "AU",
      "works": 5
@@ -376,11 +381,6 @@
      "name": "Tun Hussein Onn University of Malaysia",
      "country": "MY",
      "works": 5
-    },
-    {
-     "name": "RMIT University",
-     "country": "AU",
-     "works": 4
     },
     {
      "name": "Khalifa University of Science and Technology",
@@ -410,7 +410,7 @@
     },
     {
      "code": "AU",
-     "works": 13
+     "works": 14
     },
     {
      "code": "AE",
@@ -602,11 +602,11 @@
    ],
    "countries": [
     {
-     "code": "CA",
+     "code": "LK",
      "works": 1
     },
     {
-     "code": "LK",
+     "code": "CA",
      "works": 1
     }
    ]
@@ -670,7 +670,7 @@
    "countries": [
     {
      "code": "LK",
-     "works": 2
+     "works": 3
     }
    ]
   },
@@ -799,11 +799,11 @@
    ],
    "countries": [
     {
-     "code": "LK",
+     "code": "AU",
      "works": 1
     },
     {
-     "code": "AU",
+     "code": "LK",
      "works": 1
     }
    ]
