@@ -122,7 +122,7 @@ tr.cur td{background:color-mix(in srgb,var(--pen) 7%,transparent)}
 
     <label for="phr">Sign above (first match wins)</label>
     <textarea id="phr" spellcheck="false"></textarea>
-    <p class="hint">One phrase per line. Your name is always tried first. Case, spaces and punctuation are ignored.</p>
+    <p class="hint">One phrase per line. Your name is always tried first. Case, spaces and punctuation are ignored. If a “Signature:” or “Signed:” line comes just below the phrase in the same column, the signature goes on that line; otherwise it goes above the phrase. Text added as comment text boxes in Acrobat is searched too.</p>
 
     <div class="row">
       <div><label for="w">Signature width <span id="wv"></span></label><input type="range" id="w" min="50" max="220" value="110"></div>
@@ -133,7 +133,7 @@ tr.cur td{background:color-mix(in srgb,var(--pen) 7%,transparent)}
       <option value="found">Only where the text is found</option>
       <option value="all">Every page (choose pages and positions)</option>
     </select>
-    <p class="hint">With “Every page”, you can turn pages off and move the signature page by page in “Adjust”. PDFs only; Word files are signed once, above the anchor.</p>
+    <p class="hint">With “Every page”, choose the pages in the editor before you press “Sign” (all pages are on unless you turn some off), and move the signature page by page afterwards. PDFs only; Word files are signed once, above the anchor.</p>
     <label for="align">Alignment</label>
     <select id="align"><option value="center">Centered on the text</option><option value="left">Left edge of the text</option></select>
     <label class="chk"><input type="checkbox" id="dateOn" checked> Add the date beside the signature</label>
@@ -174,8 +174,13 @@ tr.cur td{background:color-mix(in srgb,var(--pen) 7%,transparent)}
         <div class="chips" id="chips" role="group" aria-label="Go to page"></div>
         <p class="hint" style="margin:6px 0 0">Filled = signed · crossed out = not signed · click a number to view that page.</p>
         <label class="chk"><input type="checkbox" id="pgOn"> <span id="pgOnL">Sign this page</span></label>
-        <div class="bar"><button class="ghost" id="pgAll" type="button">Sign all pages</button><button class="ghost" id="pgOnly" type="button">Sign only this page</button></div>
-        <div class="row">
+        <div class="bar"><button class="ghost" id="pgAll" type="button">Sign all pages</button><button class="ghost" id="pgOnly" type="button">Sign only this page</button><button class="ghost" id="pgNone" type="button">Sign no pages</button></div>
+        <div class="row" style="align-items:flex-end">
+          <div><label for="pgList">Or type the pages to sign</label><input type="text" id="pgList" placeholder="e.g. 1-3, 10" inputmode="numeric"></div>
+          <div style="flex:0 0 auto"><button class="ghost" id="pgListGo" type="button">Use these pages</button></div>
+        </div>
+        <p class="hint" id="preHint" style="margin:8px 0 0" hidden>Choose the pages first; when you press “Sign”, the signature goes on these pages only. You can still move it afterwards.</p>
+        <div class="row" id="mvRow">
           <div><label for="mvScope">When I move the signature, move it on</label>
             <select id="mvScope"><option value="all">All pages</option><option value="this">This page only</option><option value="sel">These pages…</option></select></div>
           <div id="selBox" hidden><label for="mvPages">Pages</label><input type="text" id="mvPages" placeholder="e.g. 1-3, 5" inputmode="numeric"></div>
@@ -223,6 +228,15 @@ const SignCore = (() => {
         str: i.str, x: i.transform[4], y: i.transform[5],
         w: i.width || 0, h: i.height || Math.abs(i.transform[3]) || 10
       }));
+      // text added as comment text boxes (Acrobat "Add text box" / FreeText) isn't page text: read it too, line by line
+      try {
+        for (const an of await page.getAnnotations()) {
+          const str = an.subtype === 'FreeText' && an.contentsObj && an.contentsObj.str; if (!str) continue;
+          const size = (an.defaultAppearanceData && an.defaultAppearanceData.fontSize) || 11, lh = size * 1.2;
+          const left = Math.min(an.rect[0], an.rect[2]) + 2, top = Math.max(an.rect[1], an.rect[3]) - 2 - size * .9;
+          str.split(/\r\n|\r|\n/).forEach((t, k) => { if (t.trim()) items.push({ str: t, x: left, y: top - k * lh, w: t.length * size * .52, h: size }); });
+        }
+      } catch (e) {}
       items.sort((a, b) => b.y - a.y || a.x - b.x);
       const lines = [];
       for (const it of items) {
@@ -261,7 +275,7 @@ const SignCore = (() => {
           // whole words only: "art" must not match inside "department"
           const before = a.it.str[a.k - 1], after = b.it.str[b.k + 1];
           if ((before && /[a-z0-9]/i.test(before)) || (after && /[a-z0-9]/i.test(after))) { idx = ln.ns.indexOf(t, idx + 1); continue; }
-          hits.push({ page: pi, x0: xAt(a, false), x1: xAt(b, true), y: ln.y, h: ln.h,
+          hits.push({ page: pi, x0: xAt(a, false), x1: xAt(b, true), colX: a.it.x, y: ln.y, h: ln.h,
             short: ln.ns.length <= t.length + 14, kind: ph.isName ? 'name' : 'title', phrase: ph.text });
           idx = ln.ns.indexOf(t, idx + 1);
         }
@@ -275,7 +289,31 @@ const SignCore = (() => {
       const dots = pages[hit.page].find(l => l.y > hit.y && l.y - hit.y < hit.h * 2.4 &&
         /^[\s._\-–—…:]{4,}$/.test(l.raw) && l.x1 > hit.x0 - 20 && l.x0 < hit.x1 + 20);
       if (dots) { hit.y = dots.y; hit.h = dots.h; hit.dots = true; }
-      hit.body = !hit.short && !hit.dots;   // found inside running text, not a signature block
+      // a "Signature:" / "Signed:" line a little below, in the same column (Name → Position → Signature blocks)? sign on it
+      else {
+        const colX = hit.colX, lim = Math.max(hit.h, 10) * 8;
+        let best = null;
+        for (const l of pages[hit.page]) {
+          const dy = hit.y - l.y; if (!(dy > 1 && dy < lim)) continue;
+          l.items.forEach((it, k) => {
+            const m = it.str.match(/^\s*(signature|signed)\s*:?/i); if (!m || Math.abs(it.x - colX) > 45) return;
+            if (best && dy >= best.dy) return;
+            const n = it.str.length, lab = m[0].length;
+            let x0 = it.x + it.w * lab / n, x1 = it.x + it.w;
+            const nx = l.items[k + 1];   // blank line written as a separate run of dots / underscores
+            if (x1 - x0 < 30 && nx && nx.x - x1 < 20 && /^[\s._\-–—…]+$/.test(nx.str)) x1 = nx.x + nx.w;
+            if (x1 - x0 < 30) x1 = x0 + 140;
+            best = { dy, x0, x1, y: l.y, h: l.h };
+          });
+        }
+        if (best) {
+          // room up to the next line above in the same column, so a tall signature can be made to fit
+          let room = 60;
+          for (const l of pages[hit.page]) { const d = l.y - best.y; if (d > 2 && d < room && l.items.some(it => Math.abs(it.x - colX) < 45)) room = d; }
+          Object.assign(hit, { x0: best.x0, x1: best.x1, y: best.y, h: best.h, sigLine: true, short: true, room });
+        }
+      }
+      hit.body = !hit.short && !hit.dots && !hit.sigLine;   // found inside running text, not a signature block
       return hit;
     }
     return null;
@@ -285,12 +323,14 @@ const SignCore = (() => {
      o: sigW, gap, align, name, nameMode, nameSize, date, dateSide, dx, dy
      m: iw, ih (signature image size), nameW, dateW (text widths at their size), box {x,y,width,height} */
   function layout(anchor, o, m) {
-    const box = m.box, w = o.sigW, h = w * m.ih / m.iw;
+    const box = m.box;
+    // on a "Signature:" line: sit on the line, and no taller than the space up to the line above
+    const w = anchor.sigLine && anchor.room ? Math.min(o.sigW, anchor.room * 1.1 * m.iw / m.ih) : o.sigW, h = w * m.ih / m.iw;
     const cx = (anchor.x0 + anchor.x1) / 2;
     const dx = o.dx || 0, dy = o.dy || 0;
-    let base = anchor.y + anchor.h * 0.8 + o.gap;
+    let base = anchor.sigLine ? anchor.y + o.gap - 5 : anchor.y + anchor.h * 0.8 + o.gap;
     const L = { img: null, name: null, date: null };
-    const addName = o.name && (o.nameMode === 'always' || (o.nameMode === 'auto' && anchor.kind !== 'name'));
+    const addName = o.name && (o.nameMode === 'always' || (o.nameMode === 'auto' && anchor.kind !== 'name' && !anchor.sigLine));
     if (addName) {
       let nx = o.align === 'left' ? anchor.x0 : cx - m.nameW / 2;
       nx = Math.min(Math.max(nx, box.x + 4), box.x + box.width - m.nameW - 4);
@@ -502,7 +542,9 @@ if (typeof module !== 'undefined') module.exports = SignCore;
 {
 const $ = id => document.getElementById(id);
 const store = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}} };
-const DEF_PHR = ['Head of the Department', 'Head of Department', 'Head, Department of Computing', 'Department of Computing'];
+const OLD_PHR = ['Head of the Department', 'Head of Department', 'Head, Department of Computing', 'Department of Computing'];
+const DEF_PHR = ['Dr. Janaka Alawathugoda', 'Dr. Janaka Alawatugoda', 'HOD', 'Head of the Department', 'Head of Department', 'Head, Department of Computing',
+  'Department of Computing', 'Head, Department of Business Management', 'Department of Business Management', 'Coordinator'];
 let sigPng = null, rawSigUrl = null, jobs = [], output = null, downloads = null, ed = null;
 try { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; } catch (e) {}
 if (window.claude && claude.use) claude.use('downloads').then(d => { downloads = d; }).catch(() => {});
@@ -513,7 +555,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 /* ---- settings ---- */
 const fields = ['name','nameMode','w','gap','align','dfmt','dside','pages'];
 for (const f of fields) { const v = store.get('sd_'+f); if (v != null) $(f).value = v; }
-$('phr').value = store.get('sd_phr') ?? DEF_PHR.join('\n');
+{ const v = store.get('sd_phr'); $('phr').value = v == null || v.trim() === OLD_PHR.join('\n') ? DEF_PHR.join('\n') : v; }
 $('fallback').checked = store.get('sd_fb') === '1';
 $('dateOn').checked = store.get('sd_dt') !== '0';
 { const t = new Date(); $('date').value = t.getFullYear() + '-' + String(t.getMonth()+1).padStart(2,'0') + '-' + String(t.getDate()).padStart(2,'0'); }
@@ -671,7 +713,8 @@ function noteOf(j){
 function baseNote(j){
   if (j.word) return j.found ? (j.found === 'manual' ? 'Word · added at the end' : `Word · signed above “${j.found}”` +
     (j.wbody ? ' · ⚠ found inside a paragraph, not a signature block: open the signed file in Word and check' : '')) : j.note;
-  if (!j.anchor) return j.note;
+  if (!j.anchor) { const ps = pageSel(j), k = ps ? ps.filter(Boolean).length : 0;
+    return j.note + (ps && j.note === 'Not signed yet' ? (k === ps.length ? ` · will sign all ${k} pages` : k ? ` · will sign ${k} of ${ps.length} pages` : ' · no pages chosen') : ''); }
   const where = j.anchor.phrase === 'manual' ? 'Placed by hand' : `Signed above “${j.anchor.phrase}”`;
   const pg = ensurePg(j);
   if (pg) { const on = pg.filter(p => p.on).length;
@@ -681,9 +724,16 @@ function baseNote(j){
 }
 /* "Every page" mode: one entry per page, {on, dx, dy}; made on first use */
 const allMode = () => $('pages').value === 'all';
+// which pages to sign, chosen before or after signing (true = sign)
+function pageSel(j){
+  if (!allMode() || j.word || !j.nPages) return null;
+  if (!j.pgSel || j.pgSel.length !== j.nPages) j.pgSel = Array(j.nPages).fill(true);
+  return j.pgSel;
+}
 function ensurePg(j){
   if (!allMode() || j.word || !j.anchor || !j.nPages) return null;
-  if (!j.pg || j.pg.length !== j.nPages) j.pg = Array.from({ length: j.nPages }, () => ({ on: true, dx: j.off.dx, dy: j.off.dy }));
+  const sel = pageSel(j);
+  if (!j.pg || j.pg.length !== j.nPages) j.pg = Array.from({ length: j.nPages }, (_, i) => ({ on: sel[i], dx: j.off.dx, dy: j.off.dy }));
   return j.pg;
 }
 const canEdit = j => !j.word && j.readable !== false && !j.enc;
@@ -825,7 +875,7 @@ async function drawBlock(){
   if (!ed || !ed.vp1) return;
   const j = jobs[ed.i], has = !!(j && j.anchor && sigPng);
   $('rst').hidden = !has; $('same').closest('label').hidden = !has;
-  if (!has) { $('blk').hidden = true; $('elseMsg').hidden = true; $('offMsg').hidden = true; $('allBox').hidden = true; return; }
+  if (!has) { $('blk').hidden = true; $('elseMsg').hidden = true; $('offMsg').hidden = true; if (j && canEdit(j)) syncAllBox(j); else $('allBox').hidden = true; return; }
   const pg = ensurePg(j), cur = pg && pg[ed.p];
   syncAllBox(j);
   const away = !pg && ed.p !== j.anchor.page;   // "only where found": looking at a page without the signature
@@ -881,7 +931,9 @@ function eachTarget(fn){
 }
 function moveBy(dx, dy){ eachTarget(o => { o.dx += dx; o.dy += dy; }); render(); drawBlock(); }
 function syncAllBox(j){
-  const pg = ensurePg(j); $('allBox').hidden = !pg; if (!pg) return;
+  const signed = ensurePg(j), pg = signed || (pageSel(j) || null) && pageSel(j).map(on => ({ on }));
+  $('allBox').hidden = !pg; if (!pg) return;
+  $('mvRow').hidden = !signed; $('preHint').hidden = !!signed;
   $('chips').replaceChildren(...pg.map((p, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = i + 1; b.dataset.pg = i;
     b.className = (p.on ? '' : 'off') + (i === ed.p ? ' cur' : '');
@@ -891,10 +943,17 @@ function syncAllBox(j){
   $('pgOn').checked = pg[ed.p].on; $('pgOnL').textContent = `Sign page ${ed.p + 1}`;
   $('selBox').hidden = $('mvScope').value !== 'sel';
 }
-function setOn(fn){ const pg = ensurePg(jobs[ed.i]); pg.forEach((p, i) => p.on = fn(i, p)); render(); updateBtns(); drawBlock(); }
+function setOn(fn){
+  const j = jobs[ed.i], sel = pageSel(j); if (!sel) return; const pg = ensurePg(j);
+  sel.forEach((on, i) => { sel[i] = !!fn(i, { on }); if (pg) pg[i].on = sel[i]; });
+  render(); updateBtns(); drawBlock();
+}
 $('pgOn').addEventListener('change', () => { const c = $('pgOn').checked; setOn((i, p) => i === ed.p ? c : p.on); });
 $('pgAll').addEventListener('click', () => setOn(() => true));
 $('pgOnly').addEventListener('click', () => setOn(i => i === ed.p));
+$('pgNone').addEventListener('click', () => setOn(() => false));
+$('pgListGo').addEventListener('click', () => { const l = parsePages($('pgList').value, jobs[ed.i].nPages || 0); if (l.length) setOn(i => l.includes(i)); });
+$('pgList').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('pgListGo').click(); } });
 $('chips').addEventListener('click', e => { const b = e.target.closest('[data-pg]'); if (b) { ed.pg = +b.dataset.pg; showPage(); } });
 $('mvScope').value = store.get('sd_mv') || 'all';
 $('mvScope').addEventListener('change', () => { store.set('sd_mv', $('mvScope').value); $('selBox').hidden = $('mvScope').value !== 'sel'; if ($('mvScope').value === 'sel') $('mvPages').focus(); });
