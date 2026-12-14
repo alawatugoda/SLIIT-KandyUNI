@@ -196,7 +196,7 @@ tr.cur td{background:color-mix(in srgb,var(--pen) 7%,transparent)}
         <button class="ghost" type="button" data-tool="cross" aria-pressed="false">✗&nbsp;Cross</button>
         <button class="ghost" type="button" data-tool="date" aria-pressed="false">Date</button>
       </div>
-      <p class="hint" id="annHint" style="margin:0 0 8px">Pick one, then click on the page where it goes (you can keep clicking to add more). Click the button again or press Esc to stop. Drag to move; select and press Delete to remove.</p>
+      <p class="hint" id="annHint" style="margin:0 0 8px">Pick one, then click on the page where it goes; the pointer goes back to normal after each one. To add several in a row, hold Shift while you click (press Esc to stop). Drag to move; select and press Delete to remove.</p>
       <div class="bar" id="annSel" style="visibility:hidden">
         <input type="text" id="annText" placeholder="Type the text" aria-label="Text">
         <button class="ghost" id="annSm" type="button" aria-label="Smaller">A−</button><span id="annSz"></span><button class="ghost" id="annBg" type="button" aria-label="Bigger">A+</button>
@@ -366,6 +366,7 @@ const SignCore = (() => {
     const pdf = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
     const black = PDFLib.rgb(0, 0, 0);
     const n = pdf.getPageCount();
+    repairFields(PDFLib, pdf);
     await fillForm(PDFLib, pdf, o.fill || {});
     // no anchor = not signed, only the added text / ticks go in
     const targets = !anchor ? [] : (o.pages || [{ page: anchor.page, dx: o.dx, dy: o.dy }]).filter(t => t.page >= 0 && t.page < n);
@@ -392,6 +393,38 @@ const SignCore = (() => {
       }
     }
     return pdf.save();
+  }
+
+  // Some PDFs list form fields in the AcroForm that are copies of the boxes actually on the pages.
+  // Point the form at the boxes on the pages (carrying over any value written into the copies).
+  function repairFields(PDFLib, pdf){
+    const N = PDFLib.PDFName, ctx = pdf.context;
+    const af = pdf.catalog.lookupMaybe(N.of('AcroForm'), PDFLib.PDFDict); if (!af) return 0;
+    const fa = af.lookupMaybe(N.of('Fields'), PDFLib.PDFArray);
+    const nameOf = d => { const t = d && d.lookupMaybe && d.get(N.of('T')); return t && t.decodeText ? t.decodeText() : null; };
+    const listed = new Set(), byName = new Map();
+    if (fa) for (const ref of fa.asArray()) { if (!(ref instanceof PDFLib.PDFRef)) continue; listed.add(ref.toString()); const d = ctx.lookup(ref); const n = d instanceof PDFLib.PDFDict ? nameOf(d) : null; if (n) byName.set(n, d); }
+    const orphans = [];
+    for (const page of pdf.getPages()) {
+      const an = page.node.Annots(); if (!an) continue;
+      for (const ref of an.asArray()) {
+        if (!(ref instanceof PDFLib.PDFRef) || listed.has(ref.toString())) continue;
+        const d = ctx.lookup(ref);
+        if (!(d instanceof PDFLib.PDFDict) || d.get(N.of('Subtype')) !== N.of('Widget') || d.get(N.of('Parent'))) continue;
+        const n = nameOf(d); if (n) orphans.push({ ref, d, n });
+      }
+    }
+    if (!orphans.length) return 0;
+    const names = new Set(orphans.map(o => o.n));
+    const keep = (fa ? fa.asArray() : []).filter(ref => { const d = ref instanceof PDFLib.PDFRef ? ctx.lookup(ref) : null; return !(d instanceof PDFLib.PDFDict && names.has(nameOf(d))); });
+    for (const o of orphans) {
+      const old = byName.get(o.n), v = old && old.get(N.of('V')), cur = o.d.get(N.of('V'));
+      const curT = cur && cur.decodeText ? cur.decodeText() : '';
+      if (v && !curT.trim()) o.d.set(N.of('V'), v);
+      keep.push(o.ref);
+    }
+    af.set(N.of('Fields'), ctx.obj(keep));
+    return orphans.length;
   }
 
   /* Form boxes: unlock every empty box (and any box we fill), then write the typed values.
@@ -533,7 +566,7 @@ const SignCore = (() => {
     return { out, phrase, body: inPara };
   }
 
-  return { norm, readLines, findAnchor, layout, stamp, fallbackAnchor, signDocx, SHAPES, encodable };
+  return { norm, readLines, findAnchor, layout, stamp, fallbackAnchor, signDocx, SHAPES, encodable, repairFields };
 })();
 if (typeof module !== 'undefined') module.exports = SignCore;
 
@@ -1088,8 +1121,11 @@ $('stage').addEventListener('click', e => {
   const type = tool === 'date' ? 'text' : tool, size = ANN[type].size;
   const a = { id: ++annSeq, type, page: ed.p, size, text: tool === 'date' ? dateText(true) : '' };
   if (type === 'text') { a.x = X; a.y = Y - size * 0.35; } else { a.x = X - size / 2; a.y = Y - size / 2; }
+  const wasText = tool === 'text';
   notesOf(jobs[ed.i]).push(a); render(); updateBtns();
-  selectAnn(a.id, tool === 'text');
+  // back to the normal pointer after one placement; hold Shift while clicking to keep adding
+  if (!e.shiftKey) setTool(null);
+  selectAnn(a.id, wasText);
 });
 $('anns').addEventListener('pointerdown', e => {
   const el = e.target.closest('.ann'); if (!el) return;
