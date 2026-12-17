@@ -1,13 +1,13 @@
 {
- "updated": "2026-12-17T01:30:24.779273+00:00",
- "works": 133,
- "works_external": 97,
+ "updated": "2026-12-17T15:00:19.147609+00:00",
+ "works": 135,
+ "works_external": 98,
  "works_international": 68,
  "institutions_count": 71,
  "countries": [
   {
    "code": "LK",
-   "works": 57
+   "works": 58
   },
   {
    "code": "AU",
@@ -78,7 +78,7 @@
   {
    "name": "University of Peradeniya",
    "country": "LK",
-   "works": 30
+   "works": 31
   },
   {
    "name": "Sabaragamuwa University of Sri Lanka",
@@ -346,11 +346,11 @@
      "works": 3
     },
     {
-     "code": "US",
+     "code": "TT",
      "works": 1
     },
     {
-     "code": "TT",
+     "code": "US",
      "works": 1
     },
     {
@@ -365,7 +365,7 @@
     {
      "name": "University of Peradeniya",
      "country": "LK",
-     "works": 24
+     "works": 25
     },
     {
      "name": "RMIT University",
@@ -406,7 +406,7 @@
    "countries": [
     {
      "code": "LK",
-     "works": 26
+     "works": 27
     },
     {
      "code": "AU",
@@ -602,11 +602,11 @@
    ],
    "countries": [
     {
-     "code": "CA",
+     "code": "LK",
      "works": 1
     },
     {
-     "code": "LK",
+     "code": "CA",
      "works": 1
     }
    ]
@@ -799,11 +799,11 @@
    ],
    "countries": [
     {
-     "code": "AU",
+     "code": "LK",
      "works": 1
     },
     {
-     "code": "LK",
+     "code": "AU",
      "works": 1
     }
    ]
