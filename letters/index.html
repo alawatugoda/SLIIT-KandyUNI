@@ -74,6 +74,17 @@ summary::after{content:"+";font-size:18px;color:var(--mute)}details[open] summar
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:20;max-width:92vw}
 .toast.show{opacity:1;transform:translateX(-50%)}
 #printRoot{display:none}
+textarea{border:1px solid var(--line);border-radius:8px;background:var(--field);padding:8px 10px;font:14px/1.45 ui-monospace,Consolas,monospace;width:100%;resize:vertical;color:var(--ink)}
+textarea:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.steps{margin:0;padding-left:1.3em;font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+code{font:12.5px ui-monospace,Consolas,monospace;background:var(--hi);padding:1px 4px;border-radius:4px;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:32px;padding:0 10px;border-radius:16px;border:1px solid var(--orange);background:var(--hi);cursor:pointer;font:600 13px ui-monospace,Consolas,monospace}
+.chip:hover{background:var(--orange);color:#fff}
+.chip:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+.badge{font-size:12px;font-weight:600;color:#fff;background:var(--orange);border-radius:10px;padding:1px 8px;margin-left:6px}
+.badge:empty{display:none}
+.bad{color:light-dark(#a8460a,#ffb27a);font-weight:600}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.side{border-right:0;border-bottom:1px solid var(--line)}#ed{max-height:none}}
 @media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.brand small{display:none}}
@@ -128,6 +139,32 @@ summary::after{content:"+";font-size:18px;color:var(--mute)}details[open] summar
   <div id="ed" contenteditable="true" spellcheck="true" aria-label="Letter body"></div>
   <p class="hint">Text is set in Times New Roman. Pasted text comes in plain, so add bold or lists here. Sinhala and Tamil letters are not supported in the PDF.</p>
  </div>
+
+ <details id="dMerge">
+  <summary><span>Many letters from one (mail merge) <span id="mBadge" class="badge"></span></span></summary>
+  <div class="dbody">
+   <ol class="steps">
+    <li>Paste the list of people below. The <b>first row is the column names</b>. Copy it straight from Excel, or type it with commas.</li>
+    <li>In the letter, put a column name inside double braces where it should change, e.g. <code>Dear {{Name}},</code>. Click a field button to insert it. It works in Date, Your Ref and My Ref too.</li>
+    <li>Check a few people in the preview, then download all the letters at once.</li>
+   </ol>
+   <label class="f"><span style="display:flex;justify-content:space-between;align-items:center">List of people <button class="btn" type="button" id="mExample" style="min-height:30px;font-size:12px;padding:0 10px">Show an example</button></span>
+    <textarea id="mList" rows="6" spellcheck="false" placeholder="Name,Designation,Address&#10;Mr. K. Perera,Lecturer,&quot;No. 12, Main Street, Kandy&quot;&#10;Ms. N. Silva,Instructor,&quot;45 Lake Road, Peradeniya&quot;"></textarea></label>
+   <div><p class="ttl" style="margin-bottom:4px">Fields (click to put into the letter)</p><div id="mFields" class="chips"><span class="hint" style="margin:0">Paste a list first.</span></div></div>
+   <p id="mStat" class="hint" style="margin:0"></p>
+   <div class="grid2">
+    <label class="f">Show in preview<select id="mPrev"><option value="-1">The letter with {{fields}}</option></select></label>
+    <label class="f">Download as<select id="mMode"><option value="one">One file, all letters</option><option value="zip">Separate files (ZIP)</option></select></label>
+   </div>
+   <label class="f" id="mNameWrap" hidden>Name each file by<select id="mNameCol"></select></label>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn pri" type="button" id="mPdf">Download all as PDF</button>
+    <button class="btn acc" type="button" id="mDocx">Download all as Word</button>
+    <button class="btn" type="button" id="mPrintAll">Print all</button>
+   </div>
+   <p class="hint" style="margin:0">"One file" puts every letter on new pages, each with its own Date / Ref line, so you can print the whole pile in one go. A line break inside an Excel cell (Alt+Enter) becomes a new line in the letter.</p>
+  </div>
+ </details>
 
  <details id="dSet">
   <summary>Page and printer settings</summary>
@@ -276,24 +313,24 @@ function layout(blocks){
 }
 
 /* ---------- page rendering (screen + browser print) ---------- */
-function refItems(withLabels){const c=cur();const a=[{x:S.dateX,t:c.date},{x:S.yrX,t:c.your},{x:S.myX,t:c.my}].filter(r=>r.t);return withLabels?LABELS.concat(a):a}
+function refItems(withLabels,lt){const c=lt||PV||cur();const a=[{x:S.dateX,t:c.date},{x:S.yrX,t:c.your},{x:S.myX,t:c.my}].map(r=>({x:r.x,t:String(r.t||"").replace(/\s*\n\s*/g,", ").trim()})).filter(r=>r.t);return withLabels?LABELS.concat(a):a}
 function pageHTML(items,pi,o){
  const fsm=S.fs*MM,ox=o.ox||0,oy=o.oy||0;let h=`<div class="pg">`;
  if(o.lh)h+=`<img class="lh" alt="" src="${pi?LH2:LH1}">`;
  if(o.guide){const top=(pi?S.top2:S.top1)-fsm*0.9;h+=`<div class="guide" style="left:${S.left}mm;top:${top}mm;width:${210-S.left-S.right}mm;height:${S.bottom-top+fsm*0.3}mm"></div>`}
- if(pi===0){const rf=S.refFs*MM;for(const r of refItems(o.labels))h+=`<span class="t" style="left:${r.x+ox}mm;top:${S.refY+oy-rf*ASC_CSS}mm;font-size:${S.refFs}pt;color:#000080">${esc(r.t)}</span>`}
+ if(pi===0){const rf=S.refFs*MM;for(const r of refItems(o.labels,o.lt))h+=`<span class="t" style="left:${r.x+ox}mm;top:${S.refY+oy-rf*ASC_CSS}mm;font-size:${S.refFs}pt;color:#000080">${esc(r.t)}</span>`}
  for(const it of items){
   if(it.t)h+=`<span class="t" style="left:${it.x+ox}mm;top:${it.y+oy-fsm*ASC_CSS}mm;font-size:${S.fs}pt;${it.b?"font-weight:700;":""}${it.i?"font-style:italic;":""}">${esc(it.t)}</span>`;
   if(it.u&&it.w)h+=`<div class="u" style="left:${it.x+ox}mm;top:${it.y+oy+fsm*0.1}mm;width:${it.w}mm;height:${Math.max(0.15,fsm*0.05)}mm"></div>`}
  return h+"</div>"}
 
-let PAGES=[[]];
+let PAGES=[[]],PV=null;
 const pv=$("pv");
 function renderPreview(){
  const lh=$("vLH").checked,g=$("vGuide").checked;
  pv.innerHTML=PAGES.map((p,i)=>`<div class="pw"><span class="pnum">Page ${i+1}</span>${pageHTML(p,i,{lh,guide:g})}</div>`).join("");
  fit();
- const n=PAGES.length;$("pages").textContent=n+(n>1?" pages":" page");$("pcount").textContent=n+(n>1?" pages":" page");
+ const n=PAGES.length,pi=PV&&PV.rec?M.rows.indexOf(PV.rec):-1;$("pages").textContent=(pi>=0?`Letter ${pi+1} of ${M.rows.length} · `:"")+n+(n>1?" pages":" page");$("pcount").textContent=n+(n>1?" pages":" page");
  $("pnote").innerHTML=n>1?`<span class="warn">Page 2 onwards: only the top and bottom bars are on the paper.</span>`:"";
 }
 function fit(){const avail=pv.clientWidth,pw=210*96/25.4,ph=297*96/25.4,s=Math.min(1,avail/pw);
@@ -304,7 +341,7 @@ const ro=new ResizeObserver(fit);ro.observe(pv);
 const ed=$("ed");
 try{document.execCommand("defaultParagraphSeparator",false,"p")}catch(e){}
 let tmr=0;
-function refresh(){PAGES=layout(parse(ed));renderPreview()}
+function refresh(){PV=buildLetter(prevRec());PAGES=PV.pages;renderPreview();mergeStatus()}
 function saveNow(){const c=cur();c.html=ed.innerHTML;c.date=$("fDate").value;c.your=$("fYour").value;c.my=$("fMy").value;store.set("kuLetter.current.v1",c)}
 function changed(){clearTimeout(tmr);tmr=setTimeout(()=>{saveNow();refresh()},120)}
 function loadDraft(){const c=cur();ed.innerHTML=c.html||"<p><br></p>";$("fDate").value=c.date||"";$("fYour").value=c.your||"";$("fMy").value=c.my||"";refresh()}
@@ -334,20 +371,21 @@ async function saveFile(name,data){
  const dl=await dlP;
  if(dl){try{await dl.save({filename:name,data});toast("Saved "+name)}catch(e){toast(e&&e.code==="declined"?"Download cancelled":"Could not save the file here ("+(e&&e.code||"error")+")")}return}
  const blob=data instanceof Blob?data:new Blob([data]);const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast("Downloaded "+name)}
-const fname=ext=>{const c=cur();const base="Letter-"+((c.your||c.date||"").replace(/[^\w\-. ]+/g,"-").trim().replace(/\s+/g,"-")||"draft");return base+"."+ext};
+const fname=ext=>{const c=PV||cur();const base="Letter-"+((c.your||c.date||"").replace(/[^\w\-. ]+/g,"-").trim().replace(/\s+/g,"-")||"draft");return base+"."+ext};
 let toastT=0;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2600)}
-function needLib(n){if(!window[n]){toast("The "+(n==="jspdf"?"PDF":"Word")+" tool did not load. Check the internet connection and reload.");return true}return false}
+function needLib(n){if(!window[n]){toast("The "+(n==="jspdf"?"PDF":"Word / ZIP")+" tool did not load. Check the internet connection and reload.");return true}return false}
 
 /* ---------- PDF ---------- */
-function makePDF(withLH,cal){
+function makePDF(withLH,cal,letters){
  const d=new window.jspdf.jsPDF({unit:"mm",format:"a4",compress:true});
  const ox=withLH?0:S.offX,oy=withLH?0:S.offY,fsm=S.fs*MM;
  d.setProperties({title:"Letter",creator:"Kandy Uni letter writer"});
  if(cal){drawCal(d,ox,oy);return d.output("arraybuffer")}
- PAGES.forEach((items,pi)=>{
-  if(pi)d.addPage();
+ let first=true;
+ for(const lt of (letters||[PV]))lt.pages.forEach((items,pi)=>{
+  if(!first)d.addPage();first=false;
   if(withLH)d.addImage(pi?LH2:LH1,"PNG",0,0,210,297,"lh"+(pi?2:1),"FAST");
-  if(pi===0){d.setFont("times","normal");d.setFontSize(S.refFs);d.setTextColor(0,0,128);for(const r of refItems(!withLH&&S.labels))d.text(pdfSafe(r.t),r.x+ox,S.refY+oy)}
+  if(pi===0){d.setFont("times","normal");d.setFontSize(S.refFs);d.setTextColor(0,0,128);for(const r of refItems(!withLH&&S.labels,lt))d.text(pdfSafe(r.t),r.x+ox,S.refY+oy)}
   d.setTextColor(0,0,0);d.setDrawColor(0,0,0);d.setFontSize(S.fs);
   for(const it of items){
    if(it.t){d.setFont("times",sty(it.b,it.i));d.text(pdfSafe(it.t),it.x+ox,it.y+oy)}
@@ -374,44 +412,56 @@ function pdfSafeX(s){return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-
 const NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
 function anchorImg(rid,id){return `<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="0" behindDoc="1" locked="1" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionV><wp:extent cx="${emu(210)}" cy="${emu(297)}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="${id}" name="Letterhead ${id}"/><wp:cNvGraphicFramePr/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${id}" name="letterhead${id}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${emu(210)}" cy="${emu(297)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>`}
 const exactP=(hmm,inner,extra)=>`<w:p><w:pPr>${extra||""}<w:spacing w:before="0" w:after="0" w:line="${Math.max(20,tw(hmm))}" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr>${inner||""}</w:p>`;
-async function makeDocx(withLH){
+async function makeDocx(withLH,letters){
+ letters=letters||[PV];
  const ox=withLH?0:S.offX,oy=withLH?0:S.offY;
  const L=S.left+ox,R=S.right-ox,fsm=S.fs*MM,H=fsm*S.lh,desc=fsm*DESC;
  const top1=S.top1+oy,top2=S.top2+oy,bodyTop1=top1-(H-desc),topM=top2-(H-desc),botM=Math.max(5,297-(S.bottom+oy)-desc-0.3);
  const HD=5,rfm=S.refFs*MM,Lr=rfm*1.25,refTop=S.refY+oy-(Lr-rfm*DESC);
- const refs=refItems(!withLH&&S.labels).map(r=>({x:r.x+ox,t:r.t})).sort((a,b)=>a.x-b.x);
- const tabs=`<w:tabs>${refs.map(r=>`<w:tab w:val="left" w:pos="${Math.max(0,tw(r.x-L))}"/>`).join("")}</w:tabs>`;
- const refRuns=refs.map(r=>`<w:r><w:rPr><w:color w:val="000080"/><w:sz w:val="${Math.round(S.refFs*2)}"/></w:rPr><w:tab/><w:t xml:space="preserve">${xe(r.t)}</w:t></w:r>`).join("");
- const h1=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ${NS}>`+
-  exactP(refTop-HD,withLH?anchorImg("rIdImg",1):"")+
-  `<w:p><w:pPr>${tabs}<w:spacing w:before="0" w:after="0" w:line="${tw(Lr)}" w:lineRule="exact"/></w:pPr>${refRuns}</w:p>`+
-  exactP(Math.max(0.5,bodyTop1-(refTop+Lr)))+`</w:hdr>`;
- const h2=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ${NS}>`+exactP(0.5,withLH?anchorImg("rIdImg",2):"")+`</w:hdr>`;
- const blocks=parse(ed);let body="";
- blocks.forEach((bl,bi)=>{
-  const nxt=blocks[bi+1],after=(bl.list&&nxt&&nxt.list?Math.min(2,S.pa):S.pa);
+ const XH=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ${NS}>`;
+ // first-page header of each letter: its own Date / Your Ref / My Ref
+ const hdr1=(lt,n)=>{
+  const refs=refItems(!withLH&&S.labels,lt).map(r=>({x:r.x+ox,t:r.t})).sort((a,b)=>a.x-b.x);
+  const tabs=`<w:tabs>${refs.map(r=>`<w:tab w:val="left" w:pos="${Math.max(0,tw(r.x-L))}"/>`).join("")}</w:tabs>`;
+  const refRuns=refs.map(r=>`<w:r><w:rPr><w:color w:val="000080"/><w:sz w:val="${Math.round(S.refFs*2)}"/></w:rPr><w:tab/><w:t xml:space="preserve">${xe(r.t)}</w:t></w:r>`).join("");
+  return XH+exactP(refTop-HD,withLH?anchorImg("rIdImg",n+2):"")+
+   `<w:p><w:pPr>${tabs}<w:spacing w:before="0" w:after="0" w:line="${tw(Lr)}" w:lineRule="exact"/></w:pPr>${refRuns}</w:p>`+
+   exactP(Math.max(0.5,bodyTop1-(refTop+Lr)))+`</w:hdr>`};
+ const h2=XH+exactP(0.5,withLH?anchorImg("rIdImg",1):"")+`</w:hdr>`;
+ const sect=n=>`<w:sectPr><w:headerReference w:type="default" r:id="rIdH2"/><w:headerReference w:type="first" r:id="rIdF${n}"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${tw(topM)}" w:right="${tw(R)}" w:bottom="${tw(botM)}" w:left="${tw(L)}" w:header="${tw(HD)}" w:footer="0" w:gutter="0"/><w:titlePg/></w:sectPr>`;
+ const para=(bl,nxt,sp)=>{
+  const after=(bl.list&&nxt&&nxt.list?Math.min(2,S.pa):S.pa);
   const jc={left:"left",center:"center",right:"right",justify:"both"}[bl.align]||"left";
-  let p=`<w:p><w:pPr><w:widowControl w:val="0"/><w:spacing w:before="0" w:after="${Math.round(after*20)}" w:line="${tw(H)}" w:lineRule="exact"/>${bl.list?`<w:ind w:left="${tw(6)}" w:hanging="${tw(4.5)}"/>`:""}<w:jc w:val="${jc}"/></w:pPr>`;
+  let p=`<w:p><w:pPr><w:widowControl w:val="0"/><w:spacing w:before="0" w:after="${Math.round(after*20)}" w:line="${tw(H)}" w:lineRule="exact"/>${bl.list?`<w:ind w:left="${tw(6)}" w:hanging="${tw(4.5)}"/>`:""}<w:jc w:val="${jc}"/>${sp}</w:pPr>`;
   if(bl.list)p+=`<w:r><w:t xml:space="preserve">${bl.list==="ul"?"•":bl.idx+"."}</w:t></w:r><w:r><w:tab/></w:r>`;
   for(const r of bl.runs){if(r.br){p+="<w:r><w:br/></w:r>";continue}
    const rp=(r.b?"<w:b/>":"")+(r.i?"<w:i/>":"")+(r.u?'<w:u w:val="single"/>':"");
    p+=`<w:r>${rp?`<w:rPr>${rp}</w:rPr>`:""}<w:t xml:space="preserve">${xe(r.t)}</w:t></w:r>`}
-  body+=p+"</w:p>"});
- if(!body)body="<w:p/>";
- const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${body}<w:sectPr><w:headerReference w:type="default" r:id="rIdH2"/><w:headerReference w:type="first" r:id="rIdH1"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${tw(topM)}" w:right="${tw(R)}" w:bottom="${tw(botM)}" w:left="${tw(L)}" w:header="${tw(HD)}" w:footer="0" w:gutter="0"/><w:titlePg/></w:sectPr></w:body></w:document>`;
+  return p+"</w:p>"};
+ // every letter is its own section (new page, own first-page header); a section ends in its last paragraph
+ let body="";
+ letters.forEach((lt,n)=>{
+  const last=n===letters.length-1,bs=lt.blocks,sp=last?"":sect(n);
+  if(!bs.length){body+=`<w:p><w:pPr>${sp}</w:pPr></w:p>`;return}
+  bs.forEach((bl,bi)=>{body+=para(bl,bs[bi+1],bi===bs.length-1?sp:"")})});
+ const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${body}${sect(letters.length-1)}</w:body></w:document>`;
  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="${Math.round(S.fs*2)}"/><w:szCs w:val="${Math.round(S.fs*2)}"/><w:lang w:val="en-GB"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>`;
  const settings=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:zoom w:percent="100"/><w:defaultTabStop w:val="720"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>`;
  const rel=(id,type,t)=>`<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/${type}" Target="${t}"/>`;
  const rels=b=>`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${b}</Relationships>`;
+ const HCT="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml";
+ const hOver=`<Override PartName="/word/header2.xml" ContentType="${HCT}"/>`+letters.map((l,n)=>`<Override PartName="/word/first${n+1}.xml" ContentType="${HCT}"/>`).join("");
  const z=new window.JSZip();
- z.file("[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/header2.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`);
+ z.file("[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>${hOver}<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`);
  z.file("_rels/.rels",rels(rel("rId1","officeDocument","word/document.xml")+`<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>`));
  z.file("docProps/core.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Letter</dc:title><dc:creator>Kandy Uni letter writer</dc:creator></cp:coreProperties>`);
  z.file("word/document.xml",doc);z.file("word/styles.xml",styles);z.file("word/settings.xml",settings);
- z.file("word/_rels/document.xml.rels",rels(rel("rIdS","styles","styles.xml")+rel("rIdT","settings","settings.xml")+rel("rIdH1","header","header1.xml")+rel("rIdH2","header","header2.xml")));
- z.file("word/header1.xml",h1);z.file("word/header2.xml",h2);
+ z.file("word/_rels/document.xml.rels",rels(rel("rIdS","styles","styles.xml")+rel("rIdT","settings","settings.xml")+rel("rIdH2","header","header2.xml")+letters.map((l,n)=>rel("rIdF"+n,"header",`first${n+1}.xml`)).join("")));
+ z.file("word/header2.xml",h2);
+ letters.forEach((lt,n)=>z.file(`word/first${n+1}.xml`,hdr1(lt,n)));
  if(withLH){z.file("word/media/lh1.png",LH1.split(",")[1],{base64:true});z.file("word/media/lh2.png",LH2.split(",")[1],{base64:true});
-  z.file("word/_rels/header1.xml.rels",rels(rel("rIdImg","image","media/lh1.png")));z.file("word/_rels/header2.xml.rels",rels(rel("rIdImg","image","media/lh2.png")))}
+  z.file("word/_rels/header2.xml.rels",rels(rel("rIdImg","image","media/lh2.png")));
+  letters.forEach((l,n)=>z.file(`word/_rels/first${n+1}.xml.rels`,rels(rel("rIdImg","image","media/lh1.png"))))}
  return z.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"})}
 
 /* ---------- actions ---------- */
@@ -420,13 +470,112 @@ $("bDocx").onclick=async()=>{saveNow();refresh();if(needLib("JSZip"))return;awai
 $("bCal").onclick=async()=>{if(needLib("jspdf"))return;await saveFile("letterhead-test-page.pdf",makePDF(false,true))};
 const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 $("bPrint").onclick=()=>{saveNow();refresh();
- $("printRoot").innerHTML=PAGES.map((p,i)=>pageHTML(p,i,{ox:S.offX,oy:S.offY,labels:S.labels})).join("");
+ $("printRoot").innerHTML=PAGES.map((p,i)=>pageHTML(p,i,{ox:S.offX,oy:S.offY,labels:S.labels,lt:PV})).join("");
  if(framed)toast("If no print window opens here, use Download PDF and print it at Actual size (100%).");
  setTimeout(()=>{try{window.print()}catch(e){}},50)};
 
+/* ---------- mail merge: one letter, many people ---------- */
+const FLD=/\{\{\s*([^{}]+?)\s*\}\}/g;
+const M={text:store.get("kuLetter.merge.v1",""),head:[],rows:[]};
+// reads an Excel paste (tabs) or CSV (commas / semicolons); quoted cells may hold commas and line breaks
+function parseTable(txt){
+ txt=String(txt||"").replace(/\r\n?/g,"\n").replace(/^\uFEFF/,"").replace(/\n+$/,"");
+ if(!txt.trim())return{head:[],rows:[]};
+ const fl=txt.split("\n")[0],dl=fl.includes("\t")?"\t":(fl.split(";").length>fl.split(",").length?";":",");
+ const all=[];let row=[],f="",q=false;
+ for(let i=0;i<txt.length;i++){const ch=txt[i];
+  if(q){if(ch==='"'){if(txt[i+1]==='"'){f+='"';i++}else q=false}else f+=ch;continue}
+  if(ch==='"'&&!f.trim())q=true,f="";
+  else if(ch===dl){row.push(f);f=""}
+  else if(ch==="\n"){row.push(f);all.push(row);row=[];f=""}
+  else f+=ch}
+ row.push(f);all.push(row);
+ const head=all.shift().map(h=>h.trim());
+ const rows=all.filter(r=>r.some(x=>x.trim())).map(r=>{const o={};head.forEach((h,i)=>{if(h&&!(h.toLowerCase() in o))o[h.toLowerCase()]=(r[i]||"").trim()});return o});
+ return{head,rows}}
+function fill(s,rec){s=String(s==null?"":s);if(!rec)return s;return s.replace(FLD,(m,k)=>{const key=k.trim().toLowerCase();return Object.prototype.hasOwnProperty.call(rec,key)?rec[key]:m})}
+function fillNodes(root,rec){
+ const wk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),ns=[];while(wk.nextNode())ns.push(wk.currentNode);
+ for(const n of ns){if(n.nodeValue.indexOf("{{")<0)continue;const v=fill(n.nodeValue,rec);
+  if(v.indexOf("\n")<0){n.nodeValue=v;continue}
+  const fr=document.createDocumentFragment();v.split("\n").forEach((p,i)=>{if(i)fr.appendChild(document.createElement("br"));if(p)fr.appendChild(document.createTextNode(p))});
+  n.parentNode.replaceChild(fr,n)}}
+// the letter for one person (rec), or the plain template when rec is null
+function buildLetter(rec){const c=cur();let root=ed;
+ if(rec){root=document.createElement("div");root.innerHTML=ed.innerHTML;root.normalize();fillNodes(root,rec)}
+ const blocks=parse(root);return{rec,blocks,pages:layout(blocks),date:fill(c.date,rec),your:fill(c.your,rec),my:fill(c.my,rec)}}
+function prevRec(){const el=$("mPrev"),i=el?+el.value:-1;return i>=0&&M.rows[i]||null}
+const oneLine=v=>String(v||"").replace(/\s*\n\s*/g,", ").trim();
+const firstVal=r=>{const k=Object.keys(r)[0];const v=oneLine(k?r[k]:"");return v.length>40?v.slice(0,38)+"…":v||"(blank)"};
+function mergeUI(){
+ const t=parseTable(M.text);M.head=t.head.filter(Boolean);M.rows=t.rows;
+ $("mFields").innerHTML=M.head.length?M.head.map(h=>`<button type="button" class="chip" data-f="${esc(h)}" title="Put {{${esc(h)}}} into the letter">{{${esc(h)}}}</button>`).join(""):`<span class="hint" style="margin:0">Paste a list first.</span>`;
+ const sel=$("mPrev"),old=sel.value;
+ sel.innerHTML=`<option value="-1">The letter with {{fields}}</option>`+M.rows.map((r,i)=>`<option value="${i}">${i+1}. ${esc(firstVal(r))}</option>`).join("");
+ sel.value=(+old>=0&&+old<M.rows.length)?old:(M.rows.length&&old!=="-1"?"0":"-1");
+ if(M.rows.length&&!M._seen){sel.value="0";M._seen=1}
+ const nc=$("mNameCol"),on=nc.value;
+ nc.innerHTML=`<option value="">Number only</option>`+M.head.map(h=>`<option value="${esc(h)}">${esc(h)}</option>`).join("");
+ nc.value=M.head.includes(on)?on:(M.head[0]||"")}
+function mergeStatus(){
+ const c=cur(),used=new Map();
+ for(const m of (ed.textContent+" "+[c.date,c.your,c.my].join(" ")).matchAll(FLD))used.set(m[1].trim().toLowerCase(),m[1].trim());
+ const heads=new Set(M.head.map(h=>h.toLowerCase())),bad=[...used].filter(([k])=>!heads.has(k)).map(([,v])=>v);
+ const n=M.rows.length,list=a=>a.map(v=>`<code>{{${esc(v)}}}</code>`).join(" ");
+ let h;
+ if(!n)h=used.size?`Fields in the letter: ${list([...used.values()])}. Paste the list to fill them.`:"No list yet.";
+ else{h=`<b>${n} letter${n>1?"s":""}</b> ready.`;if(!used.size)h+=` <span class="bad">The letter has no {{fields}} yet, so every copy will be the same.</span>`}
+ if(n&&bad.length)h+=` <span class="bad">Not a column in the list: ${list(bad)}. Check the spelling.</span>`;
+ $("mStat").innerHTML=h;$("mBadge").textContent=n?n+(n>1?" letters":" letter"):""}
+let mt=0;
+$("mList").value=M.text;
+$("mList").addEventListener("input",()=>{M.text=$("mList").value;store.set("kuLetter.merge.v1",M.text);clearTimeout(mt);mt=setTimeout(()=>{mergeUI();refresh()},200)});
+$("mPrev").onchange=refresh;
+$("mMode").onchange=()=>{$("mNameWrap").hidden=$("mMode").value!=="zip"};
+$("mExample").onclick=()=>{
+ if($("mList").value.trim()&&!confirm("Replace the list with an example?"))return;
+ $("mList").value='Name,Designation,Address,Ref\nMr. K. Perera,Lecturer,"No. 12, Main Street\nKandy",KU/HR/01\nMs. N. Silva,Instructor,"45 Lake Road\nPeradeniya",KU/HR/02\nDr. A. Fernando,Senior Lecturer,"7/3 Temple Lane\nKatugastota",KU/HR/03';
+ $("mList").dispatchEvent(new Event("input"))};
+// keep the caret position in the letter, so a field button inserts where the user was typing
+let edRange=null;
+document.addEventListener("selectionchange",()=>{const s=getSelection();if(s.rangeCount&&ed.contains(s.anchorNode))edRange=s.getRangeAt(0).cloneRange()});
+$("mFields").addEventListener("mousedown",e=>{if(e.target.closest(".chip"))e.preventDefault()});
+$("mFields").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;
+ ed.focus();const s=getSelection();let r=edRange;
+ if(!r||!ed.contains(r.startContainer)){r=document.createRange();r.selectNodeContents(ed);r.collapse(false)}
+ s.removeAllRanges();s.addRange(r);document.execCommand("insertText",false,"{{"+b.dataset.f+"}}");changed()});
+const safeName=v=>oneLine(v).replace(/[^\p{L}\p{N} ._-]+/gu,"").trim().replace(/\s+/g,"-").replace(/^\.+/,"").slice(0,60);
+async function allLetters(){
+ saveNow();refresh();
+ if(!M.rows.length){toast("Paste the list of people first.");$("dMerge").open=true;$("mList").focus();return null}
+ const out=[];for(let i=0;i<M.rows.length;i++){out.push(buildLetter(M.rows[i]));if(i%15===14)await new Promise(r=>setTimeout(r))}
+ return out}
+async function mergeDownload(kind){
+ const zip=$("mMode").value==="zip";
+ if(needLib(kind==="pdf"?"jspdf":"JSZip")||(zip&&needLib("JSZip")))return;
+ const L=await allLetters();if(!L)return;
+ toast(`Making ${L.length} letters…`);await new Promise(r=>setTimeout(r,30));
+ const n=L.length,stamp=today().replace(/\./g,"-");
+ if(!zip){const data=kind==="pdf"?makePDF(false,false,L):await makeDocx(false,L);
+  await saveFile(`All-letters-${n}-${stamp}.${kind}`,data);return}
+ const z=new window.JSZip(),col=$("mNameCol").value.toLowerCase(),w=String(n).length,used=new Set();
+ for(let i=0;i<n;i++){
+  let nm=String(i+1).padStart(Math.max(2,w),"0");const v=col?safeName(L[i].rec[col]):"";if(v)nm+="-"+v;
+  while(used.has(nm))nm+="_";used.add(nm);
+  z.file(nm+"."+kind,kind==="pdf"?makePDF(false,false,[L[i]]):await makeDocx(false,[L[i]]));
+  if(i%10===9)await new Promise(r=>setTimeout(r))}
+ await saveFile(`Letters-${kind.toUpperCase()}-${n}-${stamp}.zip`,await z.generateAsync({type:"blob"}))}
+$("mPdf").onclick=()=>mergeDownload("pdf");
+$("mDocx").onclick=()=>mergeDownload("docx");
+$("mPrintAll").onclick=async()=>{const L=await allLetters();if(!L)return;
+ $("printRoot").innerHTML=L.map(lt=>lt.pages.map((p,i)=>pageHTML(p,i,{ox:S.offX,oy:S.offY,labels:S.labels,lt})).join("")).join("");
+ if(framed)toast("If no print window opens here, use Download all as PDF and print it at Actual size (100%).");
+ setTimeout(()=>{try{window.print()}catch(e){}},50)};
+
+mergeUI();
 showSettings();loadDraft();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{mcache.clear();refresh()});
-window.__ku={layout,parse,makePDF,makeDocx,get PAGES(){return PAGES},S:()=>S};
+window.__ku={layout,parse,makePDF,makeDocx,buildLetter,parseTable,M,get PAGES(){return PAGES},S:()=>S};
 }
 </script>
 </body>
